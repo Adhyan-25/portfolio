@@ -3,11 +3,19 @@
 ::view-transition-old(root) {
   z-index: 1;
   animation: none;
+  pointer-events: none;
 }
 
 ::view-transition-new(root) {
   z-index: 2;
   animation: theme-ink-reveal 700ms cubic-bezier(0.2, 0.72, 0.22, 1) both;
+  pointer-events: none;
+}
+
+::view-transition,
+::view-transition-group(root),
+::view-transition-image-pair(root) {
+  pointer-events: none;
 }
 
 @keyframes theme-ink-reveal {

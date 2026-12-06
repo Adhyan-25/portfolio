@@ -85,14 +85,16 @@ export default function App() {
     if (!reduceMotion && typeof document.startViewTransition === 'function') {
       try {
         const transition = document.startViewTransition(() => {
+          if (sequence !== transitionSequence.current) return;
           flushSync(() => {
+            if (sequence !== transitionSequence.current) return;
             applyTheme();
             applied = true;
           });
         });
         await transition.finished;
       } catch {
-        if (!applied) {
+        if (!applied && sequence === transitionSequence.current) {
           root.classList.add('theme-fallback-transition');
           flushSync(() => {
             applyTheme();
@@ -135,7 +137,10 @@ export default function App() {
   }, []);
   const focusTerminal = useCallback(() => perform({ type: 'focus-terminal' }), [perform]);
   const onPaletteSelect = useCallback((item) => perform(item.action), [perform]);
-  const changeTheme = useCallback((id, origin) => perform({ type: 'set-theme', id, origin }), [perform]);
+  const changeTheme = useCallback((origin) => {
+    const id = desiredTheme.current === 'dark' ? 'light' : 'dark';
+    return perform({ type: 'set-theme', id, origin });
+  }, [perform]);
 
   useGlobalShortcuts({ enabled: booted, onOpenPalette: openPalette, onFocusTerminal: focusTerminal });
 
