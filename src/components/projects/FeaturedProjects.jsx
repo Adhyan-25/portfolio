@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
 import { projects } from '../../data/projects.js';
 import ScrollReveal from './ScrollReveal.jsx';
 
@@ -6,6 +7,32 @@ function previewUrl(url, theme) {
   const preview = new URL(url);
   preview.searchParams.set('theme', theme);
   return preview.toString();
+}
+
+function ProjectPreview({ project, theme }) {
+  const src = previewUrl(project.links.demo, theme);
+  const [loadedUrl, setLoadedUrl] = useState('');
+  const loaded = loadedUrl === src;
+
+  return (
+    <div className="home-project__screen">
+      <iframe
+        key={src}
+        className={loaded ? 'is-loaded' : ''}
+        src={src}
+        title={`${project.title} website preview`}
+        loading="lazy"
+        tabIndex={-1}
+        sandbox="allow-scripts allow-same-origin allow-forms"
+        onLoad={() => setLoadedUrl(src)}
+      />
+      <div className={`home-project__loading${loaded ? ' is-ready' : ''}`} aria-hidden="true">
+        <span className="home-project__load-line" />
+        <span>{loadedUrl ? `Switching to ${theme} preview…` : 'Loading live preview…'}</span>
+      </div>
+      <span className="home-project__open">Open live preview <ArrowUpRight size={14} /></span>
+    </div>
+  );
 }
 
 export default function FeaturedProjects({ onSelectProject, theme }) {
@@ -40,16 +67,7 @@ export default function FeaturedProjects({ onSelectProject, theme }) {
                       <span className="home-project__address">{new URL(project.links.demo).hostname}</span>
                       <ArrowUpRight size={14} />
                     </div>
-                    <div className="home-project__screen">
-                      <iframe
-                        src={previewUrl(project.links.demo, theme)}
-                        title={`${project.title} website preview`}
-                        loading="lazy"
-                        tabIndex={-1}
-                        sandbox="allow-scripts allow-same-origin allow-forms"
-                      />
-                      <span className="home-project__open">Open live preview <ArrowUpRight size={14} /></span>
-                    </div>
+                    <ProjectPreview project={project} theme={theme} />
                   </div>
                   <span className="home-project__title">{project.title}</span>
                   <span className="home-project__subtitle">{project.subtitle}</span>

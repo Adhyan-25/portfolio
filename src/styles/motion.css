@@ -1,5 +1,13 @@
 /* Reduced-motion overrides. Keep this file imported last. */
 
+html.theme-transitioning body,
+html.theme-transitioning body *,
+html.theme-transitioning body *::before,
+html.theme-transitioning body *::after {
+  transition: background-color 280ms ease, color 280ms ease, border-color 280ms ease,
+    box-shadow 280ms ease, outline-color 280ms ease, fill 280ms ease, stroke 280ms ease !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
