@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts.js';
 import { useResume } from './hooks/useResume.js';
 import { useSiteActions } from './hooks/useSiteActions.js';
@@ -35,11 +35,25 @@ export default function App() {
   const finishBoot = useCallback(() => setBooted(true), []);
   const openPalette = useCallback(() => setPaletteOpen(true), []);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
+  const restartHome = useCallback(() => {
+    setBooted(false);
+    setSelectedSlug(null);
+    setPaletteOpen(false);
+    window.history.replaceState(null, '', window.location.pathname);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
   const focusTerminal = useCallback(() => perform({ type: 'focus-terminal' }), [perform]);
   const onPaletteSelect = useCallback((item) => perform(item.action), [perform]);
   const changeTheme = useCallback((id) => perform({ type: 'set-theme', id }), [perform]);
 
   useGlobalShortcuts({ enabled: booted, onOpenPalette: openPalette, onFocusTerminal: focusTerminal });
+
+  useEffect(() => {
+    const previousRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+    return () => { window.history.scrollRestoration = previousRestoration; };
+  }, []);
 
   return (
     <>
@@ -47,7 +61,7 @@ export default function App() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Navigation resume={resume} onNotify={notify} onOpenPalette={openPalette} />
+      <Navigation resume={resume} onNotify={notify} onOpenPalette={openPalette} theme={theme} onThemeChange={changeTheme} onHome={restartHome} />
 
       <main id="main">
         <section id="top" className="hero" aria-label="Introduction">
@@ -63,7 +77,7 @@ export default function App() {
         <Contact resume={resume} onNotify={notify} />
       </main>
 
-      <Footer theme={theme} onThemeChange={changeTheme} />
+      <Footer />
       <Toast message={toast} />
       <CommandPalette open={paletteOpen} items={paletteItems} onSelect={onPaletteSelect} onClose={closePalette} />
     </>

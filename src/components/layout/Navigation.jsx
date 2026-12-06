@@ -6,12 +6,13 @@ import { useActiveSection } from '../../hooks/useActiveSection.js';
 import { MOD_KEY } from '../../utils/platform.js';
 import ResumeLink from '../ui/ResumeLink.jsx';
 import SocialLinks from './SocialLinks.jsx';
+import ThemeSwitcher from './ThemeSwitcher.jsx';
 
 const SECTION_IDS = sections.map((s) => s.id);
 
 // Sticky header: brand, section links (the current one is highlighted), social
 // icons, resume and command-palette buttons. Collapses into a menu below 992px.
-export default function Navigation({ resume, onNotify, onOpenPalette }) {
+export default function Navigation({ resume, onNotify, onOpenPalette, theme, onThemeChange, onHome }) {
   const [open, setOpen] = useState(false);
   const active = useActiveSection(SECTION_IDS);
   const close = () => setOpen(false);
@@ -40,7 +41,7 @@ export default function Navigation({ resume, onNotify, onOpenPalette }) {
   return (
     <header className="site-header">
       <div className="container site-header__inner">
-        <a className="brand" href="#top" onClick={close}>
+        <a className="brand" href="#top" onClick={(event) => { event.preventDefault(); close(); onHome(); }}>
           <span className="brand__name">
             {profile.handle}@{profile.host}
           </span>
@@ -67,6 +68,8 @@ export default function Navigation({ resume, onNotify, onOpenPalette }) {
           <ResumeLink resume={resume} onNotify={onNotify} className="btn btn--small" />
         </div>
 
+        <ThemeSwitcher theme={theme} onChange={onThemeChange} />
+
         <button
           type="button"
           className="menu-toggle"
@@ -83,6 +86,7 @@ export default function Navigation({ resume, onNotify, onOpenPalette }) {
         <div id="mobile-menu" className="mobile-menu">
           <div className="container">
             <nav aria-label="Mobile primary">{links}</nav>
+            <ThemeSwitcher theme={theme} onChange={onThemeChange} />
             <SocialLinks variant="full" />
             <div className="mobile-menu__actions">
               <button

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 export default function ScrollReveal({ as: Tag = 'div', className = '', children }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
+  const [direction, setDirection] = useState('down');
+  const lastY = useRef(0);
 
   useEffect(() => {
     const element = ref.current;
@@ -14,7 +16,11 @@ export default function ScrollReveal({ as: Tag = 'div', className = '', children
       return undefined;
     }
 
+    lastY.current = window.scrollY;
     const observer = new IntersectionObserver(([entry]) => {
+      const nextY = window.scrollY;
+      setDirection(nextY < lastY.current ? 'up' : 'down');
+      lastY.current = nextY;
       setVisible(entry.isIntersecting);
     }, { threshold: 0.08, rootMargin: '-5% 0px -8% 0px' });
 
@@ -23,7 +29,7 @@ export default function ScrollReveal({ as: Tag = 'div', className = '', children
   }, []);
 
   return (
-    <Tag ref={ref} className={`scroll-reveal${visible ? ' is-visible' : ''}${className ? ` ${className}` : ''}`}>
+    <Tag ref={ref} data-direction={direction} className={`scroll-reveal${visible ? ' is-visible' : ''}${className ? ` ${className}` : ''}`}>
       {children}
     </Tag>
   );

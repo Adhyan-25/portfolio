@@ -157,7 +157,7 @@ export const projects = [
     title: 'Divagram',
     subtitle: 'Personal finance and relocation decisions',
     status: 'Live UI preview',
-    featured: false,
+    featured: true,
     categories: ['Full-stack', 'Personal finance', 'Frontend'],
     description:
       'An explainable planning app for comparing purchases, job offers and relocations against a personal budget, savings goals and constraints.',

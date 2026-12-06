@@ -52,6 +52,36 @@
   cursor: pointer;
 }
 
+.site-header__inner > .theme-switcher { flex: none; }
+
+.theme-switcher {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.theme-switcher .chip {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--dim);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.theme-switcher .chip[aria-pressed='true'] {
+  border-color: var(--green);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
 .mobile-menu {
   border-top: 1px solid var(--border);
   background: var(--surface);
@@ -135,6 +165,8 @@
     align-items: center;
     gap: 0.5rem;
   }
+
+  .theme-switcher .chip { padding-inline: 0.55rem; }
 }
 
 /* ---- current section in the navigation ---- */

@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { config, STORAGE_KEYS } from '../../config.js';
+import { config } from '../../config.js';
 import { profile } from '../../data/profile.js';
-import { readStorage, writeStorage } from '../../utils/storage.js';
 
 const { steps, resumeStepIndex, stepMs, maxWaitMs, finishDelayMs } = config.boot;
 
-// Skip the loading page for reduced motion and for repeat visits in the same session.
+// Respect reduced motion; otherwise show a fresh start on every page load.
 export function shouldSkipBoot() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
-  return readStorage(STORAGE_KEYS.bootSeen, 'session') === '1';
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 // Loading page shown on first visit. The "checking for resume" step is real:
@@ -21,7 +19,6 @@ export default function BootScreen({ onDone, ready }) {
   const finish = useCallback(() => {
     if (doneRef.current) return;
     doneRef.current = true;
-    writeStorage(STORAGE_KEYS.bootSeen, '1', 'session');
     onDone();
   }, [onDone]);
 

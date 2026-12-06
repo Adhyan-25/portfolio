@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 import { themes } from '../data/themes.js';
-import { copyToClipboard } from '../utils/clipboard.js';
 import { resumeUnavailableMessage } from '../utils/resume.js';
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,7 +11,6 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 //   { type: 'goto', id }                  scroll to a section
 //   { type: 'open-project', slug }        select a project and scroll to it
 //   { type: 'set-theme', id, quiet? }     change the colour theme
-//   { type: 'copy', value, what }         copy text
 //   { type: 'link', href, external }      open a link
 //   { type: 'resume' }                    open the resume (or explain it is missing)
 //   { type: 'focus-terminal' }            jump to the terminal input
@@ -37,11 +35,6 @@ export function useSiteActions({ resume, setTheme, notify, setSelectedSlug }) {
             notify(`Theme: ${themes.find((t) => t.id === action.id)?.label ?? action.id}`);
           }
           break;
-        case 'copy': {
-          const ok = await copyToClipboard(action.value);
-          notify(ok ? `Copied ${action.what}` : `Could not copy ${action.what}`);
-          break;
-        }
         case 'link':
           if (action.external) window.open(action.href, '_blank', 'noopener,noreferrer');
           else window.location.href = action.href;

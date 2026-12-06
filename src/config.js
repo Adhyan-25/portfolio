@@ -27,5 +27,4 @@ export const config = {
 // script in index.html, so keep the two in sync.
 export const STORAGE_KEYS = {
   theme: 'portfolio-theme',
-  bootSeen: 'portfolio-boot-seen',
 };

@@ -1,6 +1,5 @@
 import { Github, Instagram, Linkedin, Phone } from 'lucide-react';
 import { profile } from '../../data/profile.js';
-import CopyButton from '../ui/CopyButton.jsx';
 import ResumeLink from '../ui/ResumeLink.jsx';
 import Section from './Section.jsx';
 
@@ -20,14 +19,12 @@ export default function Contact({ resume, onNotify }) {
         <a className="contact__email" href={email.href}>
           {email.value}
         </a>
-        <CopyButton value={email.value} what="email address" />
       </div>
 
       <div className="contact__phone">
         <Phone size={18} aria-hidden="true" />
         <span className="dim">{phone.label}</span>
         <a href={phone.href}>{phone.value}</a>
-        <CopyButton value={phone.value} what="phone number" />
       </div>
 
       <ul className="contact__social">

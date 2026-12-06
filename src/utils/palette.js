@@ -22,8 +22,6 @@ export function buildPaletteItems() {
       hint: p.subtitle,
       action: { type: 'open-project', slug: p.slug },
     })),
-    { id: 'copy-email', group: 'Contact', label: 'Copy email address', hint: c.email.value, action: { type: 'copy', value: c.email.value, what: 'email address' } },
-    { id: 'copy-phone', group: 'Contact', label: 'Copy phone number', hint: c.phone.value, action: { type: 'copy', value: c.phone.value, what: 'phone number' } },
     { id: 'send-email', group: 'Contact', label: 'Send an email', action: { type: 'link', href: c.email.href, external: false } },
     { id: 'open-github', group: 'Contact', label: 'Open GitHub', hint: c.github.value, action: { type: 'link', href: c.github.href, external: true } },
     { id: 'open-linkedin', group: 'Contact', label: 'Open LinkedIn', hint: c.linkedin.value, action: { type: 'link', href: c.linkedin.href, external: true } },
