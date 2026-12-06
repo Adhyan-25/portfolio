@@ -12,7 +12,7 @@ export default function ProjectExplorer({ selectedSlug, onSelect }) {
     [],
   );
   const visible = projects.filter((p) => category === 'All' || (p.categories || []).includes(category));
-  const current = visible.find((p) => p.slug === selectedSlug) || visible[0];
+  const current = visible.find((p) => p.slug === selectedSlug);
 
   // When the terminal opens a project, make sure a filter isn't hiding it.
   useEffect(() => {
@@ -46,28 +46,31 @@ export default function ProjectExplorer({ selectedSlug, onSelect }) {
       )}
 
       <div className="explorer">
-        {visible.length > 1 && (
-          <ul className="explorer__list" aria-label="Projects">
-            {visible.map((p) => (
-              <li key={p.slug}>
-                <button
-                  type="button"
-                  className="explorer__item"
-                  aria-current={current?.slug === p.slug ? 'true' : undefined}
-                  onClick={() => onSelect(p.slug)}
-                >
-                  <strong>{p.title}</strong>
-                  <span className="dim">{p.subtitle}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="explorer__detail">
+        <ul className="explorer__list" aria-label="Projects">
+          {visible.map((p) => (
+            <li key={p.slug}>
+              <button
+                type="button"
+                className="explorer__item"
+                aria-current={current?.slug === p.slug ? 'true' : undefined}
+                aria-expanded={current?.slug === p.slug}
+                onClick={() => onSelect(current?.slug === p.slug ? null : p.slug)}
+              >
+                <strong>{p.title}</strong>
+                <span className="dim">{p.subtitle}</span>
+                <span className="explorer__action">{current?.slug === p.slug ? 'Hide details −' : 'View details +'}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="explorer__detail" aria-live="polite">
           {current ? (
-            <ProjectDetail key={current.slug} project={current} />
+            <>
+              <button className="explorer__back" type="button" onClick={() => onSelect(null)}>← All projects</button>
+              <ProjectDetail key={current.slug} project={current} />
+            </>
           ) : (
-            <p className="dim">No projects in this category yet.</p>
+            <p className="dim explorer__hint">Select a project to see its features, stack and links.</p>
           )}
         </div>
       </div>
