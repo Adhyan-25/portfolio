@@ -19,6 +19,52 @@
   }
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  button,
+  .btn,
+  .chip,
+  .social__link,
+  .home-projects__all,
+  .home-project__details,
+  .explorer__other-toggle,
+  .toc__item {
+    transition: transform 150ms ease, color 150ms ease, background-color 150ms ease,
+      border-color 150ms ease, box-shadow 150ms ease;
+    transform-origin: center;
+  }
+
+  button:hover,
+  button:focus-visible,
+  .btn:hover,
+  .btn:focus-visible,
+  .chip:hover,
+  .chip:focus-visible,
+  .social__link:hover,
+  .social__link:focus-visible,
+  .home-projects__all:hover,
+  .home-project__details:hover,
+  .explorer__other-toggle:hover,
+  .toc__item:hover {
+    transform: scale(1.035);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    transform-origin: left center;
+    transition: color 180ms ease, transform 180ms ease;
+  }
+
+  h1:hover,
+  h2:hover,
+  h3:hover,
+  h4:hover {
+    color: var(--green-bright);
+    transform: scale(1.025);
+  }
+}
+
 html.theme-fallback-transition body,
 html.theme-fallback-transition body *,
 html.theme-fallback-transition body *::before,

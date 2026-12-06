@@ -65,10 +65,12 @@
 
 .theme-switcher .chip {
   display: inline-flex;
+  width: 2rem;
   min-height: 2rem;
   align-items: center;
+  justify-content: center;
   gap: 0.25rem;
-  padding: 0.2rem 0.45rem;
+  padding: 0;
   border: 1px solid transparent;
   background: transparent;
   color: var(--dim);
@@ -178,7 +180,7 @@
   }
 
   .header-actions .wide-only { display: none; }
-  .theme-switcher .chip { padding-inline: 0.4rem; }
+  .theme-switcher .chip { width: 2rem; padding: 0; }
 }
 
 @media (max-width: 34rem) {

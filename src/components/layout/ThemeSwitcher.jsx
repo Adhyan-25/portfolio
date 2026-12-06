@@ -19,10 +19,10 @@ export default function ThemeSwitcher({ theme, onChange }) {
           className="chip"
           aria-pressed={theme === t.id}
           title={t.description}
+          aria-label={`Switch to ${t.label.toLowerCase()} mode`}
           onClick={(event) => handleChange(event, t.id)}
         >
           {t.id === 'light' ? <Sun size={14} aria-hidden="true" /> : <Moon size={14} aria-hidden="true" />}
-          {t.label}
         </button>
       ))}
     </div>

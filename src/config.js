@@ -4,8 +4,8 @@ export const config = {
   // Typewriter effect in the terminal
   typing: {
     commandDelayMs: 80, // delay per character when the command itself is typed (intro only)
-    outputDelayMs: 22, // delay between output ticks
-    maxOutputTicks: 90, // long output types faster so it never takes much more than ~2s
+    outputDelayMs: 42, // slower output leaves time to read each part as it appears
+    maxOutputTicks: 160, // cap React updates while keeping short output character-by-character
   },
 
   // Loading page on first visit

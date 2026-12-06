@@ -12,6 +12,7 @@ const INTRO_LINES = [
   { kind: 'text', text: "Type 'help' to explore.", tone: 'dim' },
 ];
 
+const HOVER_SYMBOLS = ['+', '×', '{', '}', '/', '0', '1', '*', '>'];
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Props:
@@ -33,10 +34,19 @@ export default function Terminal({ resume, theme, active = true, onAction }) {
 
   const onTerminalPointerMove = (event) => {
     if (event.pointerType === 'touch') return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty('--hover-x', `${event.clientX - bounds.left}px`);
-    event.currentTarget.style.setProperty('--hover-y', `${event.clientY - bounds.top}px`);
-    event.currentTarget.dataset.hoverActive = 'true';
+    const terminal = event.currentTarget;
+    const bounds = terminal.getBoundingClientRect();
+    const cellSize = 24;
+    const column = Math.floor((event.clientX - bounds.left) / cellSize);
+    const row = Math.floor((event.clientY - bounds.top) / cellSize);
+    const cell = `${column}:${row}`;
+    terminal.dataset.hoverActive = 'true';
+    if (terminal.dataset.hoverCell === cell) return;
+
+    terminal.dataset.hoverCell = cell;
+    terminal.style.setProperty('--hover-grid-x', `${column * cellSize + cellSize / 2}px`);
+    terminal.style.setProperty('--hover-grid-y', `${row * cellSize + cellSize / 2}px`);
+    terminal.style.setProperty('--hover-glyph', `"${HOVER_SYMBOLS[(column * 7 + row * 11) % HOVER_SYMBOLS.length]}"`);
   };
 
   // Keep the newest output in view (scrolls the terminal, never the page).
@@ -135,7 +145,7 @@ export default function Terminal({ resume, theme, active = true, onAction }) {
 
   return (
     <div className="terminal" onPointerMove={onTerminalPointerMove} onPointerLeave={(event) => { event.currentTarget.dataset.hoverActive = 'false'; }}>
-      <span className="terminal__hover-symbol" aria-hidden="true" />
+      <span className="terminal__glyph-reveal" aria-hidden="true" />
       <div className="terminal__bar">
         <span>
           {profile.handle}@{profile.host}: ~
