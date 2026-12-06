@@ -31,6 +31,14 @@ export default function Terminal({ resume, theme, active = true, onAction }) {
   const inputRef = useRef(null);
   const logRef = useRef(null);
 
+  const onTerminalPointerMove = (event) => {
+    if (event.pointerType === 'touch') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty('--hover-x', `${event.clientX - bounds.left}px`);
+    event.currentTarget.style.setProperty('--hover-y', `${event.clientY - bounds.top}px`);
+    event.currentTarget.dataset.hoverActive = 'true';
+  };
+
   // Keep the newest output in view (scrolls the terminal, never the page).
   const scrollToEnd = useCallback(() => {
     const el = logRef.current;
@@ -126,7 +134,8 @@ export default function Terminal({ resume, theme, active = true, onAction }) {
   };
 
   return (
-    <div className="terminal">
+    <div className="terminal" onPointerMove={onTerminalPointerMove} onPointerLeave={(event) => { event.currentTarget.dataset.hoverActive = 'false'; }}>
+      <span className="terminal__hover-symbol" aria-hidden="true" />
       <div className="terminal__bar">
         <span>
           {profile.handle}@{profile.host}: ~
