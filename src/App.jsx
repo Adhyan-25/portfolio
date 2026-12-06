@@ -16,8 +16,8 @@ import ProjectExplorer from './components/projects/ProjectExplorer.jsx';
 import About from './components/sections/About.jsx';
 import Contact from './components/sections/Contact.jsx';
 import Education from './components/sections/Education.jsx';
+import Hero from './components/sections/Hero.jsx';
 import Skills from './components/sections/Skills.jsx';
-import Terminal from './components/terminal/Terminal.jsx';
 import BootScreen, { shouldSkipBoot } from './components/ui/BootScreen.jsx';
 import CommandPalette from './components/ui/CommandPalette.jsx';
 
@@ -160,11 +160,7 @@ export default function App() {
       <Navigation resume={resume} onNotify={notify} onOpenPalette={openPalette} theme={theme} onThemeChange={changeTheme} onHome={restartHome} />
 
       <main id="main">
-        <section id="top" className="hero" aria-label="Introduction">
-          <div className="container">
-            <Terminal resume={resume} theme={theme} active={booted} onAction={perform} />
-          </div>
-        </section>
+        <Hero resume={resume} theme={theme} active={booted} onAction={perform} />
         <FeaturedProjects
           theme={theme}
           themeRequestId={themeRequest.id}
