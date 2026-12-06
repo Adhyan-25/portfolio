@@ -3,16 +3,18 @@ import { config } from '../../config.js';
 import { projects } from '../../data/projects.js';
 import Section from '../sections/Section.jsx';
 import ProjectDetail from './ProjectDetail.jsx';
+import ScrollReveal from './ScrollReveal.jsx';
 
 export default function ProjectExplorer({ selectedSlug, onSelect }) {
   const [category, setCategory] = useState('All');
 
+  const otherProjects = useMemo(() => projects.filter((p) => !p.featured), []);
   const categories = useMemo(
-    () => ['All', ...new Set(projects.flatMap((p) => p.categories || []))],
-    [],
+    () => ['All', ...new Set(otherProjects.flatMap((p) => p.categories || []))],
+    [otherProjects],
   );
-  const visible = projects.filter((p) => category === 'All' || (p.categories || []).includes(category));
-  const current = visible.find((p) => p.slug === selectedSlug);
+  const visible = otherProjects.filter((p) => category === 'All' || (p.categories || []).includes(category));
+  const current = projects.find((p) => p.slug === selectedSlug);
 
   // When the terminal opens a project, make sure a filter isn't hiding it.
   useEffect(() => {
@@ -29,7 +31,7 @@ export default function ProjectExplorer({ selectedSlug, onSelect }) {
 
   return (
     <Section id="projects" title="Projects" tone="alt">
-      {projects.length >= config.projects.filterMinCount && (
+      {otherProjects.length >= config.projects.filterMinCount && (
         <div className="filters" role="group" aria-label="Filter projects by category">
           {categories.map((c) => (
             <button
@@ -45,7 +47,11 @@ export default function ProjectExplorer({ selectedSlug, onSelect }) {
         </div>
       )}
 
-      <div className="explorer">
+      <ScrollReveal className="explorer">
+        <div className="explorer__intro">
+          <h3>Other projects</h3>
+          <p className="dim">Smaller builds and experiments. Choose one when you want the details.</p>
+        </div>
         <ul className="explorer__list" aria-label="Projects">
           {visible.map((p) => (
             <li key={p.slug}>
@@ -73,7 +79,7 @@ export default function ProjectExplorer({ selectedSlug, onSelect }) {
             <p className="dim explorer__hint">Select a project to see its features, stack and links.</p>
           )}
         </div>
-      </div>
+      </ScrollReveal>
     </Section>
   );
 }

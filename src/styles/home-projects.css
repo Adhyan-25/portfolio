@@ -4,6 +4,17 @@
   background: var(--surface);
 }
 
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(1.1rem);
+  transition: opacity 460ms ease, transform 460ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .home-projects__heading {
   display: flex;
   align-items: end;
@@ -34,6 +45,19 @@
 }
 
 .home-project {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--text);
+  text-decoration: none;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.home-project-reveal { min-width: 0; }
+
+.home-project__demo-link {
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -50,9 +74,14 @@
 }
 
 .home-project:hover .home-project__window,
-.home-project:focus-visible .home-project__window {
+.home-project:focus-within .home-project__window {
   border-color: var(--green);
-  transform: translateY(-2px);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--green) 24%, transparent), 0 1rem 2rem #0004;
+}
+
+.home-project:hover,
+.home-project:focus-within {
+  transform: translateY(-3px) scale(1.012);
 }
 
 .home-project__bar {
@@ -135,6 +164,72 @@
   color: var(--dim);
   font-size: 0.75rem;
   line-height: 1.45;
+}
+
+.home-project__title {
+  transition: color 160ms ease, transform 160ms ease;
+  transform-origin: left center;
+}
+
+.home-project:hover .home-project__title,
+.home-project:focus-within .home-project__title {
+  color: var(--green-bright);
+  transform: translateX(0.2rem) scale(1.045);
+}
+
+.home-project__peek {
+  position: absolute;
+  z-index: 2;
+  right: 0.65rem;
+  bottom: 3.25rem;
+  left: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--green);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(0.4rem);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.home-project:hover .home-project__peek,
+.home-project:focus-within .home-project__peek {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.home-project__details {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+  padding: 0.35rem 0;
+  color: var(--green-bright);
+  font-size: 0.76rem;
+  text-decoration: none;
+}
+
+.home-project__details:hover { color: var(--text); }
+
+.explorer__intro {
+  margin-bottom: -0.75rem;
+}
+
+.explorer__intro h3 {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+}
+
+.explorer__intro p { margin-top: 0.25rem; font-size: 0.82rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal { opacity: 1; transform: none; }
+  .home-project:hover,
+  .home-project:focus-within { transform: none; }
 }
 
 @media (max-width: 48rem) {

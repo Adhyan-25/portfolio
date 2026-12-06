@@ -1,7 +1,8 @@
 import { ArrowUpRight } from 'lucide-react';
 import { projects } from '../../data/projects.js';
+import ScrollReveal from './ScrollReveal.jsx';
 
-export default function FeaturedProjects() {
+export default function FeaturedProjects({ onSelectProject }) {
   const featured = projects.filter((project) => project.featured && project.links?.demo);
 
   if (!featured.length) return null;
@@ -9,43 +10,54 @@ export default function FeaturedProjects() {
   return (
     <section className="home-projects" aria-labelledby="home-projects-title">
       <div className="container">
-        <div className="home-projects__heading">
+        <ScrollReveal className="home-projects__heading">
           <div>
             <p className="section__prompt"><span className="section__sigil">$</span> open live demos</p>
             <h2 id="home-projects-title">Live projects</h2>
           </div>
           <a className="home-projects__all" href="#projects">Explore project details <ArrowUpRight size={15} aria-hidden="true" /></a>
-        </div>
+        </ScrollReveal>
         <div className="home-projects__grid">
           {featured.map((project) => (
-            <a
-              className="home-project"
-              href={project.links.demo}
-              target="_blank"
-              rel="noopener noreferrer"
-              key={project.slug}
-              aria-label={`Open ${project.title} live preview in a new tab`}
-            >
-              <div className="home-project__window" aria-hidden="true">
-                <div className="home-project__bar">
-                  <span className="home-project__lights"><i /><i /><i /></span>
-                  <span className="home-project__address">{new URL(project.links.demo).hostname}</span>
-                  <ArrowUpRight size={14} />
-                </div>
-                <div className="home-project__screen">
-                  <iframe
-                    src={project.links.demo}
-                    title={`${project.title} website preview`}
-                    loading="lazy"
-                    tabIndex={-1}
-                    sandbox="allow-scripts allow-same-origin allow-forms"
-                  />
-                  <span className="home-project__open">Open live preview <ArrowUpRight size={14} /></span>
-                </div>
+            <ScrollReveal className="home-project-reveal" key={project.slug}>
+              <div className="home-project">
+                <a
+                  className="home-project__demo-link"
+                  href={project.links.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open ${project.title} live preview in a new tab`}
+                >
+                  <div className="home-project__window" aria-hidden="true">
+                    <div className="home-project__bar">
+                      <span className="home-project__lights"><i /><i /><i /></span>
+                      <span className="home-project__address">{new URL(project.links.demo).hostname}</span>
+                      <ArrowUpRight size={14} />
+                    </div>
+                    <div className="home-project__screen">
+                      <iframe
+                        src={project.links.demo}
+                        title={`${project.title} website preview`}
+                        loading="lazy"
+                        tabIndex={-1}
+                        sandbox="allow-scripts allow-same-origin allow-forms"
+                      />
+                      <span className="home-project__open">Open live preview <ArrowUpRight size={14} /></span>
+                    </div>
+                  </div>
+                <span className="home-project__title">{project.title}</span>
+                <span className="home-project__subtitle">{project.subtitle}</span>
+                <span className="home-project__peek" aria-hidden="true">{project.description}</span>
+                </a>
+                <a
+                  className="home-project__details"
+                  href="#projects"
+                  onClick={() => onSelectProject(project.slug)}
+                >
+                  View project details <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
               </div>
-              <span className="home-project__title">{project.title}</span>
-              <span className="home-project__subtitle">{project.subtitle}</span>
-            </a>
+            </ScrollReveal>
           ))}
         </div>
       </div>

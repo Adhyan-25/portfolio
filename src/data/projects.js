@@ -1,6 +1,7 @@
 // Every entry here is shown automatically by the project explorer and the
 // `projects` terminal command. To add a project, append an object with the
 // same shape. Omit `links.repo` / `links.demo` if you don't have real URLs.
+// Set featured: true for the two main UI cards; false keeps a project under Other projects.
 //
 // Optional per-feature field: status: 'implemented' | 'planned'
 // (a badge is shown only when this is set).
@@ -11,7 +12,7 @@ export const projects = [
     title: 'Smart Search Engine',
     subtitle: 'Scalable Search & Autocomplete Platform',
     status: 'Experimental',
-    featured: true,
+    featured: false,
     categories: ['Backend', 'Distributed systems', 'Full-stack'],
     description:
       'An experimental backend-focused search platform built to explore autocomplete, caching, rate limiting, background processing, and horizontally scaled Node.js services.',
@@ -134,7 +135,7 @@ export const projects = [
     title: 'UPI Fraud Pattern Detector',
     subtitle: 'MERN dashboard with Python detection engine',
     status: 'Live UI preview',
-    featured: true,
+    featured: false,
     categories: ['Full-stack', 'Backend', 'Data visualization'],
     description:
       'A prototype dashboard for exploring suspicious transaction patterns in synthetic UPI-style data, reviewing flagged cases, and comparing detector results.',
@@ -156,7 +157,7 @@ export const projects = [
     title: 'Divagram',
     subtitle: 'Personal finance and relocation decisions',
     status: 'Live UI preview',
-    featured: true,
+    featured: false,
     categories: ['Full-stack', 'Personal finance', 'Frontend'],
     description:
       'An explainable planning app for comparing purchases, job offers and relocations against a personal budget, savings goals and constraints.',
