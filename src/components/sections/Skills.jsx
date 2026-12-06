@@ -4,7 +4,7 @@ import Section from './Section.jsx';
 // Laid out like a table of contents: group name on the left, items on the right.
 export default function Skills() {
   return (
-    <Section id="skills" title="Skills">
+    <Section id="skills" title="Skills" reveal>
       <p className="prose prose--note">
         Technologies I work with and topics I study. The projects show the depth.
       </p>

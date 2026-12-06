@@ -12,7 +12,7 @@ const SOCIALS = [
 export default function Contact({ resume, onNotify }) {
   const { email, phone } = profile.contact;
   return (
-    <Section id="contact" title="Contact">
+    <Section id="contact" title="Contact" reveal>
       <p className="contact__lead">The quickest way to reach me is email.</p>
 
       <div className="contact__primary">

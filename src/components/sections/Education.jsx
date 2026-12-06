@@ -4,7 +4,7 @@ import Section from './Section.jsx';
 // A real sequence, so it is drawn as a timeline (newest first, as in data/profile.js).
 export default function Education() {
   return (
-    <Section id="education" title="Education" tone="alt">
+    <Section id="education" title="Education" tone="alt" reveal>
       <ol className="timeline">
         {profile.education.map((e) => (
           <li key={`${e.degree}-${e.institution}`} className="timeline__item">
