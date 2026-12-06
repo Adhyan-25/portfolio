@@ -57,11 +57,6 @@ export const profile = {
       value: 'adhyannegi81@gmail.com',
       href: 'mailto:adhyannegi81@gmail.com',
     },
-    phone: {
-      label: 'Phone',
-      value: '+91 7303181795',
-      href: 'tel:+917303181795',
-    },
     github: {
       label: 'GitHub',
       value: 'github.com/Adhyan-25',

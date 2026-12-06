@@ -1,4 +1,4 @@
-/* Contact: one large email action, then phone, social buttons and resume. */
+/* Contact: one large email action, social buttons and resume. */
 
 .contact__lead {
   font-family: var(--serif);
@@ -20,16 +20,6 @@
   line-height: 1.2;
   color: var(--green-bright);
   overflow-wrap: anywhere;
-}
-
-.contact__phone {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.75rem;
-  padding: 0.9rem 0;
-  border-top: 1px dotted var(--border);
-  border-bottom: 1px dotted var(--border);
 }
 
 .contact__social {

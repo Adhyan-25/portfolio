@@ -57,7 +57,7 @@ const HELP_ROWS = [
   ['projects', 'List projects'],
   ['projects <slug>', 'Show one project'],
   ['education', 'Where I study'],
-  ['contact', 'Email, phone and social links'],
+  ['contact', 'Email and social links'],
   ['resume', 'Open my resume'],
   ['theme [name]', 'Change the colour theme'],
   ['ls', 'List the files on this site'],
@@ -88,7 +88,6 @@ function contactLines() {
   const c = profile.contact;
   return [
     link(c.email.label, c.email.value, c.email.href),
-    link(c.phone.label, c.phone.value, c.phone.href),
     ...SOCIAL_KEYS.map((k) => link(c[k].label, c[k].value, c[k].href, true)),
   ];
 }

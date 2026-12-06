@@ -1,4 +1,4 @@
-import { Github, Instagram, Linkedin, Mail, Phone } from 'lucide-react';
+import { Github, Instagram, Linkedin, Mail } from 'lucide-react';
 import { profile } from '../../data/profile.js';
 
 const ITEMS = [
@@ -6,7 +6,6 @@ const ITEMS = [
   { key: 'linkedin', Icon: Linkedin, external: true },
   { key: 'instagram', Icon: Instagram, external: true },
   { key: 'email', Icon: Mail, external: false },
-  { key: 'phone', Icon: Phone, external: false },
 ];
 
 // variant "icons": icon-only buttons with accessible names (header)
