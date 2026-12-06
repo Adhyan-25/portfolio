@@ -8,12 +8,15 @@ import ScrollReveal from './ScrollReveal.jsx';
 export default function ProjectExplorer({ selectedSlug, onSelect }) {
   const [category, setCategory] = useState('All');
 
-  const otherProjects = useMemo(() => projects.filter((p) => !p.featured), []);
-  const categories = useMemo(
-    () => ['All', ...new Set(otherProjects.flatMap((p) => p.categories || []))],
-    [otherProjects],
+  const projectList = useMemo(
+    () => [...projects].sort((a, b) => Number(b.featured) - Number(a.featured)),
+    [],
   );
-  const visible = otherProjects.filter((p) => category === 'All' || (p.categories || []).includes(category));
+  const categories = useMemo(
+    () => ['All', ...new Set(projectList.flatMap((p) => p.categories || []))],
+    [projectList],
+  );
+  const visible = projectList.filter((p) => category === 'All' || (p.categories || []).includes(category));
   const current = projects.find((p) => p.slug === selectedSlug);
 
   // When the terminal opens a project, make sure a filter isn't hiding it.
@@ -30,8 +33,8 @@ export default function ProjectExplorer({ selectedSlug, onSelect }) {
   }
 
   return (
-    <Section id="projects" title="Projects" tone="alt">
-      {otherProjects.length >= config.projects.filterMinCount && (
+    <Section id="projects" title="Project details" tone="alt">
+      {projectList.length >= config.projects.filterMinCount && (
         <div className="filters" role="group" aria-label="Filter projects by category">
           {categories.map((c) => (
             <button
@@ -49,8 +52,8 @@ export default function ProjectExplorer({ selectedSlug, onSelect }) {
 
       <ScrollReveal className="explorer">
         <div className="explorer__intro">
-          <h3>Other projects</h3>
-          <p className="dim">Smaller builds and experiments. Choose one when you want the details.</p>
+          <h3>All projects</h3>
+          <p className="dim">Featured work comes first, followed by smaller builds. Choose any project to see its details.</p>
         </div>
         <ul className="explorer__list" aria-label="Projects">
           {visible.map((p) => (
@@ -62,6 +65,7 @@ export default function ProjectExplorer({ selectedSlug, onSelect }) {
                 aria-expanded={current?.slug === p.slug}
                 onClick={() => onSelect(current?.slug === p.slug ? null : p.slug)}
               >
+                {p.featured && <span className="badge badge--small">Featured</span>}
                 <strong>{p.title}</strong>
                 <span className="dim">{p.subtitle}</span>
                 <span className="explorer__action">{current?.slug === p.slug ? 'Hide details −' : 'View details +'}</span>
@@ -72,7 +76,7 @@ export default function ProjectExplorer({ selectedSlug, onSelect }) {
         <div className="explorer__detail" aria-live="polite">
           {current ? (
             <>
-              <button className="explorer__back" type="button" onClick={() => onSelect(null)}>← All projects</button>
+              <button className="explorer__back" type="button" onClick={() => onSelect(null)}>← Back to project list</button>
               <ProjectDetail key={current.slug} project={current} />
             </>
           ) : (
