@@ -185,25 +185,27 @@
 }
 
 .home-project__peek {
-  position: absolute;
-  z-index: 2;
-  right: 0.65rem;
-  bottom: 3.25rem;
-  left: 0.65rem;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid var(--green);
+  max-height: 0;
+  margin-top: 0;
+  padding: 0 0.75rem;
+  overflow: hidden;
+  border: 1px solid transparent;
   background: var(--surface-2);
   color: var(--text);
   font-size: 0.74rem;
   line-height: 1.5;
   opacity: 0;
-  transform: translateY(0.4rem);
-  transition: opacity 180ms ease, transform 180ms ease;
+  transform: translateY(-0.25rem);
+  transition: max-height 220ms ease, margin 220ms ease, padding 220ms ease, border-color 180ms ease, opacity 180ms ease, transform 180ms ease;
   pointer-events: none;
 }
 
 .home-project:hover .home-project__peek,
 .home-project:focus-within .home-project__peek {
+  max-height: 9rem;
+  margin-top: 0.2rem;
+  padding: 0.6rem 0.75rem;
+  border-color: var(--green);
   opacity: 1;
   transform: translateY(0);
 }
