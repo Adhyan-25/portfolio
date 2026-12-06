@@ -56,6 +56,19 @@
     transform: scale(1.035);
   }
 
+  button:hover:not(.btn):not(.tag),
+  button:focus-visible:not(.btn):not(.tag),
+  .chip:hover,
+  .chip:focus-visible,
+  .social__link:hover,
+  .social__link:focus-visible,
+  .home-projects__all:hover,
+  .home-project__details:hover,
+  .explorer__other-toggle:hover,
+  .toc__item:hover {
+    color: var(--green-bright);
+  }
+
   h1,
   h2,
   h3,
