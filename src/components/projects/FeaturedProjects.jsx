@@ -15,15 +15,19 @@ function ProjectPreview({ project, theme, requestId, transitioning }) {
   const frameRef = useRef(null);
   const latestRequest = useRef({ theme, requestId });
   const [frameReady, setFrameReady] = useState(false);
+  const [childReady, setChildReady] = useState(false);
   const [loadRevision, setLoadRevision] = useState(0);
   const [appliedRequestId, setAppliedRequestId] = useState(null);
   latestRequest.current = { theme, requestId };
 
   useEffect(() => {
-    if (!frameReady) return undefined;
     const handleMessage = (event) => {
       if (event.origin !== origin || event.source !== frameRef.current?.contentWindow) return;
       const message = event.data;
+      if (message?.type === 'portfolio:theme-ready') {
+        setChildReady(true);
+        return;
+      }
       const current = latestRequest.current;
       if (message?.type !== 'portfolio:theme-applied') return;
       if (message.requestId !== current.requestId || message.theme !== current.theme) return;
@@ -31,16 +35,16 @@ function ProjectPreview({ project, theme, requestId, transitioning }) {
     };
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [frameReady, origin]);
+  }, [origin]);
 
   useEffect(() => {
-    if (!frameReady) return;
+    if (!frameReady || !childReady) return;
     setAppliedRequestId(null);
     frameRef.current?.contentWindow?.postMessage(
       { type: 'portfolio:set-theme', theme, requestId },
       origin,
     );
-  }, [frameReady, loadRevision, origin, requestId, theme]);
+  }, [childReady, frameReady, loadRevision, origin, requestId, theme]);
 
   const applied = frameReady && appliedRequestId === requestId;
   const visible = applied && !transitioning;
