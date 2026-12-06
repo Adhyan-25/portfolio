@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { projects } from '../../data/projects.js';
 import ScrollReveal from './ScrollReveal.jsx';
 
@@ -9,33 +9,72 @@ function previewUrl(url, theme) {
   return preview.toString();
 }
 
-function ProjectPreview({ project, theme }) {
-  const src = previewUrl(project.links.demo, theme);
-  const [loadedUrl, setLoadedUrl] = useState('');
-  const loaded = loadedUrl === src;
+function ProjectPreview({ project, theme, requestId, transitioning }) {
+  const origin = new URL(project.links.demo).origin;
+  const [src] = useState(() => previewUrl(project.links.demo, theme));
+  const frameRef = useRef(null);
+  const latestRequest = useRef({ theme, requestId });
+  const [frameReady, setFrameReady] = useState(false);
+  const [loadRevision, setLoadRevision] = useState(0);
+  const [appliedRequestId, setAppliedRequestId] = useState(null);
+  latestRequest.current = { theme, requestId };
+
+  useEffect(() => {
+    if (!frameReady) return undefined;
+    const handleMessage = (event) => {
+      if (event.origin !== origin || event.source !== frameRef.current?.contentWindow) return;
+      const message = event.data;
+      const current = latestRequest.current;
+      if (message?.type !== 'portfolio:theme-applied') return;
+      if (message.requestId !== current.requestId || message.theme !== current.theme) return;
+      setAppliedRequestId(message.requestId);
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [frameReady, origin]);
+
+  useEffect(() => {
+    if (!frameReady) return;
+    setAppliedRequestId(null);
+    frameRef.current?.contentWindow?.postMessage(
+      { type: 'portfolio:set-theme', theme, requestId },
+      origin,
+    );
+  }, [frameReady, loadRevision, origin, requestId, theme]);
+
+  const applied = frameReady && appliedRequestId === requestId;
+  const visible = applied && !transitioning;
+  const loadingText = transitioning
+    ? 'Switching preview theme…'
+    : frameReady
+      ? `Applying ${theme} theme…`
+      : 'Loading live preview…';
 
   return (
     <div className="home-project__screen">
       <iframe
-        key={src}
-        className={loaded ? 'is-loaded' : ''}
+        ref={frameRef}
+        className={`${applied ? 'is-loaded' : ''}${transitioning ? ' is-theme-transitioning' : ''}`}
         src={src}
         title={`${project.title} website preview`}
         loading="lazy"
         tabIndex={-1}
         sandbox="allow-scripts allow-same-origin allow-forms"
-        onLoad={() => setLoadedUrl(src)}
+        onLoad={() => {
+          setFrameReady(true);
+          setLoadRevision((revision) => revision + 1);
+        }}
       />
-      <div className={`home-project__loading${loaded ? ' is-ready' : ''}`} aria-hidden="true">
+      <div className={`home-project__loading${visible ? ' is-ready' : ''}`} aria-hidden="true">
         <span className="home-project__load-line" />
-        <span>{loadedUrl ? `Switching to ${theme} preview…` : 'Loading live preview…'}</span>
+        <span>{loadingText}</span>
       </div>
       <span className="home-project__open">Open live preview <ArrowUpRight size={14} /></span>
     </div>
   );
 }
 
-export default function FeaturedProjects({ onSelectProject, theme }) {
+export default function FeaturedProjects({ onSelectProject, theme, themeRequestId, themeTransitioning }) {
   const featured = projects.filter((project) => project.featured && project.links?.demo);
 
   if (!featured.length) return null;
@@ -67,7 +106,12 @@ export default function FeaturedProjects({ onSelectProject, theme }) {
                       <span className="home-project__address">{new URL(project.links.demo).hostname}</span>
                       <ArrowUpRight size={14} />
                     </div>
-                    <ProjectPreview project={project} theme={theme} />
+                    <ProjectPreview
+                      project={project}
+                      theme={theme}
+                      requestId={themeRequestId}
+                      transitioning={themeTransitioning}
+                    />
                   </div>
                   <span className="home-project__title">{project.title}</span>
                   <span className="home-project__subtitle">{project.subtitle}</span>

@@ -145,11 +145,13 @@
   transform: scale(0.5);
   transform-origin: top left;
   opacity: 0;
-  transition: opacity 260ms ease;
+  transition: opacity 180ms ease;
   pointer-events: none;
 }
 
 .home-project__screen iframe.is-loaded { opacity: 1; }
+.home-project__screen iframe.is-loaded:not(.is-theme-transitioning) { transition-duration: 300ms; }
+.home-project__screen iframe.is-theme-transitioning { opacity: 0; }
 
 .home-project__loading {
   position: absolute;

@@ -1,14 +1,38 @@
-/* Reduced-motion overrides. Keep this file imported last. */
+/* Theme changes use a viewport reveal, with a colour-transition fallback. */
 
-html.theme-transitioning body,
-html.theme-transitioning body *,
-html.theme-transitioning body *::before,
-html.theme-transitioning body *::after {
-  transition: background-color 280ms ease, color 280ms ease, border-color 280ms ease,
-    box-shadow 280ms ease, outline-color 280ms ease, fill 280ms ease, stroke 280ms ease !important;
+::view-transition-old(root) {
+  z-index: 1;
+  animation: none;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-ink-reveal 700ms cubic-bezier(0.2, 0.72, 0.22, 1) both;
+}
+
+@keyframes theme-ink-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-origin-x, 50vw) var(--theme-origin-y, 50vh));
+  }
+  to {
+    clip-path: circle(var(--theme-reveal-radius, 150vmax) at var(--theme-origin-x, 50vw) var(--theme-origin-y, 50vh));
+  }
+}
+
+html.theme-fallback-transition body,
+html.theme-fallback-transition body *,
+html.theme-fallback-transition body *::before,
+html.theme-fallback-transition body *::after {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease,
+    box-shadow 300ms ease, outline-color 300ms ease, fill 300ms ease, stroke 300ms ease !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root),
+  ::view-transition-old(root) {
+    animation-duration: 0.01ms !important;
+  }
+
   *,
   *::before,
   *::after {
