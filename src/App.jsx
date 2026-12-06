@@ -20,6 +20,8 @@ import Hero from './components/sections/Hero.jsx';
 import Skills from './components/sections/Skills.jsx';
 import BootScreen, { shouldSkipBoot } from './components/ui/BootScreen.jsx';
 import CommandPalette from './components/ui/CommandPalette.jsx';
+import GlobalPointerGlow from './components/ui/GlobalPointerGlow.jsx';
+import ScrollProgress from './components/ui/ScrollProgress.jsx';
 
 // App owns the shared state and wires the pieces together. Content lives in
 // src/data, settings in src/config.js, and page actions in hooks/useSiteActions.js.
@@ -153,6 +155,8 @@ export default function App() {
 
   return (
     <>
+      <ScrollProgress />
+      <GlobalPointerGlow />
       {!booted && <BootScreen onDone={finishBoot} ready={resume.status !== 'checking'} />}
       <a className="skip-link" href="#main">
         Skip to content
