@@ -73,7 +73,6 @@ function ProjectPreview({ project, theme, requestId, transitioning }) {
         <span className="home-project__load-line" />
         <span>{loadingText}</span>
       </div>
-      <span className="home-project__open">Open live preview <ArrowUpRight size={14} /></span>
     </div>
   );
 }
@@ -103,6 +102,7 @@ export default function FeaturedProjects({ onSelectProject, theme, themeRequestI
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Open ${project.title} live preview in a new tab`}
+                  aria-describedby={`project-description-${project.slug}`}
                 >
                   <div className="home-project__window" aria-hidden="true">
                     <div className="home-project__bar">
@@ -119,7 +119,8 @@ export default function FeaturedProjects({ onSelectProject, theme, themeRequestI
                   </div>
                   <span className="home-project__title">{project.title}</span>
                   <span className="home-project__subtitle">{project.subtitle}</span>
-                  <span className="home-project__peek" aria-hidden="true">{project.description}</span>
+                  <span id={`project-description-${project.slug}`} className="home-project__peek">{project.description}</span>
+                  <span className="home-project__open">Open live project <ArrowUpRight size={14} aria-hidden="true" /></span>
                 </a>
                 <a
                   className="home-project__details"

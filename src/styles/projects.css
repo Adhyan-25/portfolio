@@ -37,6 +37,8 @@
   background: var(--bg);
 }
 
+.explorer__item .badge--small { margin-left: 0; }
+
 .explorer__summary {
   display: -webkit-box;
   overflow: hidden;
@@ -381,4 +383,36 @@
 
 .feature--simple {
   padding: 0.75rem 0;
+}
+
+@media (max-width: 48rem) {
+  .explorer { gap: 1.1rem; }
+
+  .explorer__list { gap: 0.75rem; }
+
+  .explorer__item {
+    min-height: 0;
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+
+  .explorer__item > strong { font-size: 1rem; }
+
+  .explorer__summary {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    -webkit-line-clamp: 4;
+  }
+
+  .explorer__action { font-size: 0.84rem; }
+
+  .explorer__other-toggle {
+    min-height: 3.25rem;
+    padding-inline: 1rem;
+  }
+
+  .project__head { align-items: flex-start; }
+  .project__title { font-size: clamp(1.35rem, 6vw, 1.6rem); }
+  .project__subtitle { font-size: 0.84rem; }
+  .feature summary { padding: 0.95rem 0; }
 }

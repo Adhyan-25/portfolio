@@ -195,18 +195,17 @@
 }
 
 .home-project__open {
-  position: absolute;
-  z-index: 2;
-  right: 0.5rem;
-  bottom: 0.5rem;
   display: inline-flex;
+  width: fit-content;
+  min-height: 2.75rem;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.32rem 0.45rem;
-  background: var(--bg);
+  margin-top: 0.3rem;
+  padding: 0.45rem 0.7rem;
+  background: var(--surface-2);
   border: 1px solid var(--border);
   color: var(--green-bright);
-  font-size: 0.68rem;
+  font-size: 0.82rem;
 }
 
 .home-project__title {
@@ -292,10 +291,31 @@
 @media (max-width: 48rem) {
   .home-projects__grid { grid-template-columns: 1fr; }
   .home-projects__grid { gap: 1.2rem; }
-  .home-project__screen { aspect-ratio: 16 / 9; }
+  .home-project__screen { aspect-ratio: 16 / 10; }
 }
 
 @media (max-width: 34rem) {
   .home-projects__heading { align-items: start; flex-direction: column; }
   .home-projects__all { margin-top: 0.1rem; }
+}
+
+/* Touch users should see the project summary without needing a hover state. */
+@media (hover: none), (pointer: coarse) {
+  .home-project:hover,
+  .home-project:focus-within { transform: none; }
+
+  .home-project__peek {
+    max-height: none;
+    margin-top: 0.2rem;
+    padding: 0.6rem 0.75rem;
+    border-color: var(--border);
+    font-size: 0.86rem;
+    line-height: 1.55;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .home-project__subtitle { font-size: 0.86rem; }
+  .home-project__details { min-height: 2.75rem; padding: 0.45rem 0; }
 }

@@ -34,7 +34,7 @@ export default function ThemeSwitcher({ theme, onChange }) {
         className="chip"
         aria-pressed={theme === 'dark'}
         title={theme === 'dark' ? 'Dark mode active. Switch to light mode.' : 'Light mode active. Switch to dark mode.'}
-        aria-label={theme === 'dark' ? 'Dark mode' : 'Light mode'}
+        aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
         onClick={handleChange}
       >
         {theme === 'dark' ? <Moon size={15} aria-hidden="true" /> : <Sun size={15} aria-hidden="true" />}

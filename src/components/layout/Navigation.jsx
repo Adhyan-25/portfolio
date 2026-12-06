@@ -86,7 +86,6 @@ export default function Navigation({ resume, onNotify, onOpenPalette, theme, onT
         <div id="mobile-menu" className="mobile-menu">
           <div className="container">
             <nav aria-label="Mobile primary">{links}</nav>
-            <ThemeSwitcher theme={theme} onChange={onThemeChange} />
             <SocialLinks variant="full" />
             <div className="mobile-menu__actions">
               <button
