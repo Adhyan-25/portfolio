@@ -2,7 +2,13 @@ import { ArrowUpRight } from 'lucide-react';
 import { projects } from '../../data/projects.js';
 import ScrollReveal from './ScrollReveal.jsx';
 
-export default function FeaturedProjects({ onSelectProject }) {
+function previewUrl(url, theme) {
+  const preview = new URL(url);
+  preview.searchParams.set('theme', theme);
+  return preview.toString();
+}
+
+export default function FeaturedProjects({ onSelectProject, theme }) {
   const featured = projects.filter((project) => project.featured && project.links?.demo);
 
   if (!featured.length) return null;
@@ -36,7 +42,7 @@ export default function FeaturedProjects({ onSelectProject }) {
                     </div>
                     <div className="home-project__screen">
                       <iframe
-                        src={project.links.demo}
+                        src={previewUrl(project.links.demo, theme)}
                         title={`${project.title} website preview`}
                         loading="lazy"
                         tabIndex={-1}
@@ -45,9 +51,9 @@ export default function FeaturedProjects({ onSelectProject }) {
                       <span className="home-project__open">Open live preview <ArrowUpRight size={14} /></span>
                     </div>
                   </div>
-                <span className="home-project__title">{project.title}</span>
-                <span className="home-project__subtitle">{project.subtitle}</span>
-                <span className="home-project__peek" aria-hidden="true">{project.description}</span>
+                  <span className="home-project__title">{project.title}</span>
+                  <span className="home-project__subtitle">{project.subtitle}</span>
+                  <span className="home-project__peek" aria-hidden="true">{project.description}</span>
                 </a>
                 <a
                   className="home-project__details"

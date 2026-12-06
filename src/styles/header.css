@@ -133,7 +133,7 @@
   padding: 0 0.8rem;
 }
 
-@media (min-width: 72rem) {
+@media (min-width: 88rem) {
   .menu-toggle,
   .mobile-menu {
     display: none;
@@ -169,6 +169,14 @@
   .theme-switcher .chip { padding-inline: 0.55rem; }
 }
 
+@media (max-width: 34rem) {
+  .site-header__inner { gap: 0.45rem; }
+  .brand__name { font-size: 0.82rem; }
+  .brand__version { font-size: 0.6rem; }
+  .site-header__inner > .theme-switcher { gap: 0; padding: 0.1rem; }
+  .site-header__inner > .theme-switcher .chip { gap: 0.15rem; padding: 0.15rem 0.25rem; font-size: 0.64rem; }
+}
+
 /* ---- current section in the navigation ---- */
 .mobile-menu ul a[aria-current='true'] {
   color: var(--green-bright);
@@ -192,7 +200,7 @@ kbd {
   font-size: 0.75rem;
 }
 
-@media (min-width: 72rem) {
+@media (min-width: 88rem) {
   .nav-desktop a[aria-current='true'] {
     color: var(--green-bright);
     border-bottom-color: var(--green);
@@ -218,7 +226,7 @@ kbd {
   white-space: nowrap;
 }
 
-@media (min-width: 72rem) {
+@media (min-width: 88rem) {
   .nav-desktop {
     flex: 1;
     min-width: 0;

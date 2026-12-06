@@ -69,7 +69,7 @@ export default function App() {
             <Terminal resume={resume} theme={theme} active={booted} onAction={perform} />
           </div>
         </section>
-        <FeaturedProjects onSelectProject={setSelectedSlug} />
+        <FeaturedProjects theme={theme} onSelectProject={setSelectedSlug} />
         <About />
         <ProjectExplorer selectedSlug={selectedSlug} onSelect={setSelectedSlug} />
         <Skills />

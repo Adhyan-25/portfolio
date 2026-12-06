@@ -4,7 +4,7 @@
 //
 // To add a theme: add an entry here and a matching CSS block in tokens.css.
 
-export const DEFAULT_THEME = 'light';
+export const DEFAULT_THEME = 'dark';
 
 export const themes = [
   { id: 'light', label: 'Light', description: 'Warm paper with green and lime accents' },
