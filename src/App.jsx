@@ -9,6 +9,7 @@ import { buildPaletteItems } from './utils/palette.js';
 import Footer from './components/layout/Footer.jsx';
 import Navigation from './components/layout/Navigation.jsx';
 import Toast from './components/layout/Toast.jsx';
+import FeaturedProjects from './components/projects/FeaturedProjects.jsx';
 import ProjectExplorer from './components/projects/ProjectExplorer.jsx';
 import About from './components/sections/About.jsx';
 import Contact from './components/sections/Contact.jsx';
@@ -54,6 +55,7 @@ export default function App() {
             <Terminal resume={resume} theme={theme} active={booted} onAction={perform} />
           </div>
         </section>
+        <FeaturedProjects />
         <About />
         <ProjectExplorer selectedSlug={selectedSlug} onSelect={setSelectedSlug} />
         <Skills />

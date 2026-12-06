@@ -1,0 +1,54 @@
+import { ArrowUpRight } from 'lucide-react';
+import { projects } from '../../data/projects.js';
+
+export default function FeaturedProjects() {
+  const featured = projects.filter((project) => project.featured && project.links?.demo);
+
+  if (!featured.length) return null;
+
+  return (
+    <section className="home-projects" aria-labelledby="home-projects-title">
+      <div className="container">
+        <div className="home-projects__heading">
+          <div>
+            <p className="section__prompt"><span className="section__sigil">$</span> open live demos</p>
+            <h2 id="home-projects-title">Live projects</h2>
+          </div>
+          <a className="home-projects__all" href="#projects">Explore project details <ArrowUpRight size={15} aria-hidden="true" /></a>
+        </div>
+        <div className="home-projects__grid">
+          {featured.map((project) => (
+            <a
+              className="home-project"
+              href={project.links.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              key={project.slug}
+              aria-label={`Open ${project.title} live preview in a new tab`}
+            >
+              <div className="home-project__window" aria-hidden="true">
+                <div className="home-project__bar">
+                  <span className="home-project__lights"><i /><i /><i /></span>
+                  <span className="home-project__address">{new URL(project.links.demo).hostname}</span>
+                  <ArrowUpRight size={14} />
+                </div>
+                <div className="home-project__screen">
+                  <iframe
+                    src={project.links.demo}
+                    title={`${project.title} website preview`}
+                    loading="lazy"
+                    tabIndex={-1}
+                    sandbox="allow-scripts allow-same-origin allow-forms"
+                  />
+                  <span className="home-project__open">Open live preview <ArrowUpRight size={14} /></span>
+                </div>
+              </div>
+              <span className="home-project__title">{project.title}</span>
+              <span className="home-project__subtitle">{project.subtitle}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

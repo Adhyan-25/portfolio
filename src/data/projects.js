@@ -11,11 +11,12 @@ export const projects = [
     title: 'Smart Search Engine',
     subtitle: 'Scalable Search & Autocomplete Platform',
     status: 'Experimental',
+    featured: true,
     categories: ['Backend', 'Distributed systems', 'Full-stack'],
     description:
       'An experimental backend-focused search platform built to explore autocomplete, caching, rate limiting, background processing, and horizontally scaled Node.js services.',
     disclaimer:
-      'Experimental project. The sections below explain the concepts and how they work. No performance figures are claimed, and nothing here is presented as production-ready.',
+      'The live link is a frontend preview. Search and autocomplete need the API, MongoDB and Redis, which are not connected to this Vercel deployment yet.',
     technologies: [
       'React',
       'JavaScript',
@@ -30,8 +31,8 @@ export const projects = [
       'Docker Compose',
     ],
     links: {
-      // repo: 'https://github.com/...',
-      // demo: 'https://...',
+      repo: 'https://github.com/Adhyan-25/smart-search-engine',
+      demo: 'https://smart-search-engine-adhyan-25.vercel.app',
     },
     demo: 'autocomplete',
 
@@ -127,6 +128,50 @@ export const projects = [
         { name: 'BullMQ worker', description: 'A separate process that takes analytics jobs from the queue and stores the results, away from the request path.' },
       ],
     },
+  },
+  {
+    slug: 'upi-fraud-mern',
+    title: 'UPI Fraud Pattern Detector',
+    subtitle: 'MERN dashboard with Python detection engine',
+    status: 'Live UI preview',
+    featured: true,
+    categories: ['Full-stack', 'Backend', 'Data visualization'],
+    description:
+      'A prototype dashboard for exploring suspicious transaction patterns in synthetic UPI-style data, reviewing flagged cases, and comparing detector results.',
+    disclaimer:
+      'The Vercel link currently serves the interface only. Analysis and case workflows need the Express API, MongoDB and Python detection service, which are not connected yet. The project is a prototype for synthetic data, not a real-world fraud enforcement system.',
+    technologies: ['React', 'Vite', 'Node.js', 'Express', 'MongoDB', 'Python', 'Flask', 'scikit-learn'],
+    links: {
+      repo: 'https://github.com/Adhyan-25/upi-fraud-mern',
+      demo: 'https://upi-fraud-mern.vercel.app',
+    },
+    features: [
+      { name: 'Pattern-based risk review', plain: 'Surfaces suspicious transfer patterns with human-readable reasons for analyst review.' },
+      { name: 'Synthetic data experiments', plain: 'Generates made-up transaction data so the detection workflow can be explored safely.' },
+      { name: 'Case workflow', plain: 'Designed for analysts to inspect flagged transfers, update status and add notes.' },
+    ],
+  },
+  {
+    slug: 'divagram',
+    title: 'Divagram',
+    subtitle: 'Personal finance and relocation decisions',
+    status: 'Live UI preview',
+    featured: true,
+    categories: ['Full-stack', 'Personal finance', 'Frontend'],
+    description:
+      'An explainable planning app for comparing purchases, job offers and relocations against a personal budget, savings goals and constraints.',
+    disclaimer:
+      'The Vercel link currently serves the interface only. Its profile and planning workflows need the API deployment, which is not connected yet. Financial projections are hypothetical and are not investment advice.',
+    technologies: ['React', 'TypeScript', 'Vite', 'Node.js', 'Express', 'MongoDB'],
+    links: {
+      repo: 'https://github.com/Adhyan-25/Divagram',
+      demo: 'https://divagram.vercel.app',
+    },
+    features: [
+      { name: 'Compare decisions', plain: 'Evaluate a purchase, a job offer or a move against a shared financial plan.' },
+      { name: 'Plan budgets and goals', plain: 'Track monthly room, emergency reserves and progress toward savings goals.' },
+      { name: 'Understand trade-offs', plain: 'See the assumptions and constraints behind each result.' },
+    ],
   },
   {
     slug: 'autocrypt',
