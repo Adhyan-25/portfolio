@@ -68,8 +68,6 @@ export default function Navigation({ resume, onNotify, onOpenPalette, theme, onT
           <ResumeLink resume={resume} onNotify={onNotify} className="btn btn--small" />
         </div>
 
-        <ThemeSwitcher theme={theme} onChange={onThemeChange} />
-
         <button
           type="button"
           className="menu-toggle"
@@ -80,6 +78,8 @@ export default function Navigation({ resume, onNotify, onOpenPalette, theme, onT
         >
           {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
         </button>
+
+        <ThemeSwitcher theme={theme} onChange={onThemeChange} />
       </div>
 
       {open && (
