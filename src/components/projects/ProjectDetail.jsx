@@ -4,7 +4,7 @@ import AutocompleteDemo from './AutocompleteDemo.jsx';
 
 const STATUS_LABEL = { implemented: 'Implemented', planned: 'Planned' };
 
-function Feature({ feature, open }) {
+function Feature({ feature }) {
   const badge = STATUS_LABEL[feature.status] && (
     <span className="badge badge--small">{STATUS_LABEL[feature.status]}</span>
   );
@@ -23,7 +23,7 @@ function Feature({ feature, open }) {
   }
 
   return (
-    <details className="feature" open={open}>
+    <details className="feature">
       <summary>
         <span>{feature.name}</span>
         {badge}
@@ -94,8 +94,8 @@ export default function ProjectDetail({ project }) {
         <>
           <h4 className="subhead">Features</h4>
           <div className="features">
-            {project.features.map((f, i) => (
-              <Feature key={f.name} feature={f} open={i === 0} />
+            {project.features.map((f) => (
+              <Feature key={f.name} feature={f} />
             ))}
           </div>
         </>

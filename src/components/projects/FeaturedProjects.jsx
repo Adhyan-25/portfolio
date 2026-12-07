@@ -1,6 +1,7 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { projects } from '../../data/projects.js';
+import ProjectDetail from './ProjectDetail.jsx';
 import ScrollReveal from './ScrollReveal.jsx';
 
 function previewUrl(url, theme) {
@@ -77,7 +78,8 @@ function ProjectPreview({ project, theme, requestId, transitioning }) {
   );
 }
 
-export default function FeaturedProjects({ onSelectProject, theme, themeRequestId, themeTransitioning }) {
+export default function FeaturedProjects({ theme, themeRequestId, themeTransitioning }) {
+  const [expandedSlug, setExpandedSlug] = useState(null);
   const featured = projects.filter((project) => project.featured && project.links?.demo);
 
   if (!featured.length) return null;
@@ -93,8 +95,11 @@ export default function FeaturedProjects({ onSelectProject, theme, themeRequestI
           <a className="home-projects__all" href="#projects">Explore project details <ArrowUpRight size={15} aria-hidden="true" /></a>
         </ScrollReveal>
         <div className="home-projects__grid">
-          {featured.map((project) => (
-            <ScrollReveal className="home-project-reveal" key={project.slug}>
+          {featured.map((project) => {
+            const expanded = expandedSlug === project.slug;
+            const detailId = `home-project-details-${project.slug}`;
+            return (
+              <ScrollReveal className="home-project-reveal" key={project.slug}>
               <div className="home-project">
                 <a
                   className="home-project__demo-link"
@@ -122,16 +127,23 @@ export default function FeaturedProjects({ onSelectProject, theme, themeRequestI
                   <span id={`project-description-${project.slug}`} className="home-project__peek">{project.description}</span>
                   <span className="home-project__open">Open live project <ArrowUpRight size={14} aria-hidden="true" /></span>
                 </a>
-                <a
+                <button
+                  type="button"
                   className="home-project__details"
-                  href="#projects"
-                  onClick={() => onSelectProject(project.slug)}
+                  aria-expanded={expanded}
+                  aria-controls={detailId}
+                  onClick={() => setExpandedSlug(expanded ? null : project.slug)}
                 >
-                  View project details <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
+                  {expanded ? 'Hide project details' : 'View project details'}
+                  <ChevronDown className={expanded ? 'is-open' : ''} size={15} aria-hidden="true" />
+                </button>
+                <div id={detailId} className="home-project__details-panel" hidden={!expanded}>
+                  {expanded && <ProjectDetail project={project} />}
+                </div>
               </div>
-            </ScrollReveal>
-          ))}
+              </ScrollReveal>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -169,7 +169,6 @@ export default function App() {
           theme={theme}
           themeRequestId={themeRequest.id}
           themeTransitioning={themeTransitioning}
-          onSelectProject={setSelectedSlug}
         />
         <About />
         <ProjectExplorer selectedSlug={selectedSlug} onSelect={setSelectedSlug} />
