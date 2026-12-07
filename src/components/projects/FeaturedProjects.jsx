@@ -13,6 +13,7 @@ function previewUrl(url, theme) {
 function ProjectPreview({ project, theme, requestId, transitioning }) {
   const origin = new URL(project.links.demo).origin;
   const [src] = useState(() => previewUrl(project.links.demo, theme));
+  const screenRef = useRef(null);
   const frameRef = useRef(null);
   const latestRequest = useRef({ theme, requestId });
   const [frameReady, setFrameReady] = useState(false);
@@ -20,6 +21,21 @@ function ProjectPreview({ project, theme, requestId, transitioning }) {
   const [loadRevision, setLoadRevision] = useState(0);
   const [appliedRequestId, setAppliedRequestId] = useState(null);
   latestRequest.current = { theme, requestId };
+
+  useEffect(() => {
+    const screen = screenRef.current;
+    if (!screen) return undefined;
+
+    const keepPortfolioStill = (event) => {
+      if (event.cancelable) event.preventDefault();
+    };
+    screen.addEventListener('wheel', keepPortfolioStill, { passive: false });
+    screen.addEventListener('touchmove', keepPortfolioStill, { passive: false });
+    return () => {
+      screen.removeEventListener('wheel', keepPortfolioStill);
+      screen.removeEventListener('touchmove', keepPortfolioStill);
+    };
+  }, []);
 
   useEffect(() => {
     const handleMessage = (event) => {
@@ -56,7 +72,7 @@ function ProjectPreview({ project, theme, requestId, transitioning }) {
       : 'Loading live preview…';
 
   return (
-    <div className="home-project__screen">
+    <div ref={screenRef} className="home-project__screen">
       <iframe
         ref={frameRef}
         className={`${applied ? 'is-loaded' : ''}${transitioning ? ' is-theme-transitioning' : ''}`}
