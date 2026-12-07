@@ -24,7 +24,38 @@
 
 .contact__social {
   display: flex;
+  align-items: stretch;
   flex-wrap: wrap;
   gap: 0.6rem;
-  margin-top: 1.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact__social li {
+  display: flex;
+}
+
+.contact__social .btn {
+  justify-content: center;
+}
+
+@media (max-width: 40rem) {
+  .contact__social {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .contact__social li,
+  .contact__social .btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .contact__social .btn {
+    gap: 0.45rem;
+    padding-inline: 0.55rem;
+    font-size: 0.9rem;
+  }
 }
