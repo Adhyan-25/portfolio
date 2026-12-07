@@ -135,6 +135,20 @@
   padding: 0 0.8rem;
 }
 
+.mobile-menu .social--full {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.mobile-menu .social--full li { display: flex; min-width: 0; }
+
+.mobile-menu .social--full .social__link {
+  width: 100%;
+  justify-content: flex-start;
+  padding-inline: 0.7rem;
+}
+
 @media (min-width: 88rem) {
   .site-header__inner {
     display: grid;
