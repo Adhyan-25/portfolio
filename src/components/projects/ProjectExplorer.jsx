@@ -8,23 +8,31 @@ import ScrollReveal from './ScrollReveal.jsx';
 function ProjectCards({ items, current, onSelect }) {
   return (
     <ul className="explorer__list" aria-label={items.some((project) => project.featured) ? 'Featured projects' : 'Other projects'}>
-      {items.map((project) => (
-        <li key={project.slug}>
+      {items.map((project) => {
+        const selected = current?.slug === project.slug;
+        return (
+        <li key={project.slug} className={selected ? 'is-expanded' : undefined}>
           <button
             type="button"
             className="explorer__item"
-            aria-current={current?.slug === project.slug ? 'true' : undefined}
-            aria-expanded={current?.slug === project.slug}
+            aria-current={selected ? 'true' : undefined}
+            aria-expanded={selected}
             onClick={() => onSelect(project)}
           >
             {project.featured && <span className="badge badge--small">Featured</span>}
             <strong>{project.title}</strong>
             <span className="dim">{project.subtitle}</span>
             <span className="explorer__summary">{project.description}</span>
-            <span className="explorer__action">{current?.slug === project.slug ? 'Hide details −' : 'View details +'}</span>
+            <span className="explorer__action">{selected ? 'Hide details −' : 'View details +'}</span>
           </button>
+          {selected && (
+            <div className="explorer__inline-detail">
+              <ProjectDetail project={project} />
+            </div>
+          )}
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }
@@ -91,16 +99,6 @@ export default function ProjectExplorer({ selectedSlug, onSelect }) {
           </>
         )}
 
-        <div className="explorer__detail" aria-live="polite">
-          {current ? (
-            <>
-              <button className="explorer__back" type="button" onClick={() => onSelect(null)}>← Back to project list</button>
-              <ProjectDetail key={current.slug} project={current} />
-            </>
-          ) : (
-            <p className="dim explorer__hint">Select a project to see its features, stack and links.</p>
-          )}
-        </div>
       </ScrollReveal>
     </Section>
   );
