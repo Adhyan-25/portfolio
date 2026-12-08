@@ -14,13 +14,9 @@ function ProjectPreview({ project, theme, requestId, transitioning }) {
   const [src] = useState(() => previewUrl(project.links.demo, theme));
   const screenRef = useRef(null);
   const frameRef = useRef(null);
-  const latestRequest = useRef({ theme, requestId });
   const [frameReady, setFrameReady] = useState(false);
   const [childReady, setChildReady] = useState(false);
   const [loadRevision, setLoadRevision] = useState(0);
-  const [appliedRequestId, setAppliedRequestId] = useState(null);
-  latestRequest.current = { theme, requestId };
-
   useEffect(() => {
     const screen = screenRef.current;
     if (!screen) return undefined;
@@ -42,12 +38,7 @@ function ProjectPreview({ project, theme, requestId, transitioning }) {
       const message = event.data;
       if (message?.type === 'portfolio:theme-ready') {
         setChildReady(true);
-        return;
       }
-      const current = latestRequest.current;
-      if (message?.type !== 'portfolio:theme-applied') return;
-      if (message.requestId !== current.requestId || message.theme !== current.theme) return;
-      setAppliedRequestId(message.requestId);
     };
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
@@ -55,26 +46,22 @@ function ProjectPreview({ project, theme, requestId, transitioning }) {
 
   useEffect(() => {
     if (!frameReady || !childReady) return;
-    setAppliedRequestId(null);
     frameRef.current?.contentWindow?.postMessage(
       { type: 'portfolio:set-theme', theme, requestId },
       origin,
     );
   }, [childReady, frameReady, loadRevision, origin, requestId, theme]);
 
-  const applied = frameReady && appliedRequestId === requestId;
-  const visible = applied && !transitioning;
+  const visible = frameReady && !transitioning;
   const loadingText = transitioning
     ? 'Switching preview theme…'
-    : frameReady
-      ? `Applying ${theme} theme…`
-      : 'Loading live preview…';
+    : 'Loading live preview…';
 
   return (
     <div ref={screenRef} className="home-project__screen">
       <iframe
         ref={frameRef}
-        className={`${applied ? 'is-loaded' : ''}${transitioning ? ' is-theme-transitioning' : ''}`}
+        className={`${frameReady ? 'is-loaded' : ''}${transitioning ? ' is-theme-transitioning' : ''}`}
         src={src}
         title={`${project.title} website preview`}
         loading="lazy"
