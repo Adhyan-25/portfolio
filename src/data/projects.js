@@ -153,25 +153,25 @@ export const projects = [
     ],
   },
   {
-    slug: 'divagram',
-    title: 'Divagram',
-    subtitle: 'Personal finance and relocation decisions',
-    status: 'Live UI preview',
+    slug: 'halo',
+    title: 'Halo',
+    subtitle: 'Local-first adaptive AI model routing workbench',
+    status: 'Live demo',
     featured: true,
-    categories: ['Full-stack', 'Personal finance', 'Frontend'],
+    categories: ['AI', 'Developer tools', 'Full-stack'],
     description:
-      'An explainable planning app for comparing purchases, job offers and relocations against a personal budget, savings goals and constraints.',
-    disclaimer:
-      'The Vercel link currently serves the interface only. Its profile and planning workflows need the API deployment, which is not connected yet. Financial projections are hypothetical and are not investment advice.',
-    technologies: ['React', 'TypeScript', 'Vite', 'Node.js', 'Express', 'MongoDB'],
+      'A local-first workbench that routes each workflow step between models, validates cited results, and retries when an output fails its checks. Compare adaptive, local-only, and cloud-only policies on the same task.',
+    highlight:
+      'Try the hosted workbench in demo mode, compare routing policies, and inspect the citations, validation checks, and routing decisions behind each run.',
+    technologies: ['Python', 'JavaScript', 'Vercel', 'SQLite', 'Ollama', 'LLM routing'],
     links: {
-      repo: 'https://github.com/Adhyan-25/Divagram',
-      demo: 'https://divagram.vercel.app',
+      repo: 'https://github.com/Adhyan-25/HALO',
+      demo: 'https://relay-adaptive-runtime.vercel.app',
     },
     features: [
-      { name: 'Compare decisions', plain: 'Evaluate a purchase, a job offer or a move against a shared financial plan.' },
-      { name: 'Plan budgets and goals', plain: 'Track monthly room, emergency reserves and progress toward savings goals.' },
-      { name: 'Understand trade-offs', plain: 'See the assumptions and constraints behind each result.' },
+      { name: 'Adaptive model routing', plain: 'Choose a model for each workflow stage and escalate when a result fails validation.' },
+      { name: 'Cited briefs', plain: 'Turn source notes into short briefs with citations checked against the original text.' },
+      { name: 'Compare routing policies', plain: 'Run the same task with adaptive, selected-model-only, and fallback-model-only policies.' },
     ],
   },
   {
