@@ -7,12 +7,14 @@ import { useTheme } from './hooks/useTheme.js';
 import { useToast } from './hooks/useToast.js';
 import { buildPaletteItems } from './utils/palette.js';
 import { themes } from './data/themes.js';
+import { projects } from './data/projects.js';
 
 import Footer from './components/layout/Footer.jsx';
 import Navigation from './components/layout/Navigation.jsx';
 import Toast from './components/layout/Toast.jsx';
 import FeaturedProjects from './components/projects/FeaturedProjects.jsx';
 import ProjectExplorer from './components/projects/ProjectExplorer.jsx';
+import ProjectPage from './components/projects/ProjectPage.jsx';
 import About from './components/sections/About.jsx';
 import Contact from './components/sections/Contact.jsx';
 import Education from './components/sections/Education.jsx';
@@ -23,6 +25,16 @@ import CommandPalette from './components/ui/CommandPalette.jsx';
 import GlobalPointerGlow from './components/ui/GlobalPointerGlow.jsx';
 import ScrollProgress from './components/ui/ScrollProgress.jsx';
 
+function projectSlugFromPath(pathname) {
+  const match = pathname.match(/^\/projects\/([^/]+)\/?$/);
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
+}
+
 // App owns the shared state and wires the pieces together. Content lives in
 // src/data, settings in src/config.js, and page actions in hooks/useSiteActions.js.
 export default function App() {
@@ -31,6 +43,7 @@ export default function App() {
   const { message: toast, notify } = useToast();
   const [booted, setBooted] = useState(shouldSkipBoot);
   const [selectedSlug, setSelectedSlug] = useState(null);
+  const [projectPageSlug, setProjectPageSlug] = useState(() => projectSlugFromPath(window.location.pathname));
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [themeTransitioning, setThemeTransitioning] = useState(false);
   const [themeRequest, setThemeRequest] = useState(() => ({ id: 0, theme }));
@@ -39,6 +52,7 @@ export default function App() {
 
   const performAction = useSiteActions({ resume, setTheme, notify, setSelectedSlug });
   const paletteItems = useMemo(buildPaletteItems, []);
+  const projectPage = projects.find((project) => project.slug === projectPageSlug);
 
   useEffect(() => {
     desiredTheme.current = theme;
@@ -130,13 +144,26 @@ export default function App() {
   const finishBoot = useCallback(() => setBooted(true), []);
   const openPalette = useCallback(() => setPaletteOpen(true), []);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
+  const openProjectPage = useCallback((slug) => {
+    const project = projects.find((item) => item.slug === slug);
+    if (!project) return;
+    window.history.pushState(null, '', `/projects/${encodeURIComponent(project.slug)}`);
+    setProjectPageSlug(project.slug);
+    window.scrollTo(0, 0);
+  }, []);
+
   const restartHome = useCallback(() => {
-    setBooted(false);
+    if (projectPageSlug) {
+      window.history.pushState(null, '', '/');
+      setProjectPageSlug(null);
+    } else {
+      window.history.replaceState(null, '', '/');
+    }
+    setBooted(true);
     setSelectedSlug(null);
     setPaletteOpen(false);
-    window.history.replaceState(null, '', window.location.pathname);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  }, [projectPageSlug]);
   const focusTerminal = useCallback(() => perform({ type: 'focus-terminal' }), [perform]);
   const onPaletteSelect = useCallback((item) => perform(item.action), [perform]);
   const changeTheme = useCallback((origin) => {
@@ -153,31 +180,47 @@ export default function App() {
     return () => { window.history.scrollRestoration = previousRestoration; };
   }, []);
 
+  useEffect(() => {
+    const syncProjectRoute = () => {
+      setProjectPageSlug(projectSlugFromPath(window.location.pathname));
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('popstate', syncProjectRoute);
+    return () => window.removeEventListener('popstate', syncProjectRoute);
+  }, []);
+
   return (
     <>
       <ScrollProgress />
       <GlobalPointerGlow />
-      {!booted && <BootScreen onDone={finishBoot} ready={resume.status !== 'checking'} />}
+      {!booted && !projectPageSlug && <BootScreen onDone={finishBoot} ready={resume.status !== 'checking'} />}
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Navigation resume={resume} onNotify={notify} onOpenPalette={openPalette} theme={theme} onThemeChange={changeTheme} onHome={restartHome} />
+      {!projectPageSlug && <Navigation resume={resume} onNotify={notify} onOpenPalette={openPalette} theme={theme} onThemeChange={changeTheme} onHome={restartHome} />}
 
       <main id="main">
-        <Hero resume={resume} theme={theme} active={booted} onAction={perform} />
-        <FeaturedProjects
-          theme={theme}
-          themeRequestId={themeRequest.id}
-          themeTransitioning={themeTransitioning}
-        />
-        <About />
-        <ProjectExplorer selectedSlug={selectedSlug} onSelect={setSelectedSlug} />
-        <Skills />
-        <Education />
-        <Contact resume={resume} onNotify={notify} />
+        {projectPageSlug ? (
+          <ProjectPage project={projectPage} onHome={restartHome} theme={theme} onThemeChange={changeTheme} />
+        ) : (
+          <>
+            <Hero resume={resume} theme={theme} active={booted} onAction={perform} />
+            <FeaturedProjects
+              theme={theme}
+              themeRequestId={themeRequest.id}
+              themeTransitioning={themeTransitioning}
+              onOpenProject={openProjectPage}
+            />
+            <About />
+            <ProjectExplorer onSelect={openProjectPage} />
+            <Skills />
+            <Education />
+            <Contact resume={resume} onNotify={notify} />
+          </>
+        )}
       </main>
 
-      <Footer />
+      {!projectPageSlug && <Footer />}
       <Toast message={toast} />
       <CommandPalette open={paletteOpen} items={paletteItems} onSelect={onPaletteSelect} onClose={closePalette} />
     </>

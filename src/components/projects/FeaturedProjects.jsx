@@ -1,7 +1,6 @@
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { projects } from '../../data/projects.js';
-import ProjectDetail from './ProjectDetail.jsx';
 import ScrollReveal from './ScrollReveal.jsx';
 
 function previewUrl(url, theme) {
@@ -94,8 +93,7 @@ function ProjectPreview({ project, theme, requestId, transitioning }) {
   );
 }
 
-export default function FeaturedProjects({ theme, themeRequestId, themeTransitioning }) {
-  const [expandedSlug, setExpandedSlug] = useState(null);
+export default function FeaturedProjects({ theme, themeRequestId, themeTransitioning, onOpenProject }) {
   const featured = projects.filter((project) => project.featured && project.links?.demo);
 
   if (!featured.length) return null;
@@ -112,8 +110,6 @@ export default function FeaturedProjects({ theme, themeRequestId, themeTransitio
         </ScrollReveal>
         <div className="home-projects__grid">
           {featured.map((project) => {
-            const expanded = expandedSlug === project.slug;
-            const detailId = `home-project-details-${project.slug}`;
             return (
               <ScrollReveal className="home-project-reveal" key={project.slug}>
               <div className="home-project">
@@ -146,16 +142,11 @@ export default function FeaturedProjects({ theme, themeRequestId, themeTransitio
                 <button
                   type="button"
                   className="home-project__details"
-                  aria-expanded={expanded}
-                  aria-controls={detailId}
-                  onClick={() => setExpandedSlug(expanded ? null : project.slug)}
+                  onClick={() => onOpenProject(project.slug)}
                 >
-                  {expanded ? 'Hide project details' : 'View project details'}
-                  <ChevronDown className={expanded ? 'is-open' : ''} size={15} aria-hidden="true" />
+                  View project details
+                  <ArrowUpRight size={15} aria-hidden="true" />
                 </button>
-                <div id={detailId} className="home-project__details-panel" hidden={!expanded}>
-                  {expanded && <ProjectDetail project={project} />}
-                </div>
               </div>
               </ScrollReveal>
             );

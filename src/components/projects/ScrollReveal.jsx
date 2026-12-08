@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export default function ScrollReveal({ as: Tag = 'div', className = '', children }) {
+export default function ScrollReveal({ as: Tag = 'div', className = '', children, ...props }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
   const [direction, setDirection] = useState('down');
@@ -29,7 +29,7 @@ export default function ScrollReveal({ as: Tag = 'div', className = '', children
   }, []);
 
   return (
-    <Tag ref={ref} data-direction={direction} className={`scroll-reveal${visible ? ' is-visible' : ''}${className ? ` ${className}` : ''}`}>
+    <Tag ref={ref} {...props} data-direction={direction} className={`scroll-reveal${visible ? ' is-visible' : ''}${className ? ` ${className}` : ''}`}>
       {children}
     </Tag>
   );
