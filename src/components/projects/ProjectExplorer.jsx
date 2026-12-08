@@ -59,7 +59,7 @@ export default function ProjectExplorer({ onSelect }) {
           <p className="dim">A quick look at the work I’m highlighting. Select a project for its details.</p>
         </div>
 
-        <ProjectCards items={featuredProjects} current={current} onSelect={selectProject} />
+        <ProjectCards items={featuredProjects} onSelect={selectProject} />
 
         {otherProjects.length > 0 && (
           <>
@@ -78,7 +78,7 @@ export default function ProjectExplorer({ onSelect }) {
             </button>
             <div id="other-project-list" className="explorer__other-list" hidden={!showOtherProjects}>
               {showOtherProjects && (
-                <ProjectCards items={otherProjects} current={current} onSelect={selectProject} />
+                <ProjectCards items={otherProjects} onSelect={selectProject} />
               )}
             </div>
           </>
