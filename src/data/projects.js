@@ -188,7 +188,7 @@ export const projects = [
     technologies: ['Python', 'FastAPI', 'React', 'TypeScript', 'Vite', 'Tailwind CSS', 'GitHub Actions'],
     links: {
       repo: 'https://github.com/Soul-Ninja/APIGuard',
-      demo: 'https://apiguard-ten.vercel.app',
+      demo: 'https://apiguard-adhyan-25.vercel.app',
     },
     features: [
       { name: 'Authorization checks', plain: 'Compares two identities to find unauthorized access to another user’s data.' },
