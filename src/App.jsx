@@ -206,9 +206,6 @@ export default function App() {
           <>
             <Hero resume={resume} theme={theme} active={booted} onAction={perform} />
             <FeaturedProjects
-              theme={theme}
-              themeRequestId={themeRequest.id}
-              themeTransitioning={themeTransitioning}
               onOpenProject={openProjectPage}
             />
             <About />

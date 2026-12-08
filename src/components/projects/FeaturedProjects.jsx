@@ -3,20 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { projects } from '../../data/projects.js';
 import ScrollReveal from './ScrollReveal.jsx';
 
-function previewUrl(url, theme) {
-  const preview = new URL(url);
-  preview.searchParams.set('theme', theme);
-  return preview.toString();
-}
-
-function ProjectPreview({ project, theme, requestId, transitioning }) {
-  const origin = new URL(project.links.demo).origin;
-  const [src] = useState(() => previewUrl(project.links.demo, theme));
+function ProjectPreview({ project }) {
   const screenRef = useRef(null);
-  const frameRef = useRef(null);
   const [frameReady, setFrameReady] = useState(false);
-  const [childReady, setChildReady] = useState(false);
-  const [loadRevision, setLoadRevision] = useState(0);
   useEffect(() => {
     const screen = screenRef.current;
     if (!screen) return undefined;
@@ -32,55 +21,26 @@ function ProjectPreview({ project, theme, requestId, transitioning }) {
     };
   }, []);
 
-  useEffect(() => {
-    const handleMessage = (event) => {
-      if (event.origin !== origin || event.source !== frameRef.current?.contentWindow) return;
-      const message = event.data;
-      if (message?.type === 'portfolio:theme-ready') {
-        setChildReady(true);
-      }
-    };
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, [origin]);
-
-  useEffect(() => {
-    if (!frameReady || !childReady) return;
-    frameRef.current?.contentWindow?.postMessage(
-      { type: 'portfolio:set-theme', theme, requestId },
-      origin,
-    );
-  }, [childReady, frameReady, loadRevision, origin, requestId, theme]);
-
-  const visible = frameReady && !transitioning;
-  const loadingText = transitioning
-    ? 'Switching preview theme…'
-    : 'Loading live preview…';
-
   return (
     <div ref={screenRef} className="home-project__screen">
       <iframe
-        ref={frameRef}
-        className={`${frameReady ? 'is-loaded' : ''}${transitioning ? ' is-theme-transitioning' : ''}`}
-        src={src}
+        className={frameReady ? 'is-loaded' : ''}
+        src={project.links.demo}
         title={`${project.title} website preview`}
         loading="lazy"
         tabIndex={-1}
         sandbox="allow-scripts allow-same-origin allow-forms"
-        onLoad={() => {
-          setFrameReady(true);
-          setLoadRevision((revision) => revision + 1);
-        }}
+        onLoad={() => setFrameReady(true)}
       />
-      <div className={`home-project__loading${visible ? ' is-ready' : ''}`} aria-hidden="true">
+      <div className={`home-project__loading${frameReady ? ' is-ready' : ''}`} aria-hidden="true">
         <span className="home-project__load-line" />
-        <span>{loadingText}</span>
+        <span>Loading live preview…</span>
       </div>
     </div>
   );
 }
 
-export default function FeaturedProjects({ theme, themeRequestId, themeTransitioning, onOpenProject }) {
+export default function FeaturedProjects({ onOpenProject }) {
   const featured = projects.filter((project) => project.featured && project.links?.demo);
 
   if (!featured.length) return null;
@@ -114,12 +74,7 @@ export default function FeaturedProjects({ theme, themeRequestId, themeTransitio
                       <span className="home-project__address">{new URL(project.links.demo).hostname}</span>
                       <ArrowUpRight size={14} />
                     </div>
-                    <ProjectPreview
-                      project={project}
-                      theme={theme}
-                      requestId={themeRequestId}
-                      transitioning={themeTransitioning}
-                    />
+                    <ProjectPreview project={project} />
                   </div>
                   <span className="home-project__title">{project.title}</span>
                   <span className="home-project__subtitle">{project.subtitle}</span>
