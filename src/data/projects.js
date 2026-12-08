@@ -166,7 +166,7 @@ export const projects = [
     technologies: ['Python', 'JavaScript', 'Vercel', 'SQLite', 'Ollama', 'LLM routing'],
     links: {
       repo: 'https://github.com/Adhyan-25/HALO',
-      demo: 'https://relay-adaptive-runtime.vercel.app',
+      demo: 'https://halo-adhyan-25.vercel.app',
     },
     features: [
       { name: 'Adaptive model routing', plain: 'Choose a model for each workflow stage and escalate when a result fails validation.' },
