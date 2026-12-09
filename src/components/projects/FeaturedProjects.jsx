@@ -3,24 +3,32 @@ import { useState } from 'react';
 import { projects } from '../../data/projects.js';
 import ScrollReveal from './ScrollReveal.jsx';
 
-function ProjectPreview({ project }) {
-  const [frameReady, setFrameReady] = useState(false);
+const previewProjects = new Set(['halo', 'apiguard', 'magicmarket', 'guidehub']);
 
+function ProjectPreview({ project }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const screenshot = previewProjects.has(project.slug) ? `/project-previews/${project.slug}.webp` : null;
   return (
     <div className="home-project__screen">
-      <iframe
-        className={frameReady ? 'is-loaded' : ''}
-        src={project.links.demo}
-        title={`${project.title} website preview`}
-        loading="lazy"
-        tabIndex={-1}
-        sandbox="allow-scripts allow-same-origin allow-forms"
-        onLoad={() => setFrameReady(true)}
-      />
-      <div className={`home-project__loading${frameReady ? ' is-ready' : ''}`} aria-hidden="true">
-        <span className="home-project__load-line" />
-        <span>Loading live preview…</span>
-      </div>
+      {screenshot && !imageFailed ? (
+        <img
+          className="home-project__screenshot"
+          src={screenshot}
+          width={960}
+          height={600}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          alt=""
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        <div className="home-project__preview-fallback">
+          <span>Landing preview unavailable</span>
+          <strong>{project.title}</strong>
+          <span>Open the project to see it live.</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -96,7 +104,7 @@ export default function FeaturedProjects({ onOpenProject }) {
                   href={project.links.demo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Open ${project.title} live preview in a new tab`}
+                  aria-label={`Open ${project.title} website in a new tab`}
                   aria-describedby={`project-description-${project.slug}`}
                 >
                   <div className="home-project__window" aria-hidden="true">

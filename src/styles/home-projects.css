@@ -133,62 +133,34 @@
   background: #111b1c;
 }
 
-.home-project__screen iframe {
+.home-project__screenshot {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 200%;
-  height: 200%;
-  border: 0;
-  transform: scale(0.5);
-  transform-origin: top left;
-  opacity: 0;
-  transition: opacity 180ms ease;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.home-project__screen iframe.is-loaded { opacity: 1; }
-.home-project__screen iframe.is-loaded { transition-duration: 300ms; }
-
-.home-project__loading {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
+.home-project__preview-fallback {
   display: grid;
+  height: 100%;
   align-content: center;
-  justify-items: center;
-  gap: 0.65rem;
-  padding: 1rem;
+  gap: 0.4rem;
+  padding: 1.15rem;
   background: var(--surface-2);
   color: var(--dim);
-  font-size: 0.72rem;
-  text-align: center;
-  opacity: 1;
-  transition: opacity 260ms ease;
+  font-size: 0.75rem;
   pointer-events: none;
 }
 
-.home-project__loading.is-ready { opacity: 0; }
-
-.home-project__load-line {
-  position: relative;
-  width: 3.5rem;
-  height: 2px;
-  overflow: hidden;
-  background: var(--border);
-}
-
-.home-project__load-line::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 -55%;
-  width: 55%;
-  background: var(--green-bright);
-  animation: preview-load 850ms ease-in-out infinite alternate;
-}
-
-@keyframes preview-load {
-  to { transform: translateX(280%); }
+.home-project__preview-fallback strong {
+  color: var(--text);
+  font-size: 1.12rem;
 }
 
 .home-project__open {
@@ -403,14 +375,14 @@
 @supports (view-timeline: --portfolio-preview block) and (animation-timeline: --portfolio-preview) {
   @media (prefers-reduced-motion: no-preference) {
     .home-project__window {
-      --preview-drift: clamp(12px, 2vw, 24px);
+      --preview-drift: clamp(7px, 1.2vw, 16px);
       view-timeline: --portfolio-preview block;
     }
 
-    .home-project__screen iframe {
+    .home-project__screenshot {
       top: calc(-1 * var(--preview-drift));
-      /* The iframe is displayed at half scale, so provide extra height for both edges. */
-      height: calc(200% + 4 * var(--preview-drift));
+      /* Keep the screenshot filling its frame throughout the drift. */
+      height: calc(100% + 2 * var(--preview-drift));
       animation: portfolio-preview-drift linear both;
       animation-duration: auto;
       animation-timeline: --portfolio-preview;
