@@ -210,7 +210,7 @@ export const projects = [
     technologies: ['Next.js', 'TypeScript', 'Postgres', 'pgvector', 'MCP'],
     links: {
       repo: 'https://github.com/Adhyan-25/magicmarket',
-      demo: 'https://magicmarket-adhyan-25.vercel.app',
+      demo: 'https://magicmarket-app.vercel.app',
     },
     features: [
       { name: 'Natural-language API search', plain: 'Describe the integration you need and get ranked API options.' },
@@ -232,7 +232,7 @@ export const projects = [
     technologies: ['Next.js', 'TypeScript', 'Postgres', 'GitHub API', 'Anthropic API'],
     links: {
       repo: 'https://github.com/Adhyan-25/guidehub',
-      demo: 'https://guidehub-adhyan-25.vercel.app',
+      demo: 'https://guidehub-app.vercel.app',
     },
     features: [
       { name: 'Cited repository overview', plain: 'Every guide claim links back to the files and lines it came from.' },
