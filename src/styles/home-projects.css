@@ -398,3 +398,28 @@
 @media (max-width: 48rem) {
   .project-spotlight { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Let the preview drift behind its stationary window, not the text or links. */
+@supports (view-timeline: --portfolio-preview block) and (animation-timeline: --portfolio-preview) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home-project__window {
+      --preview-drift: clamp(12px, 2vw, 24px);
+      view-timeline: --portfolio-preview block;
+    }
+
+    .home-project__screen iframe {
+      top: calc(-1 * var(--preview-drift));
+      /* The iframe is displayed at half scale, so provide extra height for both edges. */
+      height: calc(200% + 4 * var(--preview-drift));
+      animation: portfolio-preview-drift linear both;
+      animation-duration: auto;
+      animation-timeline: --portfolio-preview;
+      animation-range: entry 0% exit 100%;
+    }
+
+    @keyframes portfolio-preview-drift {
+      from { translate: 0 calc(-1 * var(--preview-drift)); }
+      to { translate: 0 var(--preview-drift); }
+    }
+  }
+}
