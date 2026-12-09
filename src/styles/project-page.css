@@ -87,6 +87,8 @@
   display: block;
   width: min(100%, 50rem);
   height: auto;
+  pointer-events: none;
+  user-select: none;
   border: 1px solid var(--border);
   background: var(--surface);
   box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 14%);

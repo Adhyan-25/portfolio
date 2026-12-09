@@ -13,7 +13,7 @@ function LandingPreview({ project }) {
   return (
     <section className="project-page__preview" aria-labelledby="project-preview-title">
       <div className="project-page__section-heading">
-        <h2 id="project-preview-title">Landing page preview</h2>
+        <h2 id="project-preview-title">Desktop preview</h2>
       </div>
       {previewProjects.has(project.slug) && !imageFailed ? (
         <img
@@ -24,7 +24,7 @@ function LandingPreview({ project }) {
           loading="lazy"
           decoding="async"
           draggable={false}
-          alt={`${project.title} landing page screenshot`}
+          alt={`${project.title} desktop landing page screenshot`}
           onError={() => setImageFailed(true)}
         />
       ) : (
