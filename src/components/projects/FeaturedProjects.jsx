@@ -1,28 +1,13 @@
 import { ArrowUpRight } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { projects } from '../../data/projects.js';
 import ScrollReveal from './ScrollReveal.jsx';
 
 function ProjectPreview({ project }) {
-  const screenRef = useRef(null);
   const [frameReady, setFrameReady] = useState(false);
-  useEffect(() => {
-    const screen = screenRef.current;
-    if (!screen) return undefined;
-
-    const keepPortfolioStill = (event) => {
-      if (event.cancelable) event.preventDefault();
-    };
-    screen.addEventListener('wheel', keepPortfolioStill, { passive: false });
-    screen.addEventListener('touchmove', keepPortfolioStill, { passive: false });
-    return () => {
-      screen.removeEventListener('wheel', keepPortfolioStill);
-      screen.removeEventListener('touchmove', keepPortfolioStill);
-    };
-  }, []);
 
   return (
-    <div ref={screenRef} className="home-project__screen">
+    <div className="home-project__screen">
       <iframe
         className={frameReady ? 'is-loaded' : ''}
         src={project.links.demo}

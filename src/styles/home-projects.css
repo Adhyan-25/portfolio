@@ -131,8 +131,6 @@
   aspect-ratio: 16 / 8;
   overflow: hidden;
   background: #111b1c;
-  overscroll-behavior: contain;
-  touch-action: none;
 }
 
 .home-project__screen iframe {
