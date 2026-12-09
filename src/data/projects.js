@@ -196,4 +196,68 @@ export const projects = [
       { name: 'CI reporting', plain: 'Publishes findings as SARIF and pull request summaries.' },
     ],
   },
+  {
+    slug: 'magicmarket',
+    title: 'MagicMarket',
+    subtitle: 'Semantic API discovery and MCP server',
+    status: 'Live preview',
+    featured: true,
+    categories: ['AI', 'Search', 'Developer tools'],
+    description:
+      'Find APIs on API.market by describing a task in plain English. MagicMarket ranks results by relevance, usage, and health, and exposes the same search through an MCP server for AI agents.',
+    disclaimer:
+      'The hosted app needs DATABASE_URL for search results. API_MARKET_KEY enables API.market-backed enrichment; without it, full-text search remains available once the database is connected.',
+    technologies: ['Next.js', 'TypeScript', 'Postgres', 'pgvector', 'MCP'],
+    links: {
+      repo: 'https://github.com/Adhyan-25/magicmarket',
+      demo: 'https://magicmarket-adhyan-25.vercel.app',
+    },
+    features: [
+      { name: 'Natural-language API search', plain: 'Describe the integration you need and get ranked API options.' },
+      { name: 'Usage and health signals', plain: 'Compare results using usage data and hourly health checks.' },
+      { name: 'MCP server', plain: 'Let compatible AI agents search and inspect API listings.' },
+    ],
+  },
+  {
+    slug: 'guidehub',
+    title: 'GuideHub',
+    subtitle: 'Source-cited onboarding guides for GitHub repositories',
+    status: 'Live preview',
+    featured: true,
+    categories: ['Developer tools', 'AI', 'Open source'],
+    description:
+      'Turn a public GitHub repository into a newcomer guide with an overview, reading path, architecture map, searchable files, and codebase Q&A backed by citations to exact source lines.',
+    disclaimer:
+      'The hosted Vercel demo can run without model or GitHub tokens, but imports may be interrupted by serverless time limits. Add Postgres for persistent saved guides; model-written answers and higher GitHub limits need their optional keys.',
+    technologies: ['Next.js', 'TypeScript', 'Postgres', 'GitHub API', 'Anthropic API'],
+    links: {
+      repo: 'https://github.com/Adhyan-25/guidehub',
+      demo: 'https://guidehub-adhyan-25.vercel.app',
+    },
+    features: [
+      { name: 'Cited repository overview', plain: 'Every guide claim links back to the files and lines it came from.' },
+      { name: 'Reading path and architecture map', plain: 'See what to read first and how modules connect.' },
+      { name: 'Codebase Q&A', plain: 'Ask questions and check the answer against cited source lines.' },
+    ],
+  },
+  {
+    slug: 'apilimiter',
+    title: 'APILimiter',
+    subtitle: 'Express rate-limiting middleware and route-audit CLI',
+    featured: false,
+    categories: ['Backend', 'Security', 'Developer tools'],
+    description:
+      'A TypeScript monorepo with Redis-backed atomic rate-limiting middleware and a CLI that audits Express routes, adds missing protections, and load-tests the result.',
+    highlight:
+      'This is a developer tool rather than a hosted website. Its README preview shows the CLI auditing an unprotected app and then verifying the fix.',
+    technologies: ['TypeScript', 'Node.js', 'Express', 'Redis', 'Lua'],
+    links: {
+      repo: 'https://github.com/Adhyan-25/apilimiter',
+    },
+    features: [
+      { name: 'Atomic token-bucket limiter', plain: 'Shares request limits across server instances with Redis and a Lua script.' },
+      { name: 'Route audit and safe edits', plain: 'Finds unprotected routes and inserts only the missing middleware.' },
+      { name: 'Load-test evidence', plain: 'Benchmarks the middleware so its overhead can be measured.' },
+    ],
+  },
 ];
