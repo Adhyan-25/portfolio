@@ -1,7 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import { projects } from '../../data/projects.js';
-import ScrollReveal from './ScrollReveal.jsx';
 
 const previewProjects = new Set(['halo', 'apiguard', 'magicmarket', 'guidehub']);
 
@@ -33,107 +32,65 @@ function ProjectPreview({ project }) {
   );
 }
 
-function Spotlight({ project, onOpenProject }) {
-  const demoUrl = new URL('#routing-demo', project.links.demo).href;
+const chapterCopy = {
+  halo: ['AI / local-first routing', 'Route models with a fallback you control.'],
+  magicmarket: ['Developer tools / API discovery', 'Find an API from inside your coding tools.'],
+  guidehub: ['AI / source-grounded search', 'Get answers you can trace back to the source.'],
+  apiguard: ['DevSecOps / API authorization', 'Surface authorization issues before release.'],
+};
+
+function Chapter({ project, number, onOpenProject }) {
+  const [category, takeaway] = chapterCopy[project.slug] || [project.subtitle, project.description];
   return (
-    <ScrollReveal className="project-spotlight">
-      <div className="project-spotlight__copy">
-        <p className="editorial-kicker">01 / Featured project</p>
-        <h3>HALO</h3>
-        <p className="project-spotlight__description">
-          A local-first AI workbench that checks a model’s output before deciding whether to try a cloud fallback.
-        </p>
-        <ul className="project-spotlight__trace" aria-label="Illustrative routing sequence">
-          <li>01 Local model</li>
-          <li>02 Output check</li>
-          <li>03 Fallback if needed</li>
-        </ul>
-        <div className="project-spotlight__actions">
-          <a className="home-project__open" href={demoUrl} target="_blank" rel="noopener noreferrer">
-            Try routing demo <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-          <button type="button" className="home-project__details" onClick={() => onOpenProject(project.slug)}>
-            View HALO details
-          </button>
+    <li className="work-chapter" data-project={project.slug} id={'chapter-' + project.slug}>
+      <article className="work-chapter__card" aria-labelledby={'chapter-title-' + project.slug}>
+        <div className="work-chapter__copy">
+          <p className="work-chapter__number"><span aria-hidden="true">{number} / </span>{category}</p>
+          <h3 id={'chapter-title-' + project.slug} className="work-chapter__title"><span>{project.title}</span></h3>
+          <p className="work-chapter__takeaway">{takeaway}</p>
+          <p className="work-chapter__description">{project.description}</p>
+          <div className="work-chapter__actions">
+            <a href={project.links.demo} target="_blank" rel="noopener noreferrer">Open live site <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <button type="button" className="home-project__details" onClick={() => onOpenProject(project.slug)}>
+              {project.slug === 'halo' ? 'View HALO details' : 'Project details'}
+            </button>
+          </div>
         </div>
-        <p className="project-spotlight__note">Illustrative demo. No API key needed.</p>
-      </div>
-      <a
-        className="project-spotlight__preview home-project__window"
-        href={project.links.demo}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Open HALO website in a new tab"
-      >
-        <div className="home-project__bar" aria-hidden="true">
-          <span className="home-project__lights"><i /><i /><i /></span>
-          <span className="home-project__address">{new URL(project.links.demo).hostname}</span>
-          <ArrowUpRight size={14} />
-        </div>
-        <div aria-hidden="true"><ProjectPreview project={project} /></div>
-      </a>
-    </ScrollReveal>
+        <a className="work-chapter__screen home-project__window" href={project.links.demo}
+          target="_blank" rel="noopener noreferrer" aria-label={'Open ' + project.title + ' in a new tab'}>
+          <div className="home-project__bar" aria-hidden="true">
+            <span className="home-project__lights"><i /><i /><i /></span>
+            <span className="home-project__address">{new URL(project.links.demo).hostname}</span>
+            <ArrowUpRight size={14} />
+          </div>
+          <ProjectPreview project={project} />
+        </a>
+      </article>
+    </li>
   );
 }
 
 export default function FeaturedProjects({ onOpenProject }) {
-  const featured = projects.filter((project) => project.featured && project.links?.demo);
-
-  const spotlight = featured.find((project) => project.slug === 'halo');
-  const otherFeatured = featured.filter((project) => project !== spotlight);
+  const featured = Object.keys(chapterCopy)
+    .map(slug => projects.find(project => project.slug === slug && project.featured && project.links?.demo))
+    .filter(Boolean);
   if (!featured.length) return null;
 
   return (
-    <section id="selected-work" className="home-projects" aria-labelledby="home-projects-title">
+    <section id="selected-work" className="home-projects work-chapters" aria-labelledby="home-projects-title">
       <div className="container">
-        <ScrollReveal className="home-projects__heading">
+        <header className="work-chapters__heading">
           <div>
-            <p className="editorial-kicker">Portfolio / Live demos</p>
-            <h2 id="home-projects-title">Selected work</h2>
+            <p className="editorial-kicker">Project chapters / 01–04</p>
+            <h2 id="home-projects-title">Selected work<span aria-hidden="true">.</span></h2>
           </div>
-          <a className="home-projects__all" href="#projects">Explore project details <ArrowUpRight size={15} aria-hidden="true" /></a>
-        </ScrollReveal>
-        {spotlight && <Spotlight project={spotlight} onOpenProject={onOpenProject} />}
-        <div className="home-projects__grid">
-          {otherFeatured.map((project, index) => {
-            return (
-              <ScrollReveal className="home-project-reveal" key={project.slug}>
-              <div className="home-project" data-project={project.slug}>
-                <a
-                  className="home-project__demo-link"
-                  href={project.links.demo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Open ${project.title} website in a new tab`}
-                  aria-describedby={`project-description-${project.slug}`}
-                >
-                  <div className="home-project__window" aria-hidden="true">
-                    <div className="home-project__bar">
-                      <span className="home-project__lights"><i /><i /><i /></span>
-                      <span className="home-project__address">{new URL(project.links.demo).hostname}</span>
-                      <ArrowUpRight size={14} />
-                    </div>
-                    <ProjectPreview project={project} />
-                  </div>
-                  <span className="home-project__index" aria-hidden="true">PROJECT / {String(index + 2).padStart(2, '0')}</span>
-                  <span className="home-project__title">{project.title}</span>
-                  <span className="home-project__subtitle">{project.subtitle}</span>
-                  <span id={`project-description-${project.slug}`} className="home-project__peek">{project.description}</span>
-                  <span className="home-project__open">Open live project <ArrowUpRight size={14} aria-hidden="true" /></span>
-                </a>
-                <button
-                  type="button"
-                  className="home-project__details"
-                  onClick={() => onOpenProject(project.slug)}
-                >
-                  View project details
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </button>
-              </div>
-              </ScrollReveal>
-            );
-          })}
-        </div>
+          <a className="home-projects__all" href="#projects">Explore all projects <ArrowUpRight size={15} aria-hidden="true" /></a>
+        </header>
+        <ol className="work-chapters__list">
+          {featured.map((project, index) => (
+            <Chapter key={project.slug} project={project} number={String(index + 1).padStart(2, '0')} onOpenProject={onOpenProject} />
+          ))}
+        </ol>
       </div>
     </section>
   );

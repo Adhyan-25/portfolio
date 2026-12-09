@@ -1,14 +1,21 @@
-import { ArrowDown, ArrowUpRight, Cpu, Network, PanelsTopLeft } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { profile } from '../../data/profile.js';
-import SignalSculpture from './SignalSculpture.jsx';
+
+const sections = [
+  ['01', 'HALO', 'halo'],
+  ['02', 'MagicMarket', 'magicmarket'],
+  ['03', 'GuideHub', 'guidehub'],
+  ['04', 'APIGuard', 'apiguard'],
+];
 
 export default function Hero() {
   return (
-    <section id="top" className="editorial-hero" aria-labelledby="hero-title">
+    <section id="top" className="editorial-hero chapters-hero" aria-labelledby="hero-title">
+      <div className="chapters-hero__field" aria-hidden="true" />
       <div className="container editorial-hero__grid">
-        <div>
+        <div className="chapters-hero__copy">
           <p className="editorial-kicker editorial-hero__eyebrow">Developer portfolio <span aria-hidden="true">/</span> AI &amp; full stack</p>
-          <h1 id="hero-title">Adhyan <em>Negi.</em></h1>
+          <h1 id="hero-title"><span className="chapters-name-line"><span>Adhyan</span></span>{' '}<span className="chapters-name-line"><em>Negi.</em></span></h1>
           <p className="editorial-hero__intro">
             I build with AI models, APIs and the web, from local-first model routing to search tools with cited answers.
           </p>
@@ -18,14 +25,14 @@ export default function Hero() {
             <a href="#contact">Contact</a>
           </div>
         </div>
-        <aside className="editorial-index" aria-label="Explore by area">
-          <SignalSculpture />
+        <nav className="chapters-index" aria-label="Featured project chapters">
+          <p className="editorial-kicker">Selected work / 01–04</p>
           <ol>
-            <li><a href="#selected-work"><Cpu size={16} aria-hidden="true" />AI model routing <ArrowUpRight size={14} aria-hidden="true" /></a></li>
-            <li><a href="#projects"><Network size={16} aria-hidden="true" />APIs and backend <ArrowUpRight size={14} aria-hidden="true" /></a></li>
-            <li><a href="#skills"><PanelsTopLeft size={16} aria-hidden="true" />Web interfaces <ArrowUpRight size={14} aria-hidden="true" /></a></li>
+            {sections.map(([number, title, slug]) => <li key={slug}>
+              <a href={'#chapter-' + slug}><span>{number}</span>{title}<ArrowDown size={15} aria-hidden="true" /></a>
+            </li>)}
           </ol>
-        </aside>
+        </nav>
       </div>
     </section>
   );
