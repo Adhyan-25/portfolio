@@ -86,7 +86,7 @@ export default function Navigation({ resume, onNotify, onOpenPalette, theme, onT
         <div id="mobile-menu" className="mobile-menu">
           <div className="container">
             <nav aria-label="Mobile primary">{links}</nav>
-            <SocialLinks variant="full" />
+            <SocialLinks variant="full" onClick={close} />
             <div className="mobile-menu__actions">
               <button
                 type="button"

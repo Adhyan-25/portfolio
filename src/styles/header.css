@@ -11,7 +11,7 @@
 .site-header__inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 1rem;
   min-height: var(--header-h);
 }
@@ -45,6 +45,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
+  margin-left: auto;
   width: 2.75rem;
   height: 2.75rem;
   background: transparent;
@@ -52,7 +54,10 @@
   cursor: pointer;
 }
 
-.site-header__inner > .theme-switcher { flex: none; }
+.site-header__inner > .theme-switcher {
+  flex: none;
+  margin-left: 0.25rem;
+}
 
 .theme-switcher {
   display: flex;

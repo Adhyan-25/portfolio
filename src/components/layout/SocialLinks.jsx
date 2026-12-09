@@ -10,7 +10,7 @@ const ITEMS = [
 
 // variant "icons": icon-only buttons with accessible names (header)
 // variant "full": icon plus visible label (mobile menu)
-export default function SocialLinks({ variant = 'icons' }) {
+export default function SocialLinks({ variant = 'icons', onClick }) {
   return (
     <ul className={`social social--${variant}`}>
       {ITEMS.map(({ key, Icon, external }) => {
@@ -21,8 +21,9 @@ export default function SocialLinks({ variant = 'icons' }) {
             <a
               href={item.href}
               className="social__link"
-              aria-label={variant === 'icons' ? `${item.label}: ${item.value}${external ? ' (opens in a new tab)' : ''}` : undefined}
+              aria-label={`${item.label}: ${item.value}${external ? ' (opens in a new tab)' : ''}`}
               title={variant === 'icons' ? item.label : undefined}
+              onClick={onClick}
               {...extra}
             >
               <Icon size={18} aria-hidden="true" />
