@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Star } from 'lucide-react';
 import ThemeSwitcher from '../layout/ThemeSwitcher.jsx';
 import ScrollReveal from './ScrollReveal.jsx';
 import ProjectDetail from './ProjectDetail.jsx';
@@ -59,6 +59,14 @@ export default function ProjectPage({ project, onHome, theme, onThemeChange }) {
                   </a>
                 </li>
               ))}
+            {project.links?.repo && (
+              <li>
+                <a className="btn btn--small" href={`${project.links.repo}/stargazers`} target="_blank" rel="noopener noreferrer">
+                  <Star size={15} aria-hidden="true" />
+                  <span>Star repo</span>
+                </a>
+              </li>
+            )}
             </ul>
           </ScrollReveal>
 

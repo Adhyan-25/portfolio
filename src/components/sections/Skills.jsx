@@ -6,7 +6,7 @@ export default function Skills() {
   return (
     <Section id="skills" title="Skills" reveal>
       <p className="prose prose--note">
-        Technologies I work with and topics I study. The projects show the depth.
+        Tools and ideas I use across AI workflows, backend services, and frontend products.
       </p>
       <dl className="toc">
         {skillGroups.map((group) => (

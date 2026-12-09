@@ -1,12 +1,57 @@
 // Every entry here is shown automatically by the project explorer and the
 // `projects` terminal command. To add a project, append an object with the
 // same shape. Omit `links.repo` / `links.demo` if you don't have real URLs.
-// Set featured: true for the two main UI cards; false keeps a project under Other projects.
+// Set featured: true to list a project in the main Projects group. Projects with
+// a demo URL also get a live preview card; CLI tools can be featured without one.
 //
 // Optional per-feature field: status: 'implemented' | 'planned'
 // (a badge is shown only when this is set).
 
 export const projects = [
+  {
+    slug: 'divagram',
+    title: 'Divagram',
+    subtitle: 'Explainable financial decisions and relocation planning',
+    status: 'Live demo',
+    featured: false,
+    categories: ['Full-stack', 'Finance', 'Decision systems'],
+    description:
+      'A personal finance and relocation platform that compares purchases, job offers, and moves against one consistent budget, savings plan, and set of goals.',
+    highlight:
+      'Try the synthetic demo profile to compare a job move and relocation options with transparent costs, trade-offs, and explainable calculations.',
+    technologies: ['React', 'TypeScript', 'Node.js', 'Express', 'MongoDB', 'Vercel'],
+    links: {
+      repo: 'https://github.com/Adhyan-25/Divagram',
+      demo: 'https://divagram.vercel.app',
+    },
+    features: [
+      { name: 'Scenario comparison', plain: 'Compare a purchase, job offer, or move against the same personal budget and goals.' },
+      { name: 'Explainable financial model', plain: 'Trace each recommendation to visible calculations and stated assumptions.' },
+      { name: 'Relocation planning', plain: 'Compare rent, travel time, upfront costs, and the effect on savings goals.' },
+    ],
+  },
+  {
+    slug: 'upi-fraud-mern',
+    title: 'UPI Fraud Pattern Detector',
+    subtitle: 'MERN dashboard with Python detection engine',
+    status: 'Live UI preview',
+    featured: false,
+    categories: ['Full-stack', 'Backend', 'Data visualization'],
+    description:
+      'A prototype dashboard for exploring suspicious transaction patterns in synthetic UPI-style data, reviewing flagged cases, and comparing detector results.',
+    disclaimer:
+      'The Vercel link currently serves the interface only. Analysis and case workflows need the Express API, MongoDB and Python detection service, which are not connected yet. The project is a prototype for synthetic data, not a real-world fraud enforcement system.',
+    technologies: ['React', 'Vite', 'Node.js', 'Express', 'MongoDB', 'Python', 'Flask', 'scikit-learn'],
+    links: {
+      repo: 'https://github.com/Adhyan-25/upi-fraud-mern',
+      demo: 'https://upi-fraud-mern.vercel.app',
+    },
+    features: [
+      { name: 'Pattern-based risk review', plain: 'Surfaces suspicious transfer patterns with human-readable reasons for analyst review.' },
+      { name: 'Synthetic data experiments', plain: 'Generates made-up transaction data so the detection workflow can be explored safely.' },
+      { name: 'Case workflow', plain: 'Designed for analysts to inspect flagged transfers, update status and add notes.' },
+    ],
+  },
   {
     slug: 'smart-search-engine',
     title: 'Smart Search Engine',
@@ -131,28 +176,6 @@ export const projects = [
     },
   },
   {
-    slug: 'upi-fraud-mern',
-    title: 'UPI Fraud Pattern Detector',
-    subtitle: 'MERN dashboard with Python detection engine',
-    status: 'Live UI preview',
-    featured: false,
-    categories: ['Full-stack', 'Backend', 'Data visualization'],
-    description:
-      'A prototype dashboard for exploring suspicious transaction patterns in synthetic UPI-style data, reviewing flagged cases, and comparing detector results.',
-    disclaimer:
-      'The Vercel link currently serves the interface only. Analysis and case workflows need the Express API, MongoDB and Python detection service, which are not connected yet. The project is a prototype for synthetic data, not a real-world fraud enforcement system.',
-    technologies: ['React', 'Vite', 'Node.js', 'Express', 'MongoDB', 'Python', 'Flask', 'scikit-learn'],
-    links: {
-      repo: 'https://github.com/Adhyan-25/upi-fraud-mern',
-      demo: 'https://upi-fraud-mern.vercel.app',
-    },
-    features: [
-      { name: 'Pattern-based risk review', plain: 'Surfaces suspicious transfer patterns with human-readable reasons for analyst review.' },
-      { name: 'Synthetic data experiments', plain: 'Generates made-up transaction data so the detection workflow can be explored safely.' },
-      { name: 'Case workflow', plain: 'Designed for analysts to inspect flagged transfers, update status and add notes.' },
-    ],
-  },
-  {
     slug: 'halo',
     title: 'Halo',
     subtitle: 'Local-first adaptive AI model routing workbench',
@@ -188,7 +211,7 @@ export const projects = [
     technologies: ['Python', 'FastAPI', 'React', 'TypeScript', 'Vite', 'Tailwind CSS', 'GitHub Actions'],
     links: {
       repo: 'https://github.com/Soul-Ninja/APIGuard',
-      demo: 'https://apiguard-adhyan-25.vercel.app',
+      demo: 'https://apiguard-adhyan-25.vercel.app/?theme=light',
     },
     features: [
       { name: 'Authorization checks', plain: 'Compares two identities to find unauthorized access to another user’s data.' },
@@ -244,7 +267,7 @@ export const projects = [
     slug: 'apilimiter',
     title: 'APILimiter',
     subtitle: 'Express rate-limiting middleware and route-audit CLI',
-    featured: false,
+    featured: true,
     categories: ['Backend', 'Security', 'Developer tools'],
     description:
       'A TypeScript monorepo with Redis-backed atomic rate-limiting middleware and a CLI that audits Express routes, adds missing protections, and load-tests the result.',

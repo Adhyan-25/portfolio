@@ -9,6 +9,7 @@ export const skillGroups = [
     items: [
       { name: 'JavaScript' },
       { name: 'TypeScript' },
+      { name: 'Python' },
       { name: 'Lua', note: 'Redis scripts' },
     ],
   },
@@ -17,6 +18,8 @@ export const skillGroups = [
     label: 'Frontend and visualization',
     items: [
       { name: 'React' },
+      { name: 'Next.js' },
+      { name: 'Responsive UI and accessibility' },
       { name: 'Tailwind CSS' },
       { name: 'shadcn/ui' },
       { name: 'D3.js' },
@@ -32,14 +35,25 @@ export const skillGroups = [
     items: [
       { name: 'Node.js' },
       { name: 'Express.js' },
+      { name: 'FastAPI and Flask' },
       { name: 'REST APIs' },
+      { name: 'API security and authorization' },
       { name: 'BullMQ', note: 'job queues' },
+    ],
+  },
+  {
+    id: 'ai',
+    label: 'AI and model workflows',
+    items: [
+      { name: 'LLM integration and model routing' },
+      { name: 'Ollama', note: 'local models' },
+      { name: 'Cited output and validation workflows' },
     ],
   },
   {
     id: 'data',
     label: 'Databases and caching',
-    items: [{ name: 'MongoDB' }, { name: 'Mongoose' }, { name: 'Redis' }],
+    items: [{ name: 'PostgreSQL' }, { name: 'MongoDB' }, { name: 'Mongoose' }, { name: 'Redis' }, { name: 'pgvector' }],
   },
   {
     id: 'infra',
@@ -48,6 +62,7 @@ export const skillGroups = [
       { name: 'Docker' },
       { name: 'Docker Compose' },
       { name: 'Nginx' },
+      { name: 'Vercel' },
       { name: 'Git' },
       { name: 'GitHub' },
     ],

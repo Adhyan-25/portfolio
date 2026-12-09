@@ -84,6 +84,10 @@ const button = (label, action) => ({ kind: 'button', label, action });
 
 const SOCIAL_KEYS = ['github', 'linkedin', 'instagram'];
 
+function projectsInPortfolioOrder() {
+  return [...projects].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+}
+
 function contactLines() {
   const c = profile.contact;
   return [
@@ -136,18 +140,19 @@ function closestCommand(word) {
 
 function projectLines(arg) {
   if (!projects.length) return [text('No projects added yet.', 'dim')];
+  const orderedProjects = projectsInPortfolioOrder();
   if (!arg) {
     return [
       text('Projects:', 'accent'),
-      ...projects.map((p) => row(p.slug, `${p.title}: ${p.subtitle}`)),
-      chips(projects.map((p) => `projects ${p.slug}`)),
+      ...orderedProjects.map((p) => row(p.slug, `${p.title}: ${p.subtitle}`)),
+      chips(orderedProjects.map((p) => `projects ${p.slug}`)),
     ];
   }
   const project = projects.find((p) => p.slug === arg);
   if (!project) {
     return [
       text(`No project named "${arg.slice(0, 40)}".`, 'error'),
-      text(`Available: ${projects.map((p) => p.slug).join(', ')}`, 'dim'),
+      text(`Available: ${orderedProjects.map((p) => p.slug).join(', ')}`, 'dim'),
     ];
   }
   const lines = [
@@ -190,7 +195,7 @@ function neofetchLines() {
     ...(profile.role ? [row('Role', profile.role)] : []),
     ...(school ? [row('Studying', `${school.degree}, ${school.institution}`)] : []),
     row('Focus', profile.focusAreas.slice(0, 4).join(', ')),
-    row('Projects', projects.map((p) => p.title).join(', ')),
+    row('Projects', projectsInPortfolioOrder().map((p) => p.title).join(', ')),
     row('Interests', interests.map((i) => i.name).join(', ')),
     link(profile.contact.email.label, profile.contact.email.value, profile.contact.email.href),
     chips(['about', 'projects', 'contact']),
