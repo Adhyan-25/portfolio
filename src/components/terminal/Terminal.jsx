@@ -16,11 +16,10 @@ const HOVER_SYMBOLS = ['+', '×', '{', '}', '/', '0', '1', '*', '>'];
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Props:
-//   resume    resume state from useResume (used by the `resume` command)
 //   theme     current theme id (used by the `theme` command)
 //   active    false while the loading page is showing; the intro types once true
 //   onAction  performs site actions such as scrolling or changing the theme
-export default function Terminal({ resume, theme, active = true, onAction }) {
+export default function Terminal({ theme, active = true, onAction }) {
   const [entries, setEntries] = useState([]);
   const [skip, setSkip] = useState(0); // bump to finish all typing instantly
   const [announce, setAnnounce] = useState('');
@@ -87,7 +86,7 @@ export default function Terminal({ resume, theme, active = true, onAction }) {
       const input = normalizeInput(raw);
       if (!input) return;
       finishTyping(); // anything still typing completes instantly
-      const result = runCommand(input, { resume, theme, now: new Date() });
+      const result = runCommand(input, { theme, now: new Date() });
 
       if (result.action === 'clear') {
         clearScreen();
@@ -101,7 +100,7 @@ export default function Terminal({ resume, theme, active = true, onAction }) {
     },
     // `history` is a fresh object every render, but push() only uses stable setters
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [resume, theme, addEntry, clearScreen, finishTyping, onAction],
+    [theme, addEntry, clearScreen, finishTyping, onAction],
   );
 
   const onKeyDown = (e) => {

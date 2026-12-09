@@ -3,7 +3,7 @@ import Terminal from '../terminal/Terminal.jsx';
 const HOVER_SYMBOLS = ['+', '×', '{', '}', '/', '0', '1', '*', '>'];
 const CELL_SIZE = 22;
 
-export default function Hero({ resume, theme, active, onAction }) {
+export default function Hero({ theme, active, onAction }) {
   const onPointerMove = (event) => {
     if (
       event.pointerType === 'touch'
@@ -42,7 +42,7 @@ export default function Hero({ resume, theme, active, onAction }) {
     >
       <span className="hero__glyph-reveal" aria-hidden="true" />
       <div className="container">
-        <Terminal resume={resume} theme={theme} active={active} onAction={onAction} />
+        <Terminal theme={theme} active={active} onAction={onAction} />
       </div>
     </section>
   );

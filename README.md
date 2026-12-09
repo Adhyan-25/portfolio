@@ -31,13 +31,12 @@ Content, settings, logic and presentation are kept apart, so most edits touch on
 
 ```
 public/
-  resume.pdf              <- your resume (you add this)
   images/profile.jpg      <- optional small photo (you add this)
 src/
   config.js               <- typing speed, loading-page timing, storage keys
   App.jsx                 <- owns shared state and wires everything together
   data/                   <- CONTENT: edit these to change what the site says
-    profile.js            name, contact details, about text, education, resume settings
+    profile.js            name, contact details, about text, and education
     projects.js           projects (add new ones here)
     skills.js             skill groups
     interests.js          hobbies/interests and the details shown when you click them
@@ -48,9 +47,9 @@ src/
     terminal/             Terminal (input, history), Entry (typing), Line, Prompt
     sections/             Section, About, Skills, Education, Interests, Contact
     projects/             ProjectExplorer, ProjectDetail, ArchitectureDiagram, AutocompleteDemo
-    ui/                   BootScreen, CommandPalette, CopyButton, ResumeLink, Avatar
-  hooks/                  small reusable behaviours (theme, toast, resume, shortcuts, typing...)
-  utils/                  plain functions with no React: commands.js, resume.js, trie.js, palette.js ...
+    ui/                   BootScreen, CommandPalette, CopyButton, Avatar
+  hooks/                  small reusable behaviours (theme, toast, shortcuts, typing...)
+  utils/                  plain functions with no React: commands.js, urls.js, trie.js, palette.js ...
   styles/                 one CSS file per area; index.css sets the import order
 ```
 
@@ -103,16 +102,6 @@ Edit `src/data/skills.js`. Add `{ name: 'PostgreSQL' }` to a group's `items`, or
 
 Put a small square image at `public/images/profile.jpg`. If the file does not exist, the photo is hidden with no broken-image icon and no empty frame.
 
-## Resume
-
-All resume links (header, contact section, terminal) go through one resolver in `src/utils/resume.js`:
-
-1. If `resume.external` in `src/data/profile.js` is set to an `http(s)` URL, that URL is used.
-2. Otherwise `/resume.pdf` (the file `public/resume.pdf`) is used, if it exists.
-3. If neither is available, the buttons show a helpful message instead of opening a broken link.
-
-To update your resume, replace `public/resume.pdf` with the new file and redeploy. No code changes are needed. To host it elsewhere, set `resume.external` instead.
-
 ## Design notes
 
 The terminal is the hero; the rest of the page borrows from print so it does not feel repetitive:
@@ -125,18 +114,18 @@ The terminal is the hero; the rest of the page borrows from print so it does not
 ## Extra features
 
 - **Colour themes:** Green (default), Amber and Mono. Switch from the footer, the command palette, or the terminal (`theme amber`). The choice is remembered in the browser. To add a theme, add an entry to `src/data/themes.js` and a `:root[data-theme='<id>']` block in `src/styles/tokens.css`.
-- **Command palette:** press Ctrl+K (Cmd+K on Mac) or use the Search button in the header. Type to filter, arrow keys to move, Enter to run, Esc to close. It can jump to sections and projects, copy your email or phone, open your social links and resume, change the theme and focus the terminal.
+- **Command palette:** press Ctrl+K (Cmd+K on Mac) or use the Search button in the header. Type to filter, arrow keys to move, Enter to run, Esc to close. It can jump to sections and projects, copy your email or phone, open your social links, change the theme and focus the terminal.
 - **Keyboard shortcut:** press `/` anywhere on the page to jump to the terminal input.
 - **Current section in the navigation:** the link for the section you are reading is highlighted as you scroll.
 
 ## Loading page and typing effect
 
-- **Loading page:** shown once per browser session. Its "checking for resume" step waits for the real resume lookup (never longer than 3 seconds). Press any key or tap to skip.
+- **Loading page:** shown once per browser session. Press any key or tap to skip.
 - **Typewriter output:** the terminal types the intro and every command's output with a block cursor. Press Enter, Esc or click the output to finish instantly. Both effects are switched off when the visitor has reduced motion enabled. To change the typing speed, edit `typing` in `src/config.js`.
 
 ## Terminal commands
 
-`help`, `whoami`, `about`, `interests`, `skills`, `projects`, `projects <slug>`, `education`, `contact`, `resume`, `theme [name]`, `ls`, `cat <file>`, `neofetch`, `clear`, `date`, `sudo hire-me`, `exit`.
+`help`, `whoami`, `about`, `interests`, `skills`, `projects`, `projects <slug>`, `education`, `contact`, `theme [name]`, `ls`, `cat <file>`, `neofetch`, `clear`, `date`, `sudo hire-me`, `exit`.
 
 `ls` lists the files on the site (`about.md`, `projects/`, `skills.json`, `education.txt`, `contact.sh`, `interests.md`) and `cat about.md` (or `cat about`) opens one. The main commands are also always visible as tap-able buttons under the input, so nothing needs typing on a phone.
 
@@ -161,8 +150,6 @@ Use build command `npm run build` and publish directory `dist`.
 ## Troubleshooting
 
 - **`npm run dev` fails or shows a blank page:** use Node.js 18+, delete `node_modules`, and run `npm install` again. Check the browser console for errors.
-- **Resume button shows "isn't available online yet":** `public/resume.pdf` is missing or `resume.external` is not a full `http(s)` URL. Add the file (or set the URL) and redeploy.
-- **Resume works locally but not after deploy:** make sure `public/resume.pdf` is committed (check `.gitignore`) and the deploy finished.
 - **Photo does not appear:** the file must be exactly `public/images/profile.jpg`.
 - **GitHub Pages shows a 404 or old content:** confirm Pages source is set to GitHub Actions, wait for the workflow run to finish, and hard-refresh.
 - **Copy buttons do nothing:** clipboard access needs HTTPS or localhost. The app falls back to an older copy method when possible and shows "Copy failed" otherwise.

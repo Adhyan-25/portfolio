@@ -13,7 +13,6 @@ import { skillGroups } from '../data/skills.js';
 import { interests } from '../data/interests.js';
 import { sections } from '../data/sections.js';
 import { DEFAULT_THEME, themes } from '../data/themes.js';
-import { resumeUnavailableMessage } from './resume.js';
 
 export const COMMANDS = [
   'help',
@@ -24,7 +23,6 @@ export const COMMANDS = [
   'projects',
   'education',
   'contact',
-  'resume',
   'theme',
   'ls',
   'cat',
@@ -44,7 +42,6 @@ export const PRIMARY_COMMANDS = [
   'interests',
   'education',
   'contact',
-  'resume',
   'neofetch',
 ];
 
@@ -58,7 +55,6 @@ const HELP_ROWS = [
   ['projects <slug>', 'Show one project'],
   ['education', 'Where I study'],
   ['contact', 'Email and social links'],
-  ['resume', 'Open my resume'],
   ['theme [name]', 'Change the colour theme'],
   ['ls', 'List the files on this site'],
   ['cat <file>', 'Open one of those files'],
@@ -238,25 +234,6 @@ const handlers = {
   ],
 };
 
-function resumeResult(ctx) {
-  const state = ctx.resume || { status: 'missing' };
-  if (state.status === 'ready' && state.url) {
-    return {
-      lines: [text('Opening resume in a new tab…'), link('Resume', state.url, state.url, true)],
-      action: { type: 'open-url', url: state.url },
-    };
-  }
-  if (state.status === 'checking') {
-    return { lines: [text('Still checking for the resume. Try again in a moment.', 'dim')] };
-  }
-  return {
-    lines: [
-      text(resumeUnavailableMessage(), 'error'),
-      link(profile.contact.email.label, profile.contact.email.value, profile.contact.email.href),
-    ],
-  };
-}
-
 function themeResult(args, ctx) {
   const id = args[0];
   if (!id) {
@@ -330,7 +307,6 @@ export function runCommand(raw, ctx = {}) {
   const [name, ...args] = tokens;
 
   if (name === 'clear') return { lines: [], action: 'clear' };
-  if (name === 'resume') return resumeResult(ctx);
   if (name === 'theme') return themeResult(args, ctx);
   if (name === 'sudo') return sudoResult(args);
   if (name === 'cat') return catResult(args, ctx);

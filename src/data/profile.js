@@ -1,4 +1,4 @@
-// Single source of truth for profile, contact and resume settings.
+// Single source of truth for profile and contact settings.
 // Edit values here; nothing else in the code repeats them.
 
 export const profile = {
@@ -43,12 +43,6 @@ export const profile = {
 
   // Optional small photo. If the file is missing, the photo is simply not shown.
   photo: '/images/profile.jpg',
-
-  // Resume. The external URL wins if set; otherwise the local PDF is used.
-  resume: {
-    local: '/resume.pdf', // file lives at public/resume.pdf
-    external: '', // e.g. 'https://drive.google.com/...' (leave empty to use the local file)
-  },
 
   contact: {
     email: {

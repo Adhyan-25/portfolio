@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { profile } from '../../data/profile.js';
-import { toAbsoluteUrl } from '../../utils/resume.js';
+import { toAbsoluteUrl } from '../../utils/urls.js';
 
 // Optional photo. The <img> stays hidden until it loads, so a missing file
 // never shows a broken-image icon or an empty frame.

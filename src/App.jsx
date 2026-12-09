@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts.js';
-import { useResume } from './hooks/useResume.js';
 import { useSiteActions } from './hooks/useSiteActions.js';
 import { useTheme } from './hooks/useTheme.js';
 import { useToast } from './hooks/useToast.js';
@@ -38,7 +37,6 @@ function projectSlugFromPath(pathname) {
 // App owns the shared state and wires the pieces together. Content lives in
 // src/data, settings in src/config.js, and page actions in hooks/useSiteActions.js.
 export default function App() {
-  const resume = useResume();
   const { theme, setTheme } = useTheme();
   const { message: toast, notify } = useToast();
   const [booted, setBooted] = useState(shouldSkipBoot);
@@ -50,7 +48,7 @@ export default function App() {
   const transitionSequence = useRef(0);
   const desiredTheme = useRef(theme);
 
-  const performAction = useSiteActions({ resume, setTheme, notify, setSelectedSlug });
+  const performAction = useSiteActions({ setTheme, notify, setSelectedSlug });
   const paletteItems = useMemo(buildPaletteItems, []);
   const projectPage = projects.find((project) => project.slug === projectPageSlug);
 
@@ -193,18 +191,18 @@ export default function App() {
     <>
       <ScrollProgress />
       <GlobalPointerGlow />
-      {!booted && !projectPageSlug && <BootScreen onDone={finishBoot} ready={resume.status !== 'checking'} />}
+      {!booted && !projectPageSlug && <BootScreen onDone={finishBoot} />}
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      {!projectPageSlug && <Navigation resume={resume} onNotify={notify} onOpenPalette={openPalette} theme={theme} onThemeChange={changeTheme} onHome={restartHome} />}
+      {!projectPageSlug && <Navigation onOpenPalette={openPalette} theme={theme} onThemeChange={changeTheme} onHome={restartHome} />}
 
       <main id="main">
         {projectPageSlug ? (
           <ProjectPage project={projectPage} onHome={restartHome} theme={theme} onThemeChange={changeTheme} />
         ) : (
           <>
-            <Hero resume={resume} theme={theme} active={booted} onAction={perform} />
+            <Hero theme={theme} active={booted} onAction={perform} />
             <FeaturedProjects
               onOpenProject={openProjectPage}
             />
@@ -212,7 +210,7 @@ export default function App() {
             <ProjectExplorer onSelect={openProjectPage} />
             <Skills />
             <Education />
-            <Contact resume={resume} onNotify={notify} />
+            <Contact />
           </>
         )}
       </main>

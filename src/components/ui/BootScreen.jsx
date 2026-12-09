@@ -2,18 +2,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { config } from '../../config.js';
 import { profile } from '../../data/profile.js';
 
-const { steps, resumeStepIndex, stepMs, maxWaitMs, finishDelayMs } = config.boot;
+const { steps, stepMs, finishDelayMs } = config.boot;
 
 // Respect reduced motion; otherwise show a fresh start on every page load.
 export function shouldSkipBoot() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-// Loading page shown on first visit. The "checking for resume" step is real:
-// it waits for the resume lookup (capped at maxWaitMs) before finishing.
-export default function BootScreen({ onDone, ready }) {
+// Loading page shown on first visit while the portfolio starts up.
+export default function BootScreen({ onDone }) {
   const [step, setStep] = useState(0); // number of completed steps
-  const [capped, setCapped] = useState(false);
   const doneRef = useRef(false);
 
   const finish = useCallback(() => {
@@ -22,16 +20,9 @@ export default function BootScreen({ onDone, ready }) {
     onDone();
   }, [onDone]);
 
-  const maxStep = ready || capped ? steps.length : resumeStepIndex;
-
   useEffect(() => {
-    const timer = setInterval(() => setStep((s) => Math.min(s + 1, maxStep)), stepMs);
+    const timer = setInterval(() => setStep((s) => Math.min(s + 1, steps.length)), stepMs);
     return () => clearInterval(timer);
-  }, [maxStep]);
-
-  useEffect(() => {
-    const cap = setTimeout(() => setCapped(true), maxWaitMs);
-    return () => clearTimeout(cap);
   }, []);
 
   useEffect(() => {

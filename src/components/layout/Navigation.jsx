@@ -4,15 +4,14 @@ import { profile } from '../../data/profile.js';
 import { sections } from '../../data/sections.js';
 import { useActiveSection } from '../../hooks/useActiveSection.js';
 import { MOD_KEY } from '../../utils/platform.js';
-import ResumeLink from '../ui/ResumeLink.jsx';
 import SocialLinks from './SocialLinks.jsx';
 import ThemeSwitcher from './ThemeSwitcher.jsx';
 
 const SECTION_IDS = sections.map((s) => s.id);
 
 // Sticky header: brand, section links (the current one is highlighted), social
-// icons, resume and command-palette buttons. Collapses into a menu below 992px.
-export default function Navigation({ resume, onNotify, onOpenPalette, theme, onThemeChange, onHome }) {
+// icons and command-palette button. Collapses into a menu below 992px.
+export default function Navigation({ onOpenPalette, theme, onThemeChange, onHome }) {
   const [open, setOpen] = useState(false);
   const active = useActiveSection(SECTION_IDS);
   const close = () => setOpen(false);
@@ -65,7 +64,6 @@ export default function Navigation({ resume, onNotify, onOpenPalette, theme, onT
             <span className="wide-only">Search</span>
             <kbd className="wide-only">{MOD_KEY} K</kbd>
           </button>
-          <ResumeLink resume={resume} onNotify={onNotify} className="btn btn--small" />
         </div>
 
         <button
@@ -99,14 +97,6 @@ export default function Navigation({ resume, onNotify, onOpenPalette, theme, onT
                 <Search size={16} aria-hidden="true" />
                 <span>Search and actions</span>
               </button>
-              <ResumeLink
-                resume={resume}
-                onNotify={(message) => {
-                  onNotify(message);
-                  close();
-                }}
-                className="btn"
-              />
             </div>
           </div>
         </div>

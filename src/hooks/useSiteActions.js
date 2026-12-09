@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 import { themes } from '../data/themes.js';
-import { resumeUnavailableMessage } from '../utils/resume.js';
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -12,9 +11,8 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 //   { type: 'open-project', slug }        select a project and scroll to it
 //   { type: 'set-theme', id, quiet? }     change the colour theme
 //   { type: 'link', href, external }      open a link
-//   { type: 'resume' }                    open the resume (or explain it is missing)
 //   { type: 'focus-terminal' }            jump to the terminal input
-export function useSiteActions({ resume, setTheme, notify, setSelectedSlug }) {
+export function useSiteActions({ setTheme, notify, setSelectedSlug }) {
   const goTo = useCallback((id) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
@@ -39,10 +37,6 @@ export function useSiteActions({ resume, setTheme, notify, setSelectedSlug }) {
           if (action.external) window.open(action.href, '_blank', 'noopener,noreferrer');
           else window.location.href = action.href;
           break;
-        case 'resume':
-          if (resume.status === 'ready' && resume.url) window.open(resume.url, '_blank', 'noopener,noreferrer');
-          else notify(resume.status === 'checking' ? 'Still checking for the resume. Try again in a moment.' : resumeUnavailableMessage());
-          break;
         case 'focus-terminal':
           goTo('top');
           document.getElementById('terminal-input')?.focus({ preventScroll: true });
@@ -51,6 +45,6 @@ export function useSiteActions({ resume, setTheme, notify, setSelectedSlug }) {
           break;
       }
     },
-    [goTo, resume, setTheme, notify, setSelectedSlug],
+    [goTo, setTheme, notify, setSelectedSlug],
   );
 }

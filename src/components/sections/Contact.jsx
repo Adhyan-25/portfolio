@@ -1,6 +1,5 @@
 import { Github, Instagram, Linkedin } from 'lucide-react';
 import { profile } from '../../data/profile.js';
-import ResumeLink from '../ui/ResumeLink.jsx';
 import Section from './Section.jsx';
 
 const SOCIALS = [
@@ -9,7 +8,7 @@ const SOCIALS = [
   { key: 'instagram', Icon: Instagram },
 ];
 
-export default function Contact({ resume, onNotify }) {
+export default function Contact() {
   const { email } = profile.contact;
   return (
     <Section id="contact" title="Contact" reveal>
@@ -34,9 +33,6 @@ export default function Contact({ resume, onNotify }) {
             </li>
           );
         })}
-        <li>
-          <ResumeLink resume={resume} onNotify={onNotify} className="btn" label="View resume" />
-        </li>
       </ul>
     </Section>
   );

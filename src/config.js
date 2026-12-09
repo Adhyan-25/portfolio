@@ -10,10 +10,8 @@ export const config = {
 
   // Loading page on first visit
   boot: {
-    steps: ['loading profile', 'loading projects', 'checking for resume', 'starting terminal'],
-    resumeStepIndex: 2, // this step waits for the real resume lookup
+    steps: ['loading profile', 'loading projects', 'starting terminal'],
     stepMs: 340, // time between steps
-    maxWaitMs: 3000, // never hold the page longer than this
     finishDelayMs: 350,
   },
 

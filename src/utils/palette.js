@@ -26,7 +26,6 @@ export function buildPaletteItems() {
     { id: 'open-github', group: 'Contact', label: 'Open GitHub', hint: c.github.value, action: { type: 'link', href: c.github.href, external: true } },
     { id: 'open-linkedin', group: 'Contact', label: 'Open LinkedIn', hint: c.linkedin.value, action: { type: 'link', href: c.linkedin.href, external: true } },
     { id: 'open-instagram', group: 'Contact', label: 'Open Instagram', hint: c.instagram.value, action: { type: 'link', href: c.instagram.href, external: true } },
-    { id: 'open-resume', group: 'Contact', label: 'Open resume', action: { type: 'resume' } },
     ...themes.map((t) => ({
       id: `theme-${t.id}`,
       group: 'Theme',
