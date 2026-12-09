@@ -95,10 +95,10 @@ export default function FeaturedProjects({ onOpenProject }) {
         </ScrollReveal>
         {spotlight && <Spotlight project={spotlight} onOpenProject={onOpenProject} />}
         <div className="home-projects__grid">
-          {otherFeatured.map((project) => {
+          {otherFeatured.map((project, index) => {
             return (
               <ScrollReveal className="home-project-reveal" key={project.slug}>
-              <div className="home-project">
+              <div className="home-project" data-project={project.slug}>
                 <a
                   className="home-project__demo-link"
                   href={project.links.demo}
@@ -115,6 +115,7 @@ export default function FeaturedProjects({ onOpenProject }) {
                     </div>
                     <ProjectPreview project={project} />
                   </div>
+                  <span className="home-project__index" aria-hidden="true">PROJECT / {String(index + 2).padStart(2, '0')}</span>
                   <span className="home-project__title">{project.title}</span>
                   <span className="home-project__subtitle">{project.subtitle}</span>
                   <span id={`project-description-${project.slug}`} className="home-project__peek">{project.description}</span>
