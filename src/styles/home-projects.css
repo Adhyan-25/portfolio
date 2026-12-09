@@ -287,6 +287,7 @@
   .home-projects__grid { grid-template-columns: 1fr; }
   .home-projects__grid { gap: 1.2rem; }
   .home-project__screen { aspect-ratio: 16 / 10; }
+  .home-project__screenshot { object-fit: contain; }
 }
 
 @media (max-width: 34rem) {
@@ -373,7 +374,7 @@
 
 /* Let the preview drift behind its stationary window, not the text or links. */
 @supports (view-timeline: --portfolio-preview block) and (animation-timeline: --portfolio-preview) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 48.01rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .home-project__window {
       --preview-drift: clamp(7px, 1.2vw, 16px);
       view-timeline: --portfolio-preview block;
