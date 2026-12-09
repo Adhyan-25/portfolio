@@ -42,9 +42,9 @@ export default function Navigation({ onOpenPalette, theme, onThemeChange, onHome
       <div className="container site-header__inner">
         <a className="brand" href="#top" onClick={(event) => { event.preventDefault(); close(); onHome(); }}>
           <span className="brand__name">
-            {profile.handle}@{profile.host}
+            {profile.name}
           </span>
-          <span className="brand__version">{profile.version}</span>
+          <span className="brand__version">Portfolio</span>
         </a>
 
         <nav className="nav-desktop" aria-label="Primary">

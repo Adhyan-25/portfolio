@@ -8,10 +8,10 @@ export default function Line({ line, cursor, onRun, onAction }) {
     case 'text':
       if (line.tone === 'heading') {
         return (
-          <h1 className="t-name">
+          <p className="t-name">
             {line.text}
             {cursor && <Cursor />}
-          </h1>
+          </p>
         );
       }
       return (

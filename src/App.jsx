@@ -19,9 +19,8 @@ import Contact from './components/sections/Contact.jsx';
 import Education from './components/sections/Education.jsx';
 import Hero from './components/sections/Hero.jsx';
 import Skills from './components/sections/Skills.jsx';
-import BootScreen, { shouldSkipBoot } from './components/ui/BootScreen.jsx';
+import Terminal from './components/terminal/Terminal.jsx';
 import CommandPalette from './components/ui/CommandPalette.jsx';
-import GlobalPointerGlow from './components/ui/GlobalPointerGlow.jsx';
 import ScrollProgress from './components/ui/ScrollProgress.jsx';
 
 function projectSlugFromPath(pathname) {
@@ -39,7 +38,6 @@ function projectSlugFromPath(pathname) {
 export default function App() {
   const { theme, setTheme } = useTheme();
   const { message: toast, notify } = useToast();
-  const [booted, setBooted] = useState(shouldSkipBoot);
   const [selectedSlug, setSelectedSlug] = useState(null);
   const [projectPageSlug, setProjectPageSlug] = useState(() => projectSlugFromPath(window.location.pathname));
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -139,7 +137,6 @@ export default function App() {
     return performAction(action);
   }, [performAction, switchTheme]);
 
-  const finishBoot = useCallback(() => setBooted(true), []);
   const openPalette = useCallback(() => setPaletteOpen(true), []);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
   const openProjectPage = useCallback((slug) => {
@@ -157,7 +154,6 @@ export default function App() {
     } else {
       window.history.replaceState(null, '', '/');
     }
-    setBooted(true);
     setSelectedSlug(null);
     setPaletteOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -169,7 +165,7 @@ export default function App() {
     return perform({ type: 'set-theme', id, origin });
   }, [perform]);
 
-  useGlobalShortcuts({ enabled: booted, onOpenPalette: openPalette, onFocusTerminal: focusTerminal });
+  useGlobalShortcuts({ enabled: !projectPageSlug, onOpenPalette: openPalette, onFocusTerminal: focusTerminal });
 
   useEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
@@ -190,8 +186,6 @@ export default function App() {
   return (
     <>
       <ScrollProgress />
-      <GlobalPointerGlow />
-      {!booted && !projectPageSlug && <BootScreen onDone={finishBoot} />}
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -202,7 +196,7 @@ export default function App() {
           <ProjectPage project={projectPage} onHome={restartHome} theme={theme} onThemeChange={changeTheme} />
         ) : (
           <>
-            <Hero theme={theme} active={booted} onAction={perform} />
+            <Hero />
             <FeaturedProjects
               onOpenProject={openProjectPage}
             />
@@ -211,6 +205,12 @@ export default function App() {
             <Skills />
             <Education />
             <Contact />
+            <section id="developer-console" className="editorial-console" aria-labelledby="developer-console-title">
+              <div className="container">
+                <h2 id="developer-console-title">Developer console</h2>
+                <Terminal theme={theme} active onAction={perform} />
+              </div>
+            </section>
           </>
         )}
       </main>

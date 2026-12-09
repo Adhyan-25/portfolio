@@ -1,48 +1,30 @@
-import Terminal from '../terminal/Terminal.jsx';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { profile } from '../../data/profile.js';
 
-const HOVER_SYMBOLS = ['+', '×', '{', '}', '/', '0', '1', '*', '>'];
-const CELL_SIZE = 22;
-
-export default function Hero({ theme, active, onAction }) {
-  const onPointerMove = (event) => {
-    if (
-      event.pointerType === 'touch'
-      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) return;
-
-    const hero = event.currentTarget;
-    if (event.target instanceof Element && event.target.closest('.terminal')) {
-      hero.dataset.hoverActive = 'false';
-      return;
-    }
-
-    const bounds = hero.getBoundingClientRect();
-    const column = Math.floor((event.clientX - bounds.left) / CELL_SIZE);
-    const row = Math.floor((event.clientY - bounds.top) / CELL_SIZE);
-    const cell = `${column}:${row}`;
-    if (hero.dataset.hoverCell === cell) {
-      if (hero.dataset.hoverActive !== 'true') hero.dataset.hoverActive = 'true';
-      return;
-    }
-
-    hero.dataset.hoverCell = cell;
-    hero.dataset.hoverActive = 'true';
-    hero.style.setProperty('--hero-grid-x', `${column * CELL_SIZE + CELL_SIZE / 2}px`);
-    hero.style.setProperty('--hero-grid-y', `${row * CELL_SIZE + CELL_SIZE / 2}px`);
-    hero.style.setProperty('--hero-glyph', `"${HOVER_SYMBOLS[(column * 7 + row * 11) % HOVER_SYMBOLS.length]}"`);
-  };
-
+export default function Hero() {
   return (
-    <section
-      id="top"
-      className="hero"
-      aria-label="Introduction"
-      onPointerMove={onPointerMove}
-      onPointerLeave={(event) => { event.currentTarget.dataset.hoverActive = 'false'; }}
-    >
-      <span className="hero__glyph-reveal" aria-hidden="true" />
-      <div className="container">
-        <Terminal theme={theme} active={active} onAction={onAction} />
+    <section id="top" className="editorial-hero" aria-labelledby="hero-title">
+      <div className="container editorial-hero__grid">
+        <div>
+          <p className="editorial-kicker">Adhyan Negi / Developer portfolio</p>
+          <h1 id="hero-title">Full-stack development, <em>with an AI focus.</em></h1>
+          <p className="editorial-hero__intro">
+            I’m a computer science student building tools with AI models, APIs and responsive web interfaces.
+          </p>
+          <div className="editorial-hero__actions">
+            <a className="editorial-hero__primary" href="#selected-work">See selected work <ArrowDown size={17} aria-hidden="true" /></a>
+            <a href={profile.contact.github.href} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={17} aria-hidden="true" /></a>
+            <a href="#contact">Contact</a>
+          </div>
+        </div>
+        <aside className="editorial-index" aria-label="Areas of work">
+          <p className="editorial-kicker">Areas of work</p>
+          <ol>
+            <li><a href="#selected-work"><span>01</span> AI model routing</a></li>
+            <li><a href="#projects"><span>02</span> APIs and backend systems</a></li>
+            <li><a href="#skills"><span>03</span> Responsive web interfaces</a></li>
+          </ol>
+        </aside>
       </div>
     </section>
   );

@@ -38,7 +38,7 @@ function Spotlight({ project, onOpenProject }) {
   return (
     <ScrollReveal className="project-spotlight">
       <div className="project-spotlight__copy">
-        <p className="section__prompt"><span className="section__sigil">$</span> 01 / featured build</p>
+        <p className="editorial-kicker">01 / Featured project</p>
         <h3>HALO</h3>
         <p className="project-spotlight__description">
           A local-first AI workbench that checks a model’s output before deciding whether to try a cloud fallback.
@@ -84,12 +84,12 @@ export default function FeaturedProjects({ onOpenProject }) {
   if (!featured.length) return null;
 
   return (
-    <section className="home-projects" aria-labelledby="home-projects-title">
+    <section id="selected-work" className="home-projects" aria-labelledby="home-projects-title">
       <div className="container">
         <ScrollReveal className="home-projects__heading">
           <div>
-            <p className="section__prompt"><span className="section__sigil">$</span> open live demos</p>
-            <h2 id="home-projects-title">Live projects</h2>
+            <p className="editorial-kicker">Portfolio / Live demos</p>
+            <h2 id="home-projects-title">Selected work</h2>
           </div>
           <a className="home-projects__all" href="#projects">Explore project details <ArrowUpRight size={15} aria-hidden="true" /></a>
         </ScrollReveal>
