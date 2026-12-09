@@ -1,8 +1,41 @@
+import { useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Star } from 'lucide-react';
 import ThemeSwitcher from '../layout/ThemeSwitcher.jsx';
 import ScrollReveal from './ScrollReveal.jsx';
 import ProjectDetail from './ProjectDetail.jsx';
 import ProjectReadme from './ProjectReadme.jsx';
+
+const previewProjects = new Set(['halo', 'apiguard', 'guidehub', 'magicmarket']);
+
+function LandingPreview({ project }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  return (
+    <section className="project-page__preview" aria-labelledby="project-preview-title">
+      <div className="project-page__section-heading">
+        <h2 id="project-preview-title">Landing page preview</h2>
+      </div>
+      {previewProjects.has(project.slug) && !imageFailed ? (
+        <img
+          className="project-page__screenshot"
+          src={`/project-previews/${project.slug}.webp`}
+          width={960}
+          height={600}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          alt={`${project.title} landing page screenshot`}
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        <p className="project-page__preview-fallback">
+          No landing page screenshot available.{' '}
+          <a href={project.links.demo} target="_blank" rel="noopener noreferrer">Open the live site</a>.
+        </p>
+      )}
+    </section>
+  );
+}
 
 export default function ProjectPage({ project, onHome, theme, onThemeChange }) {
   if (!project) {
@@ -27,7 +60,7 @@ export default function ProjectPage({ project, onHome, theme, onThemeChange }) {
             <span className="brand__version">PROJECT FILE</span>
           </a>
           <div className="project-page__header-actions">
-            <a className="btn btn--small btn--ghost project-page__back" href="/" onClick={(event) => { event.preventDefault(); onHome(); }}>
+            <a className="btn btn--small btn--ghost project-page__back" aria-label="All projects" href="/" onClick={(event) => { event.preventDefault(); onHome(); }}>
               <ArrowLeft size={15} aria-hidden="true" />
               <span>All projects</span>
             </a>
@@ -36,7 +69,7 @@ export default function ProjectPage({ project, onHome, theme, onThemeChange }) {
         </div>
       </header>
 
-      <div className="project-page__main">
+      <main className="project-page__main">
         <div className="container">
           <ScrollReveal as="section" className="project-page__intro">
             <p className="section__prompt"><span className="section__sigil">$</span> project details / {project.slug}</p>
@@ -70,41 +103,16 @@ export default function ProjectPage({ project, onHome, theme, onThemeChange }) {
             </ul>
           </ScrollReveal>
 
-          {project.links?.demo && (
-            <ScrollReveal as="section" className="project-page__preview" aria-labelledby="project-preview-title">
-              <div className="project-page__section-heading">
-                <div>
-                  <p className="section__prompt"><span className="section__sigil">$</span> live preview</p>
-                  <h2 id="project-preview-title">{project.title} in the browser</h2>
-                </div>
-                <a className="btn btn--small" href={project.links.demo} target="_blank" rel="noopener noreferrer">
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                  <span>Open separately</span>
-                </a>
-              </div>
-              <div className="project-page__frame-wrap">
-                <iframe
-                  className="project-page__frame"
-                  src={project.links.demo}
-                  title={`${project.title} live preview`}
-                  loading="lazy"
-                  allow="clipboard-read; clipboard-write"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-              </div>
-            </ScrollReveal>
-          )}
+          {project.links?.demo && <LandingPreview key={project.slug} project={project} />}
 
           <ScrollReveal as="section" className="project-page__overview" aria-labelledby="project-overview-title">
             <h2 id="project-overview-title">Project overview</h2>
-            <ProjectDetail project={{ ...project, links: {} }} />
+            <ProjectDetail project={project} standalone />
           </ScrollReveal>
 
-          <ScrollReveal as="div" className="project-page__readme-reveal">
-            <ProjectReadme project={project} />
-          </ScrollReveal>
+          {project.links?.repo && <ProjectReadme key={project.slug} project={project} />}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

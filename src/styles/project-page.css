@@ -17,13 +17,13 @@
 .project-page__header .theme-switcher { margin: 0; }
 
 .project-page__main {
-  padding: clamp(2rem, 6vw, 5rem) 0 5rem;
+  padding: clamp(1.5rem, 4vw, 3.5rem) 0 3.5rem;
 }
 
 .project-page__main > .container {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(2.5rem, 6vw, 5rem);
+  gap: clamp(1.5rem, 4vw, 3rem);
 }
 
 .project-page__intro,
@@ -83,21 +83,23 @@
   line-height: 1.15;
 }
 
-.project-page__frame-wrap {
-  height: min(78vh, 54rem);
-  min-height: 32rem;
-  overflow: hidden;
+.project-page__screenshot {
+  display: block;
+  width: min(100%, 50rem);
+  height: auto;
   border: 1px solid var(--border);
   background: var(--surface);
-  box-shadow: 0 1.3rem 3rem rgb(0 0 0 / 14%);
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 14%);
 }
 
-.project-page__frame {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: white;
+.project-page__preview-fallback {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.project-page__preview-fallback a {
+  text-decoration: underline;
 }
 
 .project-page__overview {
@@ -119,6 +121,17 @@
   padding: clamp(1rem, 3vw, 1.5rem);
   border-bottom: 1px solid var(--border);
   background: var(--surface-2);
+}
+
+.project-readme__disclosure > summary {
+  padding: 0.8rem clamp(1rem, 3vw, 1.5rem);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.project-readme__disclosure > summary:focus-visible {
+  outline: 2px solid var(--green-bright);
+  outline-offset: -4px;
 }
 
 .project-readme__body {
@@ -200,12 +213,9 @@
 }
 
 @media (max-width: 48rem) {
-  .project-page__main { padding-top: 2rem; }
-  .project-page__main > .container { gap: 2.5rem; }
   .project-page__title-row { flex-direction: column; align-items: flex-start; }
   .project-page__section-heading,
   .project-readme__heading { align-items: flex-start; flex-direction: column; }
-  .project-page__frame-wrap { min-height: 35rem; height: 75vh; }
   .project-page__back span { display: none; }
   .project-page__overview { padding: 1rem; }
 }
