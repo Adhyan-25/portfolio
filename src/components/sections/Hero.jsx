@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUpRight, Cpu, Network, PanelsTopLeft } from 'lucide-react';
 import { profile } from '../../data/profile.js';
+import SignalSculpture from './SignalSculpture.jsx';
 
 export default function Hero() {
   return (
@@ -18,19 +19,7 @@ export default function Hero() {
           </div>
         </div>
         <aside className="editorial-index" aria-label="Explore by area">
-          <div className="editorial-index__caption">
-            <span className="editorial-kicker">Work map</span><span aria-hidden="true">AN / 01</span>
-          </div>
-          <svg className="editorial-map" viewBox="0 0 380 170" aria-hidden="true" focusable="false">
-            <ellipse cx="190" cy="82" rx="147" ry="60" transform="rotate(-15 190 82)" />
-            <ellipse cx="190" cy="82" rx="147" ry="60" transform="rotate(15 190 82)" />
-            <path className="editorial-map__route" d="M34 115H90L143 82H190L247 37H345M190 82L249 129H325" />
-            <circle className="editorial-map__node" cx="34" cy="115" r="4" />
-            <circle className="editorial-map__node" cx="345" cy="37" r="4" />
-            <circle className="editorial-map__node" cx="325" cy="129" r="4" />
-            <circle className="editorial-map__center" cx="190" cy="82" r="22" />
-            <text x="190" y="87" textAnchor="middle">AN</text>
-          </svg>
+          <SignalSculpture />
           <ol>
             <li><a href="#selected-work"><Cpu size={16} aria-hidden="true" />AI model routing <ArrowUpRight size={14} aria-hidden="true" /></a></li>
             <li><a href="#projects"><Network size={16} aria-hidden="true" />APIs and backend <ArrowUpRight size={14} aria-hidden="true" /></a></li>

@@ -173,21 +173,6 @@
   background: #142622;
   box-shadow: 0 1.4rem 3rem #07151150;
 }
-.editorial-index__caption {
-  display: flex; justify-content: space-between; align-items: center;
-  gap: .5rem; padding: .2rem .3rem .8rem;
-  color: var(--signal-muted); font: .66rem/1.4 var(--mono);
-}
-.editorial-map {
-  width: 100%; height: auto; display: block;
-  border: 1px solid #34544a; border-radius: .55rem;
-  background: radial-gradient(circle, #68978268 1px, transparent 1.3px) 0 0 / 14px 14px, #162d27;
-}
-.editorial-map ellipse { fill: none; stroke: #709e8c; stroke-dasharray: 3 6; opacity: .72; }
-.editorial-map__route { fill: none; stroke: var(--signal-accent); stroke-width: 1.5; stroke-linejoin: round; }
-.editorial-map__node { fill: var(--signal-accent); }
-.editorial-map__center { fill: #193a2c; stroke: var(--signal-accent); stroke-width: 1.25; }
-.editorial-map text { fill: var(--signal-accent); font: 600 14px var(--mono); }
 .editorial-index ol { display: block; margin-top: .45rem; padding: 0; list-style: none; }
 .editorial-index li { border: 0; }
 .editorial-index li + li { border-top: 1px solid #34544a; }
@@ -217,12 +202,9 @@
   .editorial-hero h1 { font-size: clamp(3.3rem, 11vw, 5rem); }
   .editorial-hero h1 em { display: inline; }
   .editorial-index { padding: .75rem; }
-  .editorial-map { max-height: 9rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .editorial-map__route { animation: signal-route 1.35s ease-out both; stroke-dasharray: 550; }
-  @keyframes signal-route { from { stroke-dashoffset: 550; } to { stroke-dashoffset: 0; } }
   .editorial-index a svg:last-child,
   #selected-work .home-project__open svg { transition: transform 180ms ease; }
   #selected-work .home-project__demo-link:focus-visible .home-project__open svg { transform: translate(2px, -2px); }
@@ -230,4 +212,120 @@
     .editorial-index a:hover svg:last-child,
     #selected-work .home-project__demo-link:hover .home-project__open svg { transform: translate(2px, -2px); }
   }
+}
+
+/* Composited 3D surfaces: no canvas, geometry download or animation runtime. */
+.signal-stage {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(15rem, 26vw, 26rem);
+  overflow: hidden;
+  border: 1px solid #50776a;
+  border-radius: .7rem;
+  background: radial-gradient(ellipse at 55% 58%, #3d5c45 0, #193831 50%, #0c211e 90%);
+}
+.signal-stage__floor {
+  position: absolute; inset: -38% -55% -83%;
+  transform: perspective(400px) rotateX(57deg) translateY(13%);
+  background:
+    repeating-linear-gradient(to right, #89cba24a 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(to bottom, #89cba24a 0 1px, transparent 1px 40px);
+  mask-image: radial-gradient(ellipse, black 0%, #0009 38%, transparent 72%);
+}
+.signal-stage__parallax, .signal-stage__perspective, .signal-stage__tilt {
+  position: absolute; inset: 0;
+}
+.signal-stage__perspective { perspective: 710px; display: grid; place-items: center; }
+.signal-stage__tilt {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  display: grid; place-items: center;
+}
+.signal-sculpture {
+  position: relative; width: clamp(8rem, 16vw, 15rem); aspect-ratio: 1;
+  transform-style: preserve-3d; transform: rotateX(-20deg) rotateY(-26deg) rotateZ(-10deg);
+}
+.signal-ring {
+  position: absolute; inset: 0; border: 1px solid #d3ffa8;
+  border-radius: 50%; transform-style: preserve-3d;
+  box-shadow: 0 0 .8rem #a1f39b50, inset 0 0 .65rem #a1f39b45;
+}
+.signal-ring i {
+  position: absolute; top: 50%; left: 100%; width: .45rem; height: .45rem;
+  border-radius: 50%; background: #edffcb; box-shadow: 0 0 .85rem #bbff8c;
+  transform: translate(-40%, -40%);
+}
+.signal-ring--one { transform: rotateX(56deg) rotateZ(-16deg) scale(1.15); }
+.signal-ring--two { transform: rotateY(63deg) rotateZ(24deg) scale(1.03); border-color: #94efcf; }
+.signal-ring--three { transform: rotateX(-54deg) rotateZ(30deg) scale(1.37); border-color: #c2e090; opacity: .66; }
+.signal-cube {
+  position: absolute; inset: 28%; transform-style: preserve-3d;
+  --cube-z: clamp(1.76rem, 3.52vw, 3.3rem);
+}
+.signal-cube__face {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  border: 1px solid #dbffbf;
+  background: linear-gradient(140deg, #b7fb8f70, #346856d9 56%, #152b2df0);
+  color: #f0ffd8; font: 600 clamp(.78rem, 1.7vw, 1.5rem)/1 var(--mono); letter-spacing: .16em;
+  text-shadow: 0 0 .8rem #d8ffc5;
+  box-shadow: inset 0 0 1.2rem #b7fd9545;
+  backface-visibility: hidden;
+}
+.signal-cube__face--front { transform: translateZ(var(--cube-z)); }
+.signal-cube__face--right { transform: rotateY(90deg) translateZ(var(--cube-z)); }
+.signal-cube__face--back { transform: rotateY(180deg) translateZ(var(--cube-z)); }
+.signal-cube__face--left { transform: rotateY(-90deg) translateZ(var(--cube-z)); }
+.signal-cube__face--top { transform: rotateX(90deg) translateZ(var(--cube-z)); }
+.signal-cube__face--bottom { transform: rotateX(-90deg) translateZ(var(--cube-z)); }
+.signal-stage__label, .signal-stage__axis {
+  position: absolute; bottom: .7rem; color: #d5ebdc; font: .59rem/1.2 var(--mono);
+  letter-spacing: .1em; pointer-events: none;
+}
+.signal-stage__label { left: .7rem; }
+.signal-stage__axis { right: .7rem; }
+
+/* Motion decorates the frame, never the locked mobile preview image. */
+@media (prefers-reduced-motion: no-preference) {
+  .signal-sculpture { animation: signal-orbit 4.6s ease-in-out both paused; }
+  .signal-stage[data-visible='true'] .signal-sculpture { animation-play-state: running; }
+  .signal-stage__tilt { transition: transform 220ms ease-out; }
+  @keyframes signal-orbit {
+    from { transform: rotateX(-18deg) rotateY(-30deg) rotateZ(-12deg); }
+    to { transform: rotateX(-6deg) rotateY(28deg) rotateZ(13deg); }
+  }
+  @supports (animation-timeline: scroll(root block)) {
+    .signal-stage__parallax {
+      animation: signal-depth linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 660px;
+    }
+    @keyframes signal-depth {
+      to { transform: translateY(38px) scale(.88); }
+    }
+    #selected-work .home-projects__heading h2::after {
+      content: ''; display: block; width: min(100%, 7rem); height: 2px;
+      margin-top: .6rem; background: var(--green-bright);
+      transform-origin: left;
+      animation: work-rule linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 38%;
+    }
+    @keyframes work-rule { from { transform: scaleX(.15); } to { transform: scaleX(1); } }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #selected-work .home-project {
+      transition: transform 220ms ease-out, box-shadow 220ms ease-out, border-color 220ms ease-out;
+    }
+    #selected-work .home-project:hover,
+    #selected-work .home-project:focus-within {
+      transform: translateY(-6px);
+      border-color: var(--work-tint, var(--green));
+      box-shadow: 0 1.2rem 2.8rem color-mix(in srgb, var(--work-tint, var(--green)) 24%, transparent);
+    }
+  }
+}
+@media (max-width: 700px) {
+  .signal-stage { min-height: 13rem; }
+  .signal-sculpture { width: 8.8rem; }
+  .signal-cube { --cube-z: 1.94rem; }
 }
