@@ -41,10 +41,13 @@ function markdownComponents(repository) {
 }
 
 export default function ProjectReadme({ project }) {
-  const source = readmeUrl(project.links?.repo);
+  const source = project.links?.repo ? readmeUrl(project.links.repo) : null;
+  const [requested, setRequested] = useState(false);
   const [readme, setReadme] = useState({ status: 'loading', content: '' });
 
   useEffect(() => {
+    if (!requested) return undefined;
+
     if (!source) {
       setReadme({ status: 'missing', content: '' });
       return undefined;
@@ -63,7 +66,7 @@ export default function ProjectReadme({ project }) {
       });
 
     return () => controller.abort();
-  }, [source]);
+  }, [requested, source]);
 
   return (
     <section className="project-readme" aria-labelledby="project-readme-title">
@@ -80,18 +83,23 @@ export default function ProjectReadme({ project }) {
         )}
       </div>
 
-      <div className="project-readme__body" aria-live="polite">
-        {readme.status === 'loading' && <p className="dim">Loading the project README…</p>}
-        {readme.status === 'error' && (
-          <p className="dim">The README could not be loaded. Use the GitHub link to read the project documentation.</p>
-        )}
-        {readme.status === 'missing' && <p className="dim">This project does not have a linked repository README.</p>}
-        {readme.status === 'ready' && (
-          <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents(project.links?.repo)}>
-            {readme.content}
-          </ReactMarkdown>
-        )}
-      </div>
+      <details className="project-readme__disclosure" onToggle={(event) => {
+        if (event.currentTarget.open) setRequested(true);
+      }}>
+        <summary>Read the full README</summary>
+        <div className="project-readme__body" aria-live="polite">
+          {readme.status === 'loading' && <p className="dim">Loading the project README…</p>}
+          {readme.status === 'error' && (
+            <p className="dim">The README could not be loaded. Use the GitHub link to read the project documentation.</p>
+          )}
+          {readme.status === 'missing' && <p className="dim">This project does not have a linked repository README.</p>}
+          {readme.status === 'ready' && (
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents(project.links?.repo)}>
+              {readme.content}
+            </ReactMarkdown>
+          )}
+        </div>
+      </details>
     </section>
   );
 }

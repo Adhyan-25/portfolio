@@ -52,23 +52,26 @@ function Feature({ feature }) {
   );
 }
 
-export default function ProjectDetail({ project }) {
+export default function ProjectDetail({ project, standalone = false }) {
   const links = Object.entries(project.links || {}).filter(([, url]) => Boolean(url));
+  const Heading = standalone ? 'h3' : 'h4';
   return (
-    <article className="project" aria-labelledby={`project-${project.slug}`}>
-      <header className="project__head">
-        <h3 id={`project-${project.slug}`} className="project__title">
-          {project.title}
-          {project.subtitle && <span className="project__subtitle"> {project.subtitle}</span>}
-        </h3>
-        {project.status && <span className="badge">{project.status}</span>}
-      </header>
+    <article className="project" aria-labelledby={standalone ? 'project-overview-title' : `project-${project.slug}`}>
+      {!standalone && (
+        <header className="project__head">
+          <h3 id={`project-${project.slug}`} className="project__title">
+            {project.title}
+            {project.subtitle && <span className="project__subtitle"> {project.subtitle}</span>}
+          </h3>
+          {project.status && <span className="badge">{project.status}</span>}
+        </header>
+      )}
 
-      <p className="prose">{project.description}</p>
-      {project.highlight && <p className="project__highlight">{project.highlight}</p>}
+      {!standalone && <p className="prose">{project.description}</p>}
+      {!standalone && project.highlight && <p className="project__highlight">{project.highlight}</p>}
       {project.disclaimer && <p className="project__disclaimer">{project.disclaimer}</p>}
 
-      <h4 className="subhead">Technologies</h4>
+      <Heading className="subhead">Technologies</Heading>
       <ul className="tags">
         {project.technologies.map((t) => (
           <li key={t} className="tag">
@@ -77,7 +80,7 @@ export default function ProjectDetail({ project }) {
         ))}
       </ul>
 
-      {links.length > 0 && (
+      {!standalone && links.length > 0 && (
         <ul className="project__links">
           {links.map(([key, url]) => (
             <li key={key}>
@@ -92,7 +95,7 @@ export default function ProjectDetail({ project }) {
 
       {project.features?.length > 0 && (
         <>
-          <h4 className="subhead">Features</h4>
+          <Heading className="subhead">Features</Heading>
           <div className="features">
             {project.features.map((f) => (
               <Feature key={f.name} feature={f} />
@@ -103,7 +106,7 @@ export default function ProjectDetail({ project }) {
 
       {project.steps?.length > 0 && (
         <>
-          <h4 className="subhead">How it works</h4>
+          <Heading className="subhead">How it works</Heading>
           <ol className="steps">
             {project.steps.map((step) => (
               <li key={step}>{step}</li>
