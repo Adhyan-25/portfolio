@@ -436,26 +436,19 @@
   .home-projects__index a { flex: 1; justify-content: center; padding-inline: 0.25rem; font-size: 0.72rem; }
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .home-projects {
-      position: relative;
-      view-timeline-name: --live-projects-entry;
-    }
+@media (prefers-reduced-motion: no-preference) {
+  .home-projects { position: relative; }
 
-    .home-projects::before {
-      position: absolute;
-      inset: 0 0 auto;
-      height: 12rem;
-      z-index: 3;
-      background: linear-gradient(to bottom, rgb(15 27 20 / 0.14), transparent);
-      content: '';
-      pointer-events: none;
-      animation: live-projects-lighten linear both;
-      animation-timeline: --live-projects-entry;
-      animation-range: entry 0% entry 34%;
-    }
-
-    @keyframes live-projects-lighten { from { opacity: 1; } to { opacity: 0; } }
+  .home-projects:has(.home-projects__heading.is-visible)::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 12rem;
+    z-index: 3;
+    background: linear-gradient(to bottom, rgb(15 27 20 / 0.14), transparent);
+    content: '';
+    pointer-events: none;
+    animation: live-projects-lighten 550ms ease-out both;
   }
+
+  @keyframes live-projects-lighten { from { opacity: 1; } to { opacity: 0; } }
 }
