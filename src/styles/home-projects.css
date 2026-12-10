@@ -1,4 +1,5 @@
 .home-projects {
+  --project-index-top: calc(var(--header-h) + 1px);
   padding: 2.25rem 0 2.75rem;
   border-top: 1px solid var(--border);
   background: var(--surface);
@@ -395,4 +396,59 @@
       to { translate: 0 var(--preview-drift); }
     }
   }
+}
+
+/* Pin the short directory only while its live projects are on screen. */
+.home-projects__index {
+  position: sticky;
+  top: var(--project-index-top);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 auto 1rem;
+  max-width: 64rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.home-projects__index a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0 0.8rem;
+  color: var(--green-bright);
+  font-size: 0.8rem;
+}
+
+.home-projects__index a:hover,
+.home-projects__index a:focus-visible { background: var(--surface-2); }
+
+.home-projects :is(.project-spotlight, .home-project-reveal) {
+  scroll-margin-top: calc(var(--project-index-top) + 3.5rem);
+}
+
+.home-projects .scroll-reveal:is(:target, :focus-within) {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 30rem) {
+  .home-projects__index a { flex: 1; justify-content: center; padding-inline: 0.25rem; font-size: 0.72rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-projects { position: relative; }
+
+  .home-projects:has(.home-projects__heading.is-visible)::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 12rem;
+    z-index: 3;
+    background: linear-gradient(to bottom, rgb(15 27 20 / 0.14), transparent);
+    content: '';
+    pointer-events: none;
+    animation: live-projects-lighten 550ms ease-out both;
+  }
+
+  @keyframes live-projects-lighten { from { opacity: 1; } to { opacity: 0; } }
 }

@@ -36,7 +36,7 @@ function ProjectPreview({ project }) {
 function Spotlight({ project, onOpenProject }) {
   const demoUrl = new URL('#routing-demo', project.links.demo).href;
   return (
-    <ScrollReveal className="project-spotlight">
+    <ScrollReveal className="project-spotlight" id="live-halo" tabIndex={-1}>
       <div className="project-spotlight__copy">
         <p className="section__prompt"><span className="section__sigil">$</span> 01 / featured build</p>
         <h3>HALO</h3>
@@ -93,11 +93,17 @@ export default function FeaturedProjects({ onOpenProject }) {
           </div>
           <a className="home-projects__all" href="#projects">Explore project details <ArrowUpRight size={15} aria-hidden="true" /></a>
         </ScrollReveal>
+        <nav className="home-projects__index" aria-label="Jump to a live project">
+          {spotlight && <a href="#live-halo">HALO</a>}
+          {otherFeatured.map((project) => (
+            <a href={`#live-${project.slug}`} key={project.slug}>{project.title}</a>
+          ))}
+        </nav>
         {spotlight && <Spotlight project={spotlight} onOpenProject={onOpenProject} />}
         <div className="home-projects__grid">
           {otherFeatured.map((project) => {
             return (
-              <ScrollReveal className="home-project-reveal" key={project.slug}>
+              <ScrollReveal className="home-project-reveal" id={`live-${project.slug}`} key={project.slug} tabIndex={-1}>
               <div className="home-project">
                 <a
                   className="home-project__demo-link"
