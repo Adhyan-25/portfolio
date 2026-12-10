@@ -33,54 +33,9 @@ function ProjectPreview({ project }) {
   );
 }
 
-function Spotlight({ project, onOpenProject }) {
-  const demoUrl = new URL('#routing-demo', project.links.demo).href;
-  return (
-    <ScrollReveal className="project-spotlight" id="live-halo" tabIndex={-1}>
-      <div className="project-spotlight__copy">
-        <p className="section__prompt"><span className="section__sigil">$</span> 01 / featured build</p>
-        <h3>HALO</h3>
-        <p className="project-spotlight__description">
-          A local-first AI workbench that checks a model’s output before deciding whether to try a cloud fallback.
-        </p>
-        <ul className="project-spotlight__trace" aria-label="Illustrative routing sequence">
-          <li>01 Local model</li>
-          <li>02 Output check</li>
-          <li>03 Fallback if needed</li>
-        </ul>
-        <div className="project-spotlight__actions">
-          <a className="home-project__open" href={demoUrl} target="_blank" rel="noopener noreferrer">
-            Try routing demo <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-          <button type="button" className="home-project__details" onClick={() => onOpenProject(project.slug)}>
-            View HALO details
-          </button>
-        </div>
-        <p className="project-spotlight__note">Illustrative demo. No API key needed.</p>
-      </div>
-      <a
-        className="project-spotlight__preview home-project__window"
-        href={project.links.demo}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Open HALO website in a new tab"
-      >
-        <div className="home-project__bar" aria-hidden="true">
-          <span className="home-project__lights"><i /><i /><i /></span>
-          <span className="home-project__address">{new URL(project.links.demo).hostname}</span>
-          <ArrowUpRight size={14} />
-        </div>
-        <div aria-hidden="true"><ProjectPreview project={project} /></div>
-      </a>
-    </ScrollReveal>
-  );
-}
-
 export default function FeaturedProjects({ onOpenProject }) {
   const featured = projects.filter((project) => project.featured && project.links?.demo);
 
-  const spotlight = featured.find((project) => project.slug === 'halo');
-  const otherFeatured = featured.filter((project) => project !== spotlight);
   if (!featured.length) return null;
 
   return (
@@ -94,14 +49,12 @@ export default function FeaturedProjects({ onOpenProject }) {
           <a className="home-projects__all" href="#projects">Explore project details <ArrowUpRight size={15} aria-hidden="true" /></a>
         </ScrollReveal>
         <nav className="home-projects__index" aria-label="Jump to a live project">
-          {spotlight && <a href="#live-halo">HALO</a>}
-          {otherFeatured.map((project) => (
-            <a href={`#live-${project.slug}`} key={project.slug}>{project.title}</a>
+          {featured.map((project) => (
+            <a href={`#live-${project.slug}`} key={project.slug}>{project.slug === 'halo' ? 'HALO' : project.title}</a>
           ))}
         </nav>
-        {spotlight && <Spotlight project={spotlight} onOpenProject={onOpenProject} />}
         <div className="home-projects__grid">
-          {otherFeatured.map((project) => {
+          {featured.map((project) => {
             return (
               <ScrollReveal className="home-project-reveal" id={`live-${project.slug}`} key={project.slug} tabIndex={-1}>
               <div className="home-project">
