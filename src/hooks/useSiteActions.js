@@ -1,9 +1,6 @@
 import { useCallback } from 'react';
-import { useTheme } from './useTheme.js';
 
 export function useSiteActions({ openTerminal, closeTerminal, projectSlug }) {
-  const { setTheme } = useTheme();
-
   return useCallback((action) => {
     switch (action?.type) {
       case 'goto': {
@@ -24,14 +21,11 @@ export function useSiteActions({ openTerminal, closeTerminal, projectSlug }) {
         if (action.external) window.open(action.href, '_blank', 'noopener,noreferrer');
         else window.location.href = action.href;
         break;
-      case 'set-theme':
-        setTheme(action.id);
-        break;
       case 'focus-terminal':
         openTerminal();
         break;
       default:
         break;
     }
-  }, [openTerminal, closeTerminal, projectSlug, setTheme]);
+  }, [openTerminal, closeTerminal, projectSlug]);
 }

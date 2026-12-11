@@ -63,17 +63,13 @@
         }, { once: true });
       })();
     </script>
-    <!-- Apply the saved theme before first paint. The key must match STORAGE_KEYS.theme in src/config.js. -->
-    <script>try{var t=localStorage.getItem("portfolio-theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"light"}catch(e){}</script>
     <title>Adhyan Negi | Software Developer</title>
     <style>
       .site-startup { position: fixed; inset: 0; display: grid; align-content: center; justify-items: center; gap: 1rem; background: #f0e8d6; color: #24241d; font: 600 0.875rem/1.4 system-ui, sans-serif; }
-      [data-theme="dark"] .site-startup { background: #101c26; color: #f2ead8; }
       #root:not(:empty) + .site-startup { display: none; }
       .site-startup__mark { display: block; width: 3.2rem; height: auto; aspect-ratio: 31 / 20; image-rendering: pixelated; }
       .site-startup__track { overflow: hidden; display: block; width: 6rem; height: 3px; border-radius: 2px; background: color-mix(in srgb, currentColor 20%, transparent); }
       .site-startup__track::before { content: ''; display: block; width: 55%; height: 100%; background: #86651f; }
-      [data-theme="dark"] .site-startup__track::before { background: #e4ba65; }
       @media (prefers-reduced-motion: no-preference) {
         .site-startup { animation: startup-visible 0s linear 130ms backwards; }
         .site-startup__track::before { animation: startup-sweep 800ms cubic-bezier(0.4, 0, 0.2, 1) infinite; }

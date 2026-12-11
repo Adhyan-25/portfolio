@@ -78,7 +78,7 @@ export default function CommandPalette({ open, items, onSelect, onClose }) {
           aria-autocomplete="list"
           aria-activedescendant={results.length ? optionId(active) : undefined}
           aria-label="Search actions"
-          placeholder="Type to search: projects, contact, theme…"
+          placeholder="Type to search: projects and contact."
           value={query}
           maxLength={60}
           autoComplete="off"

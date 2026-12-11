@@ -4,7 +4,6 @@
 import { profile } from '../data/profile.js';
 import { projects } from '../data/projects.js';
 import { sections } from '../data/sections.js';
-import { themes } from '../data/themes.js';
 
 export function buildPaletteItems() {
   const c = profile.contact;
@@ -26,13 +25,6 @@ export function buildPaletteItems() {
     { id: 'open-github', group: 'Contact', label: 'Open GitHub', hint: c.github.value, action: { type: 'link', href: c.github.href, external: true } },
     { id: 'open-linkedin', group: 'Contact', label: 'Open LinkedIn', hint: c.linkedin.value, action: { type: 'link', href: c.linkedin.href, external: true } },
     { id: 'open-instagram', group: 'Contact', label: 'Open Instagram', hint: c.instagram.value, action: { type: 'link', href: c.instagram.href, external: true } },
-    ...themes.map(({ id, label, description }) => ({
-      id: 'theme-' + id,
-      group: 'Appearance',
-      label: label + ' theme',
-      hint: description,
-      action: { type: 'set-theme', id },
-    })),
     { id: 'focus-terminal', group: 'Terminal', label: 'Focus the terminal', hint: 'Shortcut: /', action: { type: 'focus-terminal' } },
   ];
 }
