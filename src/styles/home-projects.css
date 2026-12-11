@@ -42,86 +42,124 @@
   font-size: 0.82rem;
 }
 
+/* Each slot has a stable anchor; only the card inside it pins and transforms. */
 .home-projects__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   max-width: 64rem;
   margin-inline: auto;
-  gap: clamp(1rem, 3vw, 2rem);
-}
-
-.home-project {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.35rem;
-  color: var(--text);
-  text-decoration: none;
-  transition: color 180ms ease, transform 180ms ease;
+  gap: 1rem;
 }
 
 .home-project-reveal { min-width: 0; }
 
-.home-project__demo-link {
-  display: flex;
+.home-project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1rem, 3vw, 2rem);
   min-width: 0;
-  flex-direction: column;
-  gap: 0.35rem;
-  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: linear-gradient(145deg, var(--surface-2), var(--bg));
+  box-shadow: 0 0.9rem 2rem rgb(0 0 0 / 14%);
+}
+
+.home-project__copy { min-width: 0; }
+
+.home-project__number {
+  margin-bottom: 0.45rem;
+  color: var(--green-bright);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+}
+
+.home-project__title {
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 3.5vw, 2.7rem);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.home-project__subtitle {
+  margin-top: 0.55rem;
+  color: var(--green-bright);
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.home-project__summary {
+  margin-top: 0.65rem;
+  color: var(--dim);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.home-project__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.home-project__open,
+.home-project__details {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--green-bright);
+  font: inherit;
+  font-size: 0.78rem;
   text-decoration: none;
+  cursor: pointer;
+}
+
+.home-project__details { background: transparent; }
+.home-project__open:hover,
+.home-project__details:hover {
+  border-color: var(--green);
+  color: var(--text);
 }
 
 .home-project__window {
   overflow: hidden;
+  min-width: 0;
   border: 1px solid var(--border);
+  border-radius: 0.45rem;
   background: var(--bg);
-  transition: border-color 0.18s, transform 0.18s;
-}
-
-.home-project:hover .home-project__window,
-.home-project:focus-within .home-project__window {
-  border-color: var(--green);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--green) 24%, transparent), 0 1rem 2rem #0004;
-}
-
-.home-project:hover,
-.home-project:focus-within {
-  transform: translateY(-3px) scale(1.012);
 }
 
 .home-project__bar {
   display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr) 1rem;
+  grid-template-columns: 2rem minmax(0, 1fr) 1rem;
   align-items: center;
   gap: 0.5rem;
-  height: 2rem;
+  min-height: 2rem;
   padding: 0 0.55rem;
   border-bottom: 1px solid var(--border);
   color: var(--dim);
   font-size: 0.67rem;
 }
 
-.home-project__lights {
-  display: flex;
-  gap: 0.22rem;
-}
-
+.home-project__lights { display: flex; gap: 0.22rem; }
 .home-project__lights i {
   width: 0.42rem;
   height: 0.42rem;
   border-radius: 50%;
   background: var(--border);
 }
-
 .home-project__lights i:first-child { background: var(--warn); }
 .home-project__lights i:nth-child(2) { background: var(--accent-2); }
 .home-project__lights i:nth-child(3) { background: var(--green); }
 
 .home-project__address {
   overflow: hidden;
-  padding: 0.15rem 0.45rem;
-  border: 1px solid var(--border);
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -129,22 +167,18 @@
 
 .home-project__screen {
   position: relative;
-  aspect-ratio: 16 / 8;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   background: #111b1c;
 }
-
 .home-project__screenshot {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center top;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 .home-project__preview-fallback {
@@ -156,115 +190,46 @@
   background: var(--surface-2);
   color: var(--dim);
   font-size: 0.75rem;
-  pointer-events: none;
+}
+.home-project__preview-fallback strong { color: var(--text); font-size: 1.12rem; }
+
+@media (min-width: 48rem) {
+  .home-project { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
 }
 
-.home-project__preview-fallback strong {
-  color: var(--text);
-  font-size: 1.12rem;
+@media (prefers-reduced-motion: no-preference) {
+  .home-project {
+    transform-origin: center 30%;
+    transform: perspective(1200px) translateY(var(--project-lift, 0px))
+      rotateX(var(--project-tilt, 0deg)) scale(var(--project-scale, 1));
+  }
+  .home-project { overflow: clip; }
+  .home-project-reveal:nth-child(odd) { --project-direction: -1; }
+  .home-project-reveal:nth-child(even) { --project-direction: 1; }
+  .home-project__copy {
+    transform: translateX(calc(var(--project-direction) * var(--project-slide, 0px)));
+  }
+  .home-project__window {
+    transform: translateX(calc(-0.65 * var(--project-direction) * var(--project-slide, 0px)));
+  }
+  .home-project:has(:focus-visible),
+  .home-project:has(:focus-visible) :is(.home-project__copy, .home-project__window) { transform: none; }
 }
 
-.home-project__open {
-  display: inline-flex;
-  width: fit-content;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.25rem;
-  margin-top: 0.3rem;
-  padding: 0.45rem 0.7rem;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--green-bright);
-  font-size: 0.82rem;
-}
-
-.home-project__title {
-  margin-top: 0.25rem;
-  font-family: var(--serif);
-  font-size: 1.05rem;
-}
-
-.home-project__subtitle {
-  color: var(--dim);
-  font-size: 0.75rem;
-  line-height: 1.45;
-}
-
-.home-project__title {
-  transition: color 160ms ease, transform 160ms ease;
-  transform-origin: left center;
-}
-
-.home-project:hover .home-project__title,
-.home-project:focus-within .home-project__title {
-  color: var(--green-bright);
-  transform: translateX(0.2rem) scale(1.045);
-}
-
-.home-project__peek {
-  max-height: 0;
-  margin-top: 0;
-  padding: 0 0.75rem;
-  overflow: hidden;
-  border: 1px solid transparent;
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 0.74rem;
-  line-height: 1.5;
-  opacity: 0;
-  transform: translateY(-0.25rem);
-  transition: max-height 220ms ease, margin 220ms ease, padding 220ms ease, border-color 180ms ease, opacity 180ms ease, transform 180ms ease;
-  pointer-events: none;
-}
-
-.home-project:hover .home-project__peek,
-.home-project:focus-within .home-project__peek {
-  max-height: 9rem;
-  margin-top: 0.2rem;
-  padding: 0.6rem 0.75rem;
-  border-color: var(--green);
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.home-project__details {
-  display: inline-flex;
-  width: fit-content;
-  align-items: center;
-  gap: 0.3rem;
-  margin-top: 0.3rem;
-  padding: 0.35rem 0;
-  font: inherit;
-  font-size: 0.76rem;
-  color: var(--green-bright);
-  text-align: left;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.home-project__details:hover { color: var(--text); }
-
-.home-project__details svg {
-  transition: transform 180ms ease;
-}
-
-.home-project__details svg.is-open { transform: rotate(180deg); }
-
-.home-project__details-panel {
-  min-width: 0;
-  margin-top: 0.35rem;
-  padding: clamp(0.8rem, 2vw, 1.15rem);
-  border: 1px solid var(--border);
-  background: var(--bg);
-  animation: project-details-expand 220ms ease both;
-}
-
-.home-project__details-panel .project__title { font-size: 1.3rem; }
-
-@keyframes project-details-expand {
-  from { opacity: 0; transform: translateY(-0.3rem); }
-  to { opacity: 1; transform: translateY(0); }
+@media (min-width: 48rem) and (min-height: 38rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-projects__grid {
+    grid-template-rows: repeat(var(--deck-count), minmax(clamp(20rem, 57svh, 29rem), auto));
+    gap: 0;
+    isolation: isolate;
+  }
+  .home-project-reveal {
+    grid-column: 1;
+    grid-row: var(--deck-row) / -1;
+    pointer-events: none;
+  }
+  .home-project-reveal:has(:focus-visible) { z-index: 1; }
+  .home-project__pin { position: sticky; top: calc(var(--project-index-top) + 3.75rem); }
+  .home-project { pointer-events: auto; }
 }
 
 .explorer__intro {
@@ -280,74 +245,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scroll-reveal { opacity: 1; transform: none; transition: none; }
-  .home-project:hover,
-  .home-project:focus-within { transform: none; }
-}
-
-@media (max-width: 48rem) {
-  .home-projects__grid { grid-template-columns: 1fr; }
-  .home-projects__grid { gap: 1.2rem; }
-  .home-project__screen { aspect-ratio: 16 / 10; }
-  .home-project__screenshot { object-fit: contain; }
 }
 
 @media (max-width: 34rem) {
   .home-projects__heading { align-items: start; flex-direction: column; }
   .home-projects__all { margin-top: 0.1rem; }
-}
-
-/* Keep cards still while touch scrolling; retain the opacity reveal. */
-@media (hover: none), (pointer: coarse) {
-  .home-projects .scroll-reveal {
-    transform: none;
-    transition-property: opacity;
-  }
-
-  /* Touch users should see the project summary without needing a hover state. */
-  .home-project:hover,
-  .home-project:focus-within { transform: none; }
-
-  .home-project__peek {
-    max-height: none;
-    margin-top: 0.2rem;
-    padding: 0.6rem 0.75rem;
-    border-color: var(--border);
-    font-size: 0.86rem;
-    line-height: 1.55;
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
-
-  .home-project__subtitle { font-size: 0.86rem; }
-  .home-project__details { min-height: 2.75rem; padding: 0.45rem 0; }
-  .home-project__details-panel { padding: 0.75rem; }
-}
-
-
-/* Let the preview drift behind its stationary window, not the text or links. */
-@supports (view-timeline: --portfolio-preview block) and (animation-timeline: --portfolio-preview) {
-  @media (min-width: 48.01rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .home-project__window {
-      --preview-drift: clamp(7px, 1.2vw, 16px);
-      view-timeline: --portfolio-preview block;
-    }
-
-    .home-project__screenshot {
-      top: calc(-1 * var(--preview-drift));
-      /* Keep the screenshot filling its frame throughout the drift. */
-      height: calc(100% + 2 * var(--preview-drift));
-      animation: portfolio-preview-drift linear both;
-      animation-duration: auto;
-      animation-timeline: --portfolio-preview;
-      animation-range: entry 0% exit 100%;
-    }
-
-    @keyframes portfolio-preview-drift {
-      from { translate: 0 calc(-1 * var(--preview-drift)); }
-      to { translate: 0 var(--preview-drift); }
-    }
-  }
 }
 
 /* Pin the short directory only while its live projects are on screen. */
@@ -376,7 +278,7 @@
 .home-projects__index a:focus-visible { background: var(--surface-2); }
 
 .home-projects .home-project-reveal {
-  scroll-margin-top: calc(var(--project-index-top) + 3.5rem);
+  scroll-margin-top: 3.5rem;
 }
 
 .home-projects .scroll-reveal:is(:target, :focus-within) {

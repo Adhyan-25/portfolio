@@ -247,3 +247,36 @@
   font-family: var(--serif);
   font-size: 1.1rem;
 }
+
+/* Section titles and the opening line approach from opposite edges.
+   Unsupported browsers and reduced-motion preferences keep the text static. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section__layout { --section-drift: clamp(0.55rem, 1.6vw, 1.45rem); }
+    .section:nth-of-type(even) .section__layout {
+      --section-drift: calc(-1 * clamp(0.55rem, 1.6vw, 1.45rem));
+    }
+    .section__title,
+    .section__head .section__prompt,
+    .about .prose > p:first-child,
+    .explorer__intro > p,
+    .section__body > .prose--note,
+    .timeline__item:first-child .timeline__title,
+    .contact__lead {
+      animation: portfolio-text-arrival auto ease-out both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 22%;
+    }
+    .section__title,
+    .section__head .section__prompt { --text-shift: calc(-1 * var(--section-drift)); }
+    .about .prose > p:first-child,
+    .explorer__intro > p,
+    .section__body > .prose--note,
+    .timeline__item:first-child .timeline__title,
+    .contact__lead { --text-shift: var(--section-drift); }
+    @keyframes portfolio-text-arrival {
+      from { translate: var(--text-shift, 0px) 0; opacity: 0.68; }
+      to { translate: 0 0; opacity: 1; }
+    }
+  }
+}
