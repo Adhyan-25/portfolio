@@ -100,7 +100,7 @@ Edit `src/data/skills.js`. Add `{ name: 'PostgreSQL' }` to a group's `items`, or
 
 ## Social preview
 
-Edit `scripts/social-preview.svg` in Inkscape with Playfair Display and DM Sans installed. Run `pwsh -File scripts/generate-social-preview.ps1` to regenerate `public/social-preview.png`; bump the image version in `index.html` when replacing the public card.
+Edit `scripts/social-preview.svg` in Inkscape with Playfair Display and DM Sans installed. Run `pwsh -File scripts/generate-social-preview.ps1` (requires Python with Pillow) to regenerate `public/social-preview-textured.jpg`; bump the image version in `index.html` when replacing the public card.
 
 ## Profile photo (optional)
 
