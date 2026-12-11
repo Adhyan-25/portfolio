@@ -23,6 +23,13 @@
 }
 .about .prose p:not(:first-child) { color: var(--dim); }
 
+.about__interests .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+.about__interests .tag svg { flex: none; color: var(--accent); }
+
 .interest-panel {
   max-width: 62ch;
   padding: 1rem;
@@ -53,16 +60,20 @@
 /* Unboxed milestone entries share one anchored timeline. */
 .education-timeline {
   --education-gap: clamp(1.25rem, 2.7vw, 2.2rem);
-  --education-rail: clamp(1.15rem, 2.5vw, 1.85rem);
+  --education-rail: clamp(1.3rem, 2.5vw, 1.85rem);
   --education-dot-top: calc(clamp(1.08rem, 1.8vw, 1.46rem) * 0.635 - var(--education-dot-size) / 2);
   --education-dot-size: 0.57rem;
   --education-line: color-mix(in srgb, var(--accent) 42%, var(--border));
   gap: var(--education-gap);
   list-style: none;
-  padding-inline-start: var(--education-rail);
+  padding-inline-start: 0;
 }
 
-.education-timeline__step { position: relative; }
+.education-timeline__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--education-rail) minmax(0, 1fr);
+}
 
 .education-timeline__step::before,
 .education-timeline__step:not(:last-child)::after {
@@ -74,7 +85,7 @@
 
 .education-timeline__step::before {
   z-index: 1;
-  inset-inline-start: calc(-1 * var(--education-rail));
+  inset-inline-start: 0;
   width: var(--education-dot-size);
   aspect-ratio: 1;
   border: 1px solid var(--accent);
@@ -86,31 +97,70 @@
 
 .education-timeline__step:not(:last-child)::after {
   inset-block-start: calc(var(--education-dot-top) + var(--education-dot-size) / 2);
-  inset-inline-start: calc(-1 * var(--education-rail) + (var(--education-dot-size) - 1px) / 2);
+  inset-inline-start: calc((var(--education-dot-size) - 1px) / 2);
   width: 1px;
   height: calc(100% + var(--education-gap));
   background: var(--education-line);
 }
 
-.education-timeline .story-card,
-.education-timeline .story-card.story-card--milestone {
-  grid-template-columns: minmax(0, 1fr);
+.education-timeline__entry {
+  grid-column: 2;
+  display: grid;
+  min-width: 0;
   gap: 0.3rem;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
 }
 
-.education-timeline .story-card__heading svg { display: none; }
+/* Keep the trace in its own column and never scale milestone copy toward it. */
+.home-story #education .education-timeline__entry :is(h3, p) {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  transform-origin: left center;
+  scale: none;
+}
 
 @media (hover: hover) and (pointer: fine) {
-  .home-story .education-timeline .story-card:hover {
-    background: transparent;
-    box-shadow: none;
-    scale: none;
+  .education-timeline__entry:hover h3 { color: var(--accent); }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry-crossing 0% entry-crossing 100%)) {
+    /* Each step owns its full dot-to-dot distance, including the white space. */
+    .education-timeline { gap: 0; }
+    .education-timeline__step {
+      --education-node-center: calc(var(--education-dot-top) + var(--education-dot-size) / 2);
+      view-timeline: --education-node block 0px calc(35% + var(--education-node-center));
+    }
+    .education-timeline__step:not(:last-child) { padding-block-end: var(--education-gap); }
+    .education-timeline__step:not(:last-child)::after {
+      inset-inline-start: calc((var(--education-dot-size) - 2px) / 2);
+      width: 2px;
+      height: 100%;
+      background: linear-gradient(var(--accent), var(--accent)) top / 100% 0% no-repeat, var(--education-line);
+      animation: education-thread 1s linear both;
+      animation-timeline: --education-node;
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+    .education-timeline__step::before {
+      animation: education-node 1s linear both;
+      animation-timeline: --education-node;
+      animation-range: entry-crossing 0px entry-crossing 0.36rem;
+    }
+    .education-timeline__entry {
+      animation: education-rise 1s cubic-bezier(.22, .66, .33, 1) both;
+      animation-timeline: --education-node;
+      animation-range: entry-crossing 0.36rem entry-crossing 1.75rem;
+    }
   }
-  .education-timeline .story-card:hover h3 { color: var(--accent); }
+}
+
+@keyframes education-thread { to { background-size: 100% 100%, auto; } }
+@keyframes education-node {
+  from { background-color: var(--surface); }
+  to { background-color: var(--accent); }
+}
+@keyframes education-rise {
+  from { opacity: 0.12; translate: 0 0.65rem; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 .story-card__heading { display: flex; align-items: flex-start; gap: 0.65rem; }

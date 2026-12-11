@@ -61,7 +61,7 @@ export default function App() {
   const onPaletteSelect = useCallback((item) => performAction(item.action), [performAction]);
   useGlobalShortcuts({ enabled: true, onOpenPalette: openPalette, onFocusTerminal: openTerminal });
   useCursorMotion();
-  useEditorialRevealFallback(!projectSlug);
+  useEditorialRevealFallback(projectSlug ?? 'home');
 
   useLayoutEffect(() => {
     document.documentElement.dataset.intro = intro;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import ProjectCover from './ProjectCover.jsx';
+import BrowserPreview from './BrowserPreview.jsx';
 import ProjectDetail from './ProjectDetail.jsx';
 import ProjectReadme from './ProjectReadme.jsx';
 
@@ -36,7 +37,7 @@ export default function ProjectPage({ project }) {
               ))}
             </ul>
           </div>
-          {project.coverAlt && <figure className="project-page__cover"><ProjectCover project={project} loading="eager" sizes="(max-width: 53rem) 90vw, 41vw" /></figure>}
+          {project.coverAlt && <figure className="project-page__cover"><BrowserPreview project={project}><ProjectCover project={project} loading="eager" sizes="(max-width: 53rem) 90vw, 41vw" /></BrowserPreview></figure>}
         </div>
       </header>
 
@@ -51,8 +52,12 @@ export default function ProjectPage({ project }) {
               </button>
             </div>
             <div id="project-preview" className="project-page__frame-wrap" hidden={!previewOpen}>
-              {previewOpen && <iframe className="project-page__frame" src={project.links.demo} title={`${project.title} live preview`}
-                allow="clipboard-read; clipboard-write" referrerPolicy="strict-origin-when-cross-origin" />}
+              {previewOpen && (
+                <BrowserPreview project={project} className="project-page__live-window">
+                  <iframe className="project-page__frame" src={project.links.demo} title={`${project.title} live preview`}
+                    allow="clipboard-read; clipboard-write" referrerPolicy="strict-origin-when-cross-origin" />
+                </BrowserPreview>
+              )}
             </div>
           </section>
         )}

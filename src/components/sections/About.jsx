@@ -10,9 +10,7 @@ export default function About() {
           {profile.about.map((p) => <p key={p}>{p}</p>)}
         </div>
       </div>
-      <div className="about__interests">
-        <Interests />
-      </div>
+      <Interests />
     </Section>
   );
 }

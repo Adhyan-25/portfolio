@@ -10,6 +10,7 @@
 export const projects = [
   {
     slug: 'divagram',
+    coverHeight: 720,
     coverAlt: 'Divagram finance overview with monthly income, expenses, and savings goals',
     coverSrc: '/images/projects/divagram.webp',
     title: 'Divagram',
@@ -58,6 +59,7 @@ export const projects = [
   },
   {
     slug: 'smart-search-engine',
+    coverHeight: 720,
     coverAlt: 'Smart Search Engine interface with query field, category filters, and result list',
     coverSrc: '/images/projects/smart-search-engine.webp',
     title: 'Smart Search Engine',
@@ -277,6 +279,8 @@ export const projects = [
   },
   {
     slug: 'apilimiter',
+    coverWidth: 1600,
+    coverHeight: 540,
     coverAlt: 'APILimiter CLI output reviewing authorization and rate-limit findings',
     coverSrc: '/images/projects/apilimiter-audit.png',
     title: 'APILimiter',

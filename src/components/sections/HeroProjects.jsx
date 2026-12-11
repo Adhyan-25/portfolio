@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { projects } from '../../data/projects.js';
+import BrowserPreview from '../projects/BrowserPreview.jsx';
 import ProjectCover from '../projects/ProjectCover.jsx';
 
 const previews = projects.filter((project) => project.featured && project.coverAlt);
-const intervalMs = 2500;
+const intervalMs = 1500;
 const hoverIntentMs = 380;
 const initialProject = Math.max(0, previews.findIndex((project) => project.slug === 'guidehub'));
 
@@ -142,38 +143,31 @@ export default function HeroProjects({ introReady }) {
           aria-label={`Explore ${project.title}`}
         >
           <div className="hero-projects__stage" data-project={project.slug} data-transition={previous !== null}>
-            <div className="hero-projects__image">
-              <div className="hero-projects__titlebar" aria-hidden="true">
-                <span />
-                <span />
-                <span />
+            {previews.map((item, index) => (
+              <div
+                className="hero-projects__slide"
+                key={item.slug}
+                data-active={index === selected}
+                data-previous={index === previous}
+                data-status={coverStatus[index]}
+                aria-hidden={index !== selected}
+              >
+                <BrowserPreview project={item} className="hero-projects__image">
+                  <ProjectCover
+                    project={item}
+                    loading="eager"
+                    sizes="(max-width: 53rem) 80vw, 42vw"
+                    onLoad={({ currentTarget }) => {
+                      const markReady = () => setCoverStatus((status) => ({ ...status, [index]: 'ready' }));
+                      if (currentTarget.decode) currentTarget.decode().then(markReady, markReady);
+                      else markReady();
+                    }}
+                    onError={() => setCoverStatus((status) => ({ ...status, [index]: 'unavailable' }))}
+                  />
+                  {coverStatus[index] === 'unavailable' && <span>Preview unavailable</span>}
+                </BrowserPreview>
               </div>
-              <div className="hero-projects__media">
-                {previews.map((item, index) => (
-                  <div
-                    className="hero-projects__slide"
-                    key={item.slug}
-                    data-active={index === selected}
-                    data-previous={index === previous}
-                    data-status={coverStatus[index]}
-                    aria-hidden={index !== selected}
-                  >
-                    <ProjectCover
-                      project={item}
-                      loading="eager"
-                      sizes="(max-width: 53rem) 80vw, 42vw"
-                      onLoad={({ currentTarget }) => {
-                        const markReady = () => setCoverStatus((status) => ({ ...status, [index]: 'ready' }));
-                        if (currentTarget.decode) currentTarget.decode().then(markReady, markReady);
-                        else markReady();
-                      }}
-                      onError={() => setCoverStatus((status) => ({ ...status, [index]: 'unavailable' }))}
-                    />
-                    {coverStatus[index] === 'unavailable' && <span>Preview unavailable</span>}
-                  </div>
-                ))}
-              </div>
-            </div>
+            ))}
           </div>
           <div className="hero-projects__caption">
             <h2>{project.title}</h2>

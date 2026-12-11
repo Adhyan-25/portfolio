@@ -1,43 +1,88 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { BookOpen, Dumbbell, Footprints, Headphones, LibraryBig } from 'lucide-react';
 import { interests } from '../../data/interests.js';
 
-// Interest chips behave like tabs: pick one to see its details. The first is
-// open by default so the pattern is obvious. Interests without details are
-// shown as plain labels.
+const interestIcons = {
+  running: Footprints,
+  'working-out': Dumbbell,
+  philosophy: BookOpen,
+  'classic-literature': LibraryBig,
+  music: Headphones,
+};
+
+const previewDelay = 120;
+
 export default function Interests() {
-  const [openId, setOpenId] = useState(interests.find((i) => i.details?.length)?.id ?? null);
-  const open = interests.find((i) => i.id === openId);
+  const [openId, setOpenId] = useState(interests.find((item) => item.details?.length)?.id ?? null);
+  const [previewId, setPreviewId] = useState(null);
+  const previewTimer = useRef(null);
+  const panel = useRef(null);
+  const visibleId = previewId ?? openId;
+  const open = interests.find((item) => item.id === visibleId);
+
+  function cancelPreviewTimer() {
+    window.clearTimeout(previewTimer.current);
+    previewTimer.current = null;
+  }
+
+  function previewInterest(event, id) {
+    if (event.pointerType !== 'mouse' || panel.current?.contains(document.activeElement)) return;
+    cancelPreviewTimer();
+    previewTimer.current = window.setTimeout(() => setPreviewId(id), previewDelay);
+  }
+
+  function clearPreview() {
+    cancelPreviewTimer();
+    setPreviewId(null);
+  }
+
+  useEffect(() => cancelPreviewTimer, []);
 
   return (
-    <>
+    <div className="about__interests"
+      onPointerLeave={(event) => {
+        if (event.pointerType !== 'mouse') return;
+        cancelPreviewTimer();
+        if (!panel.current?.contains(document.activeElement)) setPreviewId(null);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(':hover')) clearPreview();
+      }}>
       <h3 className="subhead">Interests</h3>
       <ul className="tags">
         {interests.map((item) => {
+          const Icon = interestIcons[item.id];
+          const label = <>{Icon && <Icon size={14} strokeWidth={1.8} aria-hidden="true" />}{item.name}</>;
           if (!item.details?.length) {
             return (
-              <li key={item.id} className="tag">
-                {item.name}
+              <li key={item.id} className="tag interest-chip">
+                {label}
               </li>
             );
           }
-          const selected = openId === item.id;
           return (
             <li key={item.id}>
               <button
                 type="button"
-                className="tag tag--button"
-                aria-expanded={selected}
+                className="tag tag--button interest-chip"
+                aria-expanded={visibleId === item.id}
                 aria-controls="interest-panel"
-                onClick={() => setOpenId(selected ? null : item.id)}
+                onPointerEnter={(event) => previewInterest(event, item.id)}
+                onPointerLeave={cancelPreviewTimer}
+                onPointerCancel={cancelPreviewTimer}
+                onClick={() => {
+                  clearPreview();
+                  setOpenId((selected) => selected === item.id ? null : item.id);
+                }}
               >
-                {item.name}
+                {label}
               </button>
             </li>
           );
         })}
       </ul>
 
-      <div id="interest-panel" className="interest-panel" role="region" aria-label={open ? `${open.name} details` : undefined} hidden={!open}>
+      <div ref={panel} id="interest-panel" className="interest-panel" role="region" aria-label={open ? `${open.name} details` : undefined} hidden={!open}>
         {open && (
           <dl>
             {open.details.map((d) => (
@@ -58,6 +103,6 @@ export default function Interests() {
           </dl>
         )}
       </div>
-    </>
+    </div>
   );
 }

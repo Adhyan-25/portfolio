@@ -54,10 +54,10 @@
   height: min(78vh, 54rem);
   min-height: min(28rem, 60vh);
   margin-top: 1rem;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
 }
+.project-page__live-window { display: flex; flex-direction: column; block-size: 100%; }
+.project-page__live-window .browser-preview__chrome { flex: 0 0 auto; }
+.project-page__live-window .browser-preview__surface { flex: 1; min-block-size: 0; }
 
 .project-page__frame { display: block; width: 100%; height: 100%; border: 0; background: white; }
 .project-page__overview { border-top: 1px solid var(--border); padding-top: 1.5rem; }
@@ -141,14 +141,7 @@
   gap: clamp(1.6rem, 5vw, 4.5rem);
 }
 
-.project-page__cover img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 0.75rem 1.75rem rgb(19 25 33 / 10%);
-}
+.project-page__cover { min-width: 0; }
 
 .project-page__loading { min-height: 60vh; padding-block: 2rem; }
 

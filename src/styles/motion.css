@@ -18,7 +18,6 @@
   ::view-transition-new(root) { animation: page-in 430ms cubic-bezier(0.22, 0.75, 0.28, 1) both; mix-blend-mode: normal; }
   ::view-transition { pointer-events: none; }
 
-  .project-page__lead { animation: surface-in 370ms cubic-bezier(0.16, 1, 0.3, 1); }
   .palette, .terminal-dialog[open] { animation: surface-in 240ms cubic-bezier(0.16, 1, 0.3, 1); }
   .terminal-dialog[open]::backdrop { animation: backdrop-in 200ms ease-out; }
   .project-archive[open] > ul { animation: surface-in 220ms cubic-bezier(0.16, 1, 0.3, 1); }
@@ -48,7 +47,7 @@
       animation-range: entry 5% cover 30%;
     }
     /* Each reading beat has one reversible reveal; sticky controls never move. */
-    .home-story :is(.home-projects__heading, .project-archive > summary, .project-archive__card,
+    .home-story :is(.home-projects__heading, .project-archive__card,
       .section:not(.section--story) .section__title, .about .prose, .about__interests > :is(h3, ul, .interest-panel),
       .contact__primary, .contact__social > li, .story-card) {
       animation: editorial-reveal 1s linear both;
@@ -58,7 +57,7 @@
     /* Text-only reading beats move more, and settle near the viewport edge. */
     .home-story :is(.home-projects__heading, .section:not(.section--story) .section__title,
       .about .prose, .about__interests > :is(h3, ul, .interest-panel), .contact__primary, .contact__social > li, .story-card),
-    .home-story .work-story :is(.work-card__chapter, .work-card__case > span, .work-card__body > p) {
+    .home-story .work-story .work-card__case > span {
       animation: editorial-text-reveal 1s linear both;
       animation-timeline: view(block calc(var(--header-h) + 2rem) 2.5rem);
       animation-range: entry 0% exit 100%;
@@ -66,8 +65,27 @@
     /* Let the headline enter the reading area before revealing its copy. */
     .home-story :is(.home-projects__heading, .section:not(.section--story) .section__title) {
       animation: chapter-title-reveal 1s linear both;
-      animation-timeline: view(block calc(var(--header-h) + 1.5rem) clamp(4.5rem, 15vh, 8rem));
+      view-timeline-name: --chapter-heading;
+      view-timeline-inset: calc(var(--header-h) + 1.5rem) clamp(4.5rem, 15vh, 8rem);
+      animation-timeline: --chapter-heading;
       animation-range: entry 0% exit 100%;
+    }
+    /* Keep depth on the display text, not the sticky grid or its hit areas. */
+    .home-story :is(.home-projects__heading, .section__title) .section-title-text {
+      transform-origin: left center;
+      animation: chapter-title-depth 1s linear both;
+      animation-timeline: --chapter-heading;
+      animation-range: entry 0% exit 100%;
+    }
+    .home-story .home-projects__heading .section-title-text { transform-origin: center; }
+    .home-story :is(.home-projects, .section, .project-archive),
+    .project-page :is(.project-page__intro, .project-page__preview, .project-page__overview, .project-readme) {
+      background-image: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 69%);
+      background-position: center;
+      background-repeat: no-repeat;
+      animation: chapter-scene-depth 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 48%;
     }
     .home-story #about .prose {
       animation-timeline: view(block calc(var(--header-h) + 2rem) clamp(5rem, 23vh, 12rem));
@@ -86,14 +104,39 @@
       animation-timeline: --story-chapter;
       animation-range: entry 0% exit 100%;
     }
-    body:has(.home-story) .site-footer__inner {
+    .home-story .section--story .section-title-text {
+      animation-timeline: --story-chapter;
+      animation-name: story-title-depth;
+    }
+    /* A case-study lead is already readable on arrival. It only recedes when left behind. */
+    .project-page__lead :is(h1, .project-page__subtitle, .project-page__description, .project-page__cover):not(:focus-within) {
+      animation: cinematic-lead-exit 1s linear both;
+      animation-timeline: view(block calc(var(--header-h) + 1rem) 0);
+      animation-range: exit 15% exit 90%;
+    }
+
+    /* Animate independent reading beats. The embeds, buttons and code stay still. */
+    .project-page :is(.project-page__section-heading > h2, .project-page__overview > h2,
+      .project-readme__heading h2, .project > :is(.project__highlight, .project__disclaimer, .project__notes, .subhead, .tags, .steps),
+      .project .features > .feature, .arch figcaption, .demo__head):not(:focus-within),
+    .home-story .project-archive > h3.project-archive__heading,
+    .home-story .project-archive__cover:not(:focus-visible) .project-archive__body > strong {
+      transform-origin: center;
+      animation: cinematic-reading-beat 1s linear both;
+      animation-timeline: view(block calc(var(--header-h) + 1rem) clamp(3rem, 10vh, 5.5rem));
+      animation-range: entry 0% exit 100%;
+    }
+    .project-page :is(.project-page__section-heading > h2, .project-page__overview > h2, .project-readme__heading h2) {
+      --cinematic-beat-zoom: 1.065;
+    }
+    .site-footer__inner {
       animation: home-footer-arrival 1s ease-out both;
       animation-timeline: view();
       animation-range: entry 0% entry 96%;
     }
-    .home-story :is(.hero__layout, .home-projects__heading, .project-archive > summary, .project-archive__card,
+    .home-story :is(.hero__layout, .home-projects__heading, .project-archive__card,
       .about__interests > :is(h3, ul, .interest-panel), .contact__primary, .contact__social > li, .story-card):is(:focus-visible, :has(:focus-visible)),
-    body:has(.home-story) .site-footer__inner:has(:focus-visible) {
+    .site-footer__inner:has(:focus-visible) {
       animation: none;
     }
   }
@@ -146,6 +189,22 @@
   82% { opacity: 1; translate: 0 0; animation-timing-function: cubic-bezier(0.62, 0, 0.78, 0.6); }
   100% { opacity: 0; translate: 0 calc(-1 * var(--chapter-title-lift, 4rem)); }
 }
+/* The new layer settles into the reading plane, then moves away at departure. */
+@keyframes chapter-title-depth {
+  0% { scale: var(--chapter-zoom, 1.16); animation-timing-function: cubic-bezier(0.32, 0.1, 0.32, 1); }
+  24%, 82% { scale: 1; }
+  100% { scale: 0.88; }
+}
+@keyframes story-title-depth {
+  0% { scale: 1.06; }
+  9%, 91% { scale: 1; }
+  100% { scale: 0.88; }
+}
+@keyframes chapter-scene-depth {
+  0% { background-size: 120% 120%; }
+  50% { background-size: 110% 110%; }
+  100% { background-size: 100% 100%; }
+}
 @keyframes story-heading-reveal {
   0% {
     opacity: 0;
@@ -158,15 +217,28 @@
     translate: 0 calc(-1 * var(--chapter-title-lift, 4rem));
   }
 }
+@keyframes cinematic-lead-exit {
+  from { opacity: 1; translate: 0 0; scale: 1; }
+  to { opacity: 0.06; translate: 0 -2rem; scale: 0.94; }
+}
+@keyframes cinematic-reading-beat {
+  0% { opacity: 0.08; translate: 0 2rem; transform: scale(var(--cinematic-beat-zoom, 1.035)); animation-timing-function: ease-out; }
+  21%, 83% { opacity: 1; translate: 0 0; transform: scale(1); }
+  100% { opacity: 0.08; translate: 0 -2rem; transform: scale(0.94); }
+}
 @keyframes home-footer-arrival {
-  from { opacity: var(--editorial-edge-opacity, 0.26); translate: 0 0.85rem; }
-  to { opacity: 1; translate: 0 0; }
+  from { opacity: var(--editorial-edge-opacity, 0.26); translate: 0 0.85rem; scale: 0.96; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
 }
 @keyframes home-contact-arrival {
   from { opacity: var(--section-reveal-edge, 0.04); translate: 0 var(--section-reveal-lift, 2.75rem); }
   to { opacity: 1; translate: 0 0; }
 }
 @keyframes line-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (min-width: 53.01rem) {
+  .home-story .section--story .section-title-text { --chapter-zoom: 1.06; }
+}
 
 @media (max-width: 42rem) {
   /* Keep the reading plateau wide on phones, with smaller travel at the edge. */
@@ -175,6 +247,12 @@
     --section-reveal-edge: 0.06;
     --section-reveal-lift: 2rem;
     --chapter-title-lift: 3rem;
+    --chapter-zoom: 1.045;
+    --cinematic-beat-zoom: 1.035;
+  }
+  .project-page :is(.project-page__section-heading > h2, .project-page__overview > h2, .project-readme__heading h2) {
+    --cinematic-beat-zoom: 1.035;
+    transform-origin: center;
   }
 }
 
@@ -183,8 +261,14 @@
     /* Nonsticky headings follow their own visible edges. */
     .home-story .section--story .section__title {
       animation: chapter-title-reveal 1s linear both;
-      animation-timeline: view(block calc(var(--header-h) + 1.5rem) clamp(4.5rem, 15vh, 8rem));
+      view-timeline-name: --chapter-heading;
+      view-timeline-inset: calc(var(--header-h) + 1.5rem) clamp(4.5rem, 15vh, 8rem);
+      animation-timeline: --chapter-heading;
       animation-range: entry 0% exit 100%;
+    }
+    .home-story .section--story .section-title-text {
+      animation-timeline: --chapter-heading;
+      animation-name: chapter-title-depth;
     }
     /* The final contact rows settle even when the page ends before center. */
     .home-story #contact :is(.contact__primary, .contact__social > li):not(:focus-visible, :has(:focus-visible)) {
@@ -266,9 +350,15 @@
     [data-editorial-text][data-editorial-edge] { opacity: var(--section-reveal-edge, 0.04); }
     [data-editorial-text][data-editorial-edge='top'] { transform: translateY(calc(-1 * var(--section-reveal-lift, 2.75rem))); }
     [data-editorial-text][data-editorial-edge='bottom'] { transform: translateY(var(--section-reveal-lift, 2.75rem)); }
+    [data-editorial-title] .section-title-text { transform-origin: left center; transition: transform 240ms ease-out; }
+    [data-editorial-title][data-editorial-edge='bottom'] .section-title-text { transform: scale(var(--chapter-zoom, 1.16)); }
+    [data-editorial-title][data-editorial-edge='top'] .section-title-text { transform: scale(0.88); }
     [data-editorial-title][data-editorial-edge] { opacity: 0; }
     [data-editorial-title][data-editorial-edge='top'] { transform: translateY(calc(-1 * var(--chapter-title-lift, 4rem))); }
     [data-editorial-title][data-editorial-edge='bottom'] { transform: translateY(var(--chapter-title-lift, 4rem)); }
+    [data-editorial-cinematic][data-editorial-edge] { opacity: 0.08; }
+    [data-editorial-cinematic][data-editorial-edge='top'] { transform: translateY(-2rem) scale(0.94); }
+    [data-editorial-cinematic][data-editorial-edge='bottom'] { transform: translateY(2rem) scale(1.035); }
     [data-editorial-edge]:is(:focus, :focus-within), .work-card:focus-within [data-editorial-edge] { opacity: 1; transform: none; }
     [data-editorial-edge]:is(:focus, :focus-within) { transition-duration: 0s; }
   }
