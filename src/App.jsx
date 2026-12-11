@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { ChevronDown } from 'lucide-react';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts.js';
-import { useSiteActions } from './hooks/useSiteActions.js';
+import { revealPortfolioSection, useSiteActions } from './hooks/useSiteActions.js';
 import { useTheme } from './hooks/useTheme.js';
 import { useToast } from './hooks/useToast.js';
 import { buildPaletteItems } from './utils/palette.js';
@@ -31,6 +32,15 @@ function projectSlugFromPath(pathname) {
   } catch {
     return null;
   }
+}
+
+function OptionalSection({ label, children }) {
+  return (
+    <details className="portfolio-optional">
+      <summary>{label} <ChevronDown size={17} aria-hidden="true" /></summary>
+      {children}
+    </details>
+  );
 }
 
 // App owns the shared state and wires the pieces together. Content lives in
@@ -170,20 +180,29 @@ export default function App() {
   useEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = 'manual';
-    const target = document.getElementById(window.location.hash.slice(1));
-    if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
-    else window.scrollTo({ top: 0, behavior: 'instant' });
     return () => { window.history.scrollRestoration = previousRestoration; };
   }, []);
 
   useEffect(() => {
     const syncProjectRoute = () => {
       setProjectPageSlug(projectSlugFromPath(window.location.pathname));
-      window.scrollTo(0, 0);
+      if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
     };
     window.addEventListener('popstate', syncProjectRoute);
     return () => window.removeEventListener('popstate', syncProjectRoute);
   }, []);
+
+  useEffect(() => {
+    if (projectPageSlug) return undefined;
+    const followAnchor = () => {
+      const id = window.location.hash.slice(1);
+      if (id) revealPortfolioSection(id, 'instant');
+    };
+    followAnchor();
+    window.addEventListener('hashchange', followAnchor);
+    return () => window.removeEventListener('hashchange', followAnchor);
+  }, [projectPageSlug]);
+
 
   return (
     <>
@@ -199,15 +218,17 @@ export default function App() {
           <ProjectPage project={projectPage} onHome={restartHome} theme={theme} onThemeChange={changeTheme} />
         ) : (
           <>
-            <Hero onOpenProject={openProjectPage} />
+            <Hero />
             <FeaturedProjects
               onOpenProject={openProjectPage}
             />
-            <About />
-            <ProjectExplorer onSelect={openProjectPage} />
-            <Skills />
-            <Education />
-            <Contact />
+            <div className="container portfolio-optional-list">
+              <OptionalSection label="All projects"><ProjectExplorer onSelect={openProjectPage} /></OptionalSection>
+              <OptionalSection label="About"><About /></OptionalSection>
+              <OptionalSection label="Skills"><Skills /></OptionalSection>
+              <OptionalSection label="Education"><Education /></OptionalSection>
+              <OptionalSection label="Contact"><Contact /></OptionalSection>
+            </div>
           </>
         )}
       </main>

@@ -280,3 +280,36 @@
     }
   }
 }
+
+/* Optional reading, rather than a wall of text on the landing page. */
+.portfolio-optional-list {
+  padding-block: 1.5rem 3rem;
+}
+
+.portfolio-optional { border-bottom: 1px solid var(--border); }
+.portfolio-optional:first-child { border-top: 1px solid var(--border); }
+.portfolio-optional summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  gap: 0.6rem;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+.portfolio-optional summary::-webkit-details-marker { display: none; }
+.portfolio-optional summary svg { color: var(--green-bright); flex: none; }
+.portfolio-optional[open] summary svg { rotate: 180deg; }
+.portfolio-optional .section { padding: 0.6rem 0 1.6rem; border: 0; background: transparent; }
+.portfolio-optional .section__layout { display: block; width: 100%; max-width: none; padding: 0; }
+.portfolio-optional .section__head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

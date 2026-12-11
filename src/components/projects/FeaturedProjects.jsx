@@ -71,7 +71,7 @@ function ProjectPreview({ project }) {
   const [imageFailed, setImageFailed] = useState(false);
   const screenshot = previewProjects.has(project.slug) ? `/project-previews/${project.slug}.webp` : null;
   return (
-    <div className="home-project__screen">
+    <span className="home-project__screen">
       {screenshot && !imageFailed ? (
         <img
           className="home-project__screenshot"
@@ -85,13 +85,12 @@ function ProjectPreview({ project }) {
           onError={() => setImageFailed(true)}
         />
       ) : (
-        <div className="home-project__preview-fallback">
+        <span className="home-project__preview-fallback" aria-hidden="true">
           <span>Landing preview unavailable</span>
           <strong>{project.title}</strong>
-          <span>Open the project to see it live.</span>
-        </div>
+        </span>
       )}
-    </div>
+    </span>
   );
 }
 
@@ -106,58 +105,21 @@ export default function FeaturedProjects({ onOpenProject }) {
     <section id="live-work" className="home-projects" aria-labelledby="home-projects-title">
       <div className="container">
         <ScrollReveal className="home-projects__heading">
-          <div>
-            <p className="section__prompt">Selected work</p>
-            <h2 id="home-projects-title">Live projects</h2>
-          </div>
-          <a className="home-projects__all" href="#projects">Explore project details <ArrowUpRight size={15} aria-hidden="true" /></a>
+          <h2 id="home-projects-title">Selected work</h2>
         </ScrollReveal>
-        <nav className="home-projects__index" aria-label="Jump to a live project">
-          {featured.map((project) => (
-            <a href={`#live-${project.slug}`} key={project.slug}>{project.slug === 'halo' ? 'HALO' : project.title}</a>
-          ))}
-        </nav>
         <ol className="home-projects__grid" ref={deckRef} style={{ '--deck-count': featured.length }} aria-label="Live projects">
           {featured.map((project, index) => (
             <li className="home-project-reveal" id={`live-${project.slug}`} key={project.slug} style={{ '--deck-row': index + 1 }}>
               <div className="home-project__pin">
-                <article className="home-project">
-                  <div className="home-project__copy">
-                    <p className="home-project__number" aria-hidden="true">
-                      {String(index + 1).padStart(2, '0')} / {String(featured.length).padStart(2, '0')}
-                    </p>
-                    <h3 className="home-project__title">{project.slug === 'halo' ? 'HALO' : project.title}</h3>
-                    <p className="home-project__subtitle">{project.subtitle}</p>
-                    <p className="home-project__summary">{project.description}</p>
-                    <div className="home-project__links">
-                      <a
-                        className="home-project__open"
-                        href={project.links.demo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Open ${project.title} website in a new tab`}
-                      >
-                        Open live project <ArrowUpRight size={14} aria-hidden="true" />
-                      </a>
-                      <button
-                        type="button"
-                        className="home-project__details"
-                        onClick={() => onOpenProject(project.slug)}
-                        aria-label={`View project details: ${project.title}`}
-                      >
-                        Details <ArrowUpRight size={15} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="home-project__window" aria-hidden="true">
-                    <div className="home-project__bar">
-                      <span className="home-project__lights"><i /><i /><i /></span>
-                      <span className="home-project__address">{new URL(project.links.demo).hostname}</span>
-                      <ArrowUpRight size={14} />
-                    </div>
+                <button className="home-project" type="button" onClick={() => onOpenProject(project.slug)}>
+                  <span className="home-project__window">
                     <ProjectPreview project={project} />
-                  </div>
-                </article>
+                  </span>
+                  <span className="home-project__copy">
+                    <strong className="home-project__title">{project.slug === 'halo' ? 'HALO' : project.title}</strong>
+                    <ArrowUpRight size={19} aria-hidden="true" />
+                  </span>
+                </button>
               </div>
             </li>
           ))}

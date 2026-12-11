@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Star } from 'lucide-react';
+import { profile } from '../../data/profile.js';
 import ThemeSwitcher from '../layout/ThemeSwitcher.jsx';
 import ScrollReveal from './ScrollReveal.jsx';
 import ProjectDetail from './ProjectDetail.jsx';
@@ -56,8 +57,7 @@ export default function ProjectPage({ project, onHome, theme, onThemeChange }) {
       <header className="site-header project-page__header">
         <div className="container project-page__header-inner">
           <a className="brand" href="/" onClick={(event) => { event.preventDefault(); onHome(); }}>
-            <span className="brand__name">adhyan@portfolio</span>
-            <span className="brand__version">PROJECT FILE</span>
+            <span className="brand__name">{profile.name}</span>
           </a>
           <div className="project-page__header-actions">
             <a className="btn btn--small btn--ghost project-page__back" aria-label="All projects" href="/" onClick={(event) => { event.preventDefault(); onHome(); }}>

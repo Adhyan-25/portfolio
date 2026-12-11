@@ -1,6 +1,6 @@
 # Adhyan Negi | Software Developer
 
-A mobile-first portfolio built with React, Vite, plain CSS and Lucide icons. It opens with an editorial introduction and featured project, followed by a scroll-linked project stack, a project explorer, and a small local autocomplete demo. No paid service or animation framework is required.
+A mobile-first portfolio built with React, Vite, plain CSS and Lucide icons. It opens with a short introduction and an image-first project gallery. Project write-ups, the full project list, and profile information open on demand. No paid service or animation framework is required.
 
 ## Tech stack
 
@@ -105,7 +105,7 @@ Put a small square image at `public/images/profile.jpg`. If the file does not ex
 
 ## Design and motion
 
-The introduction pairs an editorial headline with a single featured project. A subtle background parallax, layered card entrance and the scroll-linked project stack use CSS transforms, not an animation framework. Narrow and touch layouts scroll normally with smaller movements; reduced motion disables the effects.
+The introduction keeps to a name, role, and a link to selected work. Background parallax, layered card entrances and scroll-linked movement use CSS transforms, not an animation framework. Narrow and touch layouts scroll normally with smaller movements; reduced motion disables the effects.
 
 Use Search or **Ctrl+K / Cmd+K** to jump to a section or project. The header theme toggle preserves the selected light or dark theme.
 

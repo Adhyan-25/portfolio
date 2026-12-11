@@ -7,7 +7,8 @@ import { MOD_KEY } from '../../utils/platform.js';
 import SocialLinks from './SocialLinks.jsx';
 import ThemeSwitcher from './ThemeSwitcher.jsx';
 
-const SECTION_IDS = sections.map((s) => s.id);
+const primarySections = [{ id: 'live-work', label: 'Work' }, ...sections.filter(({ id }) => id === 'about' || id === 'contact')];
+const SECTION_IDS = primarySections.map(({ id }) => id);
 
 // Sticky header: brand, section links (the current one is highlighted), social
 // icons and command-palette button. Collapses into a menu below 992px.
@@ -27,7 +28,7 @@ export default function Navigation({ onOpenPalette, theme, onThemeChange, onHome
 
   const links = (
     <ul>
-      {sections.map((item) => (
+      {primarySections.map((item) => (
         <li key={item.id}>
           <a href={`#${item.id}`} onClick={close} aria-current={active === item.id ? 'true' : undefined}>
             {item.label}
@@ -44,7 +45,6 @@ export default function Navigation({ onOpenPalette, theme, onThemeChange, onHome
           <span className="brand__name">
             {profile.name}
           </span>
-          <span className="brand__version">Portfolio</span>
         </a>
 
         <nav className="nav-desktop" aria-label="Primary">
