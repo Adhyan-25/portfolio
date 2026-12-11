@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Adhyan Negi — Software Developer</title>
+  <desc>Adhyan Negi, Software Developer, on a dark green background.</desc>
+  <path fill="#101a16" d="M0 0H1200V630H0z"/>
+  <g>
+    <text x="113" y="308" font-family="Playfair Display" font-size="139" letter-spacing="-5" fill="#f3f2e9">Adhyan Negi</text>
+    <path d="M121 338h48" stroke="#95c8ab" stroke-width="2"/>
+    <text x="121" y="396" font-family="DM Sans" font-size="37" font-weight="700" letter-spacing="-1" fill="#e4eee8">Software Developer</text>
+  </g>
+</svg>

@@ -3,7 +3,7 @@
 
 export const profile = {
   name: 'Adhyan Negi',
-  role: 'Full stack developer',
+  role: 'Software Developer',
   handle: 'adhyan',
   host: 'portfolio',
   version: 'PORTFOLIO v1.0',

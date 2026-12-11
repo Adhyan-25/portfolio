@@ -1,4 +1,4 @@
-# Adhyan Negi: terminal-style developer portfolio
+# Adhyan Negi | Software Developer
 
 A responsive, static portfolio built with React, Vite, plain CSS and Lucide icons. It has a themed loading page, a working terminal simulation that types its output character by character, a data-driven project explorer, a responsive architecture diagram and a small local autocomplete demo (Trie-based prefix search). There is no backend, database, analytics or paid service, so it runs on free static hosting.
 
@@ -97,6 +97,10 @@ Edit `src/data/interests.js`. Each interest with a non-empty `details` list beco
 ## Add skills
 
 Edit `src/data/skills.js`. Add `{ name: 'PostgreSQL' }` to a group's `items`, or add a whole new group.
+
+## Social preview
+
+Edit `scripts/social-preview.svg` in Inkscape with Playfair Display and DM Sans installed. Run `pwsh -File scripts/generate-social-preview.ps1` to regenerate `public/social-preview.png`; bump the image version in `index.html` when replacing the public card.
 
 ## Profile photo (optional)
 
