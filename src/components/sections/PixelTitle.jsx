@@ -1,15 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { pixelFont } from './pixelFont.js';
 
 const pixelInset = 0.1;
 
-export function PixelWord({ word, wordClass = 'hero__pixel-word', tileClass = 'hero__name-pixel', showLabel = true, streamOffset = null }) {
+export function PixelWord({ word, wordClass = 'hero__pixel-word', tileClass = 'hero__name-pixel', showLabel = true }) {
   const letters = [...word.toUpperCase()];
   if (letters.some((letter) => letter !== ' ' && !pixelFont[letter])) return word;
 
-  const streamWidth = streamOffset === null ? 0 : letters.reduce((width, letter) => (
-    width + (letter === ' ' ? 3 : pixelFont[letter].split('/')[0].length + 1)
-  ), -1);
   let left = 0;
   const shapes = letters.map((letter) => {
     const x = left;
@@ -24,23 +21,10 @@ export function PixelWord({ word, wordClass = 'hero__pixel-word', tileClass = 'h
         {rows.map((row, y) => [...row].map((pixel, column) => {
           if (pixel !== '1') return null;
 
-          const seed = (x + column) * 31 + y * 17;
-          const angle = (seed % 19) * (2 * Math.PI / 19);
-          const distance = 0.62 + (seed % 7) * 0.06;
-          const tile = (
+          return (
             <rect key={y + '-' + column} className={tileClass} x={column + pixelInset} y={y + pixelInset}
-              width="0.8" height="0.8" data-pixel-x={x + column + 0.5} data-pixel-y={y + 0.5}
-              style={{ '--tile-x': (Math.cos(angle) * distance).toFixed(3), '--tile-y': (Math.sin(angle) * distance).toFixed(3), '--tile-delay': (seed % 6) * 9 + 'ms' }} />
+              width="0.8" height="0.8" data-pixel-x={x + column + 0.5} data-pixel-y={y + 0.5} />
           );
-          if (streamOffset === null) return tile;
-          const advance = (x + column) / Math.max(1, streamWidth - 1);
-          const lane = (seed % 9) / 8;
-          const arrival = {
-            '--name-flight-delay': Math.round(45 + streamOffset + advance * 720 + (6 - y) * 12 + lane * 22) + 'ms',
-            '--name-flight-x': (-5.8 - advance * 13 - lane * 1.5).toFixed(2) + 'px',
-            '--name-flight-y': (-5.2 + (y - 3) * 0.33 + lane * 1.8).toFixed(2) + 'px',
-          };
-          return <g key={y + '-' + column} className="hero__name-arrival" style={arrival}>{tile}</g>;
         }))}
       </g>
     );
@@ -102,7 +86,7 @@ function moveNearbyPixels(heading, { x, y }, pointer) {
 }
 
 export function usePixelMotion(contentKey) {
-  const [scattering, setScattering] = useState(false);
+  const reduced = useRef(false);
   const heading = useRef(null);
   const pointerMotion = useRef({ frame: 0, releaseTimer: 0, point: null, contact: null, words: null, tiles: new Map() });
 
@@ -110,11 +94,10 @@ export function usePixelMotion(contentKey) {
     const pointer = pointerMotion.current;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const stopOnReduce = () => {
-      if (motion.matches) {
-        clearPixelPointer(pointer);
-        setScattering(false);
-      }
+      reduced.current = motion.matches;
+      if (reduced.current) clearPixelPointer(pointer);
     };
+    stopOnReduce();
     motion.addEventListener('change', stopOnReduce);
     return () => {
       motion.removeEventListener('change', stopOnReduce);
@@ -122,16 +105,9 @@ export function usePixelMotion(contentKey) {
       pointer.words = null;
     };
   }, [contentKey]);
-  useEffect(() => {
-    if (!scattering) return undefined;
-    const timer = window.setTimeout(() => setScattering(false), 690);
-    return () => window.clearTimeout(timer);
-  }, [scattering]);
-
   function queuePixelPoint(event) {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (reduced.current) return;
     const pointer = pointerMotion.current;
-    if (scattering) setScattering(false);
     window.clearTimeout(pointer.releaseTimer);
     pointer.releaseTimer = 0;
     pointer.point = { x: event.clientX, y: event.clientY };
@@ -168,14 +144,9 @@ export function usePixelMotion(contentKey) {
     if (event.pointerType === 'mouse' || pointer.contact?.id === event.pointerId) clearPixelPointer(pointer);
   }
 
-  function replay(event) {
-    if (event.detail !== 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    clearPixelPointer(pointerMotion.current);
-    setScattering(true);
-  }
-
   return {
-    heading, scattering, replay,
+    heading,
+    clear: () => clearPixelPointer(pointerMotion.current),
     pointerEvents: {
       onPointerEnter: movePixelPointer,
       onPointerMove: movePixelPointer,

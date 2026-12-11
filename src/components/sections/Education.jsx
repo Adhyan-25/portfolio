@@ -3,7 +3,7 @@ import Section from './Section.jsx';
 
 export default function Education() {
   return (
-    <Section id="education" title="Education" tone="alt" story>
+    <Section id="education" title="Education" tone="alt" story storySymbol="education">
       <ol className="story-stack education-timeline" role="list" aria-label="Education, most recent first">
         {profile.education.map(({ degree, institution, university }) => {
           return (

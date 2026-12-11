@@ -35,7 +35,7 @@ function StoryPreview({ activeIndex }) {
   return (
     <div className="work-story__stage" style={{ '--story-preview-aspect': tallestPreviewAspect }} data-project={project.slug} data-direction={previous === null ? undefined : shown < previous ? 'backward' : 'forward'}>
       <a className="work-story__link" href={projectUrl(project)} tabIndex={-1}
-        aria-label={`Open ${project.title} case study`}>
+        aria-label={`Read more about ${project.title}`}>
         <div className="work-story__frame" data-status={status[shown] ?? 'loading'}>
           {featured.map((item, index) => {
             const state = status[index] ?? 'loading';
@@ -245,8 +245,8 @@ function HighlightNotebook({ activeIndex, chapters }) {
     <div className="work-story__reel" ref={reel}>
       <NotebookArtwork />
       <ul className="work-story__reel-links work-card__links">
-        <li><a className="work-card__label" tabIndex={-1} href={projectUrl(project)} aria-label={`Read ${project.title} case study`}>
-          Case study <ArrowUpRight size={16} aria-hidden="true" />
+        <li><a className="work-card__label" tabIndex={-1} href={projectUrl(project)} aria-label={`Read more about ${project.title}`}>
+          Read more <ArrowUpRight size={16} aria-hidden="true" />
         </a></li>
         {project.links?.demo && (
           <li><a tabIndex={-1} href={project.links.demo} target="_blank" rel="noopener noreferrer"
@@ -302,7 +302,7 @@ const ProjectArchive = memo(function ProjectArchive() {
       {cards}
     </section>
   ) : (
-    <details className="project-archive" open>
+    <details className="project-archive">
       <summary id="more-projects" className="project-archive__heading">
         <span>More projects</span>
         <span className="project-archive__toggle" aria-hidden="true"><ChevronDown size={20} /></span>
@@ -367,9 +367,9 @@ export default function FeaturedProjects() {
                     </div>
                   )}
                   <div className={wideStory ? "work-card__body work-card__body--fallback" : "work-card__body"}>
-                    <h3><a className="work-card__case" href={projectUrl(project)} aria-label={`Read ${project.title} case study`}><span>{project.title}</span></a></h3>
+                    <h3><a className="work-card__case" href={projectUrl(project)} aria-label={`Read more about ${project.title}`}><span>{project.title}</span></a></h3>
                     <ul className="work-card__links">
-                      <li aria-hidden="true"><span className="work-card__label">Case study <ArrowUpRight size={16} aria-hidden="true" /></span></li>
+                      <li aria-hidden="true"><span className="work-card__label">Read more <ArrowUpRight size={16} aria-hidden="true" /></span></li>
                       {project.links?.demo && (
                         <li><a href={project.links.demo} target="_blank" rel="noopener noreferrer"
                           aria-label={`Open ${project.title} live demo in a new tab`}>Live demo <ArrowUpRight size={16} aria-hidden="true" /></a></li>

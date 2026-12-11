@@ -298,14 +298,16 @@
   }
   #about .section__title:has(.about-interest-morph) > .section-title-text { animation: none; }
   #about .section__title:has(.about-interest-morph[data-morphing='true']) :is(.pixel-heading-word),
-  #about .section__title:has(.about-interest-morph[data-morphing='true'])::after { visibility: hidden; }
+  #about .section__title:has(.about-interest-morph[data-morphing='true'])::after {
+    opacity: var(--about-intro-alpha, 1);
+  }
 
   .about-interest-morph[data-morphing='true'] {
     position: absolute;
     inset: 0.075em auto auto 0;
     display: block;
     max-width: 100%;
-    color: color-mix(in srgb, var(--text), var(--accent) calc(var(--interest-morph, 0) * 100%));
+    color: var(--accent);
     pointer-events: none;
   }
   .about-interest-morph svg {
@@ -315,6 +317,25 @@
     height: 1.1942857em;
     overflow: visible;
     fill: currentColor;
+  }
+  .about-interest-morph [data-symbol] {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .about-interest-morph [data-face='in'] {
+    opacity: var(--interest-in, 0);
+    transform: translateY(calc((1 - var(--interest-in, 0)) * 2px)) scale(calc(0.88 + var(--interest-in, 0) * 0.12));
+  }
+  .about-interest-morph [data-face='out'] {
+    opacity: var(--interest-out, 0);
+    transform: translateY(calc((1 - var(--interest-out, 0)) * -2px)) scale(calc(0.90 + var(--interest-out, 0) * 0.10));
+  }
+  .about-interest-morph__flecks {
+    opacity: var(--interest-fleck-alpha, 0);
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: translateY(calc((1 - var(--interest-fleck-travel, 0)) * -2.5px)) scale(calc(1.3 - var(--interest-fleck-travel, 0) * 0.47));
   }
   .about-interest-morph__caption {
     display: block;
@@ -327,4 +348,88 @@
     text-align: center;
     opacity: var(--interest-caption, 0);
   }
+}
+
+/* The symbol is a static shape, revealed as a group on the existing chapter timeline. */
+.section-story-symbol { display: none; }
+
+@media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry 0% entry 100%)) {
+    .section--story .section__title--symbol {
+      min-block-size: 2.1em;
+    }
+    .home-story .section__title--symbol::after,
+    .section__title--symbol .pixel-heading-word {
+      animation: story-pixel-word-out 1s linear both;
+      animation-timeline: --story-chapter;
+      animation-range: entry 43% entry 66%;
+    }
+    .section__title--symbol .section-story-symbol {
+      position: absolute;
+      inset: 0 auto auto 0;
+      display: grid;
+      justify-items: center;
+      inline-size: min(2.2em, 100%);
+      gap: 0.5rem;
+      color: var(--accent);
+      pointer-events: none;
+      animation: story-pixel-symbol-in 1s linear both;
+      animation-timeline: --story-chapter;
+      animation-range: entry 43% entry 66%;
+    }
+    .section-story-symbol svg {
+      inline-size: 100%;
+      block-size: 1.48em;
+      overflow: visible;
+      display: block;
+      fill: currentColor;
+
+    }
+    .section-story-symbol > span {
+      color: var(--accent);
+      font-size: clamp(0.9rem, 1.45vw, 1.15rem);
+      font-weight: 800;
+      letter-spacing: normal;
+      line-height: 1.35;
+      text-align: center;
+    }
+    .section-story-symbol svg > path:first-child {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: story-pixel-icon-in 1s linear both;
+      animation-timeline: --story-chapter;
+      animation-range: entry 43% entry 66%;
+    }
+    .section-story-symbol > span {
+      animation: story-pixel-icon-in 1s linear both;
+      animation-timeline: --story-chapter;
+      animation-range: entry 43% entry 66%;
+    }
+    .section-story-symbol__flecks {
+      opacity: 0;
+      transform-box: view-box;
+      transform-origin: center;
+      animation: story-pixel-flecks 1s linear both;
+      animation-timeline: --story-chapter;
+      animation-range: entry 43% entry 66%;
+    }
+  }
+}
+
+@keyframes story-pixel-word-out {
+  0%, 14% { opacity: 1; translate: 0 0; }
+  48%, 100% { opacity: 0; translate: 0 -0.08em; }
+}
+@keyframes story-pixel-symbol-in {
+  0%, 12% { opacity: 0; }
+  42%, 100% { opacity: 1; }
+}
+@keyframes story-pixel-icon-in {
+  0%, 40% { opacity: 0; transform: translateY(0.12em) scale(0.9); }
+  84%, 100% { opacity: 1; transform: none; }
+}
+@keyframes story-pixel-flecks {
+  0%, 100% { opacity: 0; transform: scale(1.05); }
+  38% { opacity: 0.65; transform: scale(1.12); }
+  72% { opacity: 0.15; transform: scale(0.97); }
 }

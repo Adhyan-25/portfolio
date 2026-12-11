@@ -14,7 +14,7 @@ const icons = {
 
 export default function Skills() {
   return (
-    <Section id="skills" title="Skills" story tabIndex={-1}>
+    <Section id="skills" title="Skills" story storySymbol="skills" tabIndex={-1}>
       <ul className="story-stack" aria-label="Skill groups">
         {skillGroups.map(({ id, label, items }) => {
           const Icon = icons[id];

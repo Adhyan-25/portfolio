@@ -5,7 +5,6 @@
   display: grid;
   align-items: center;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: 1fr auto;
   column-gap: var(--grid-gap);
   padding-block-start: clamp(2.5rem, 6vh, 5rem);
 }
@@ -44,13 +43,35 @@
   background: transparent;
   touch-action: pan-y pinch-zoom;
 }
+.hero__word-layer { position: relative; inline-size: fit-content; max-inline-size: 100%; }
+.hero__name-mask { display: block; }
+.hero__stream-flecks {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.hero__stream-flecks::before {
+  content: '';
+  position: absolute;
+  inset: 0.09em auto auto 0;
+  width: 0.045em;
+  height: 0.045em;
+  background: currentColor;
+  box-shadow: -0.075em 0.12em, 0.04em 0.22em, -0.045em 0.36em, 0.015em 0.48em;
+}
 @media (prefers-reduced-motion: no-preference) {
   .hero__name-pixel { transition: translate 150ms cubic-bezier(0.2, 0.72, 0.27, 1); }
-  .hero__name-motion[data-scattering='true'] .hero__name-pixel {
-    /* SVG local units scale with the lettering, not the viewport. */
-    --shard-distance: 2.3px;
-    animation: name-pixel-scatter 630ms both;
-    animation-delay: var(--tile-delay);
+  .hero__word-layer { --name-sweep-delay: 30ms; }
+  .hero__word-layer + .hero__word-layer { --name-sweep-delay: 125ms; }
+  .hero__name-motion[data-name-armed='true'] .hero__name-mask { clip-path: inset(-0.25em 100% -0.25em -0.25em); }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__name-motion:not([data-name-initial-played]) .hero__name-mask,
+  .hero__name-motion[data-name-replay='true'] .hero__name-mask {
+    animation: hero-name-uncover 530ms cubic-bezier(0.22, 0.67, 0.32, 1) var(--name-sweep-delay) backwards;
+  }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__name-motion:not([data-name-initial-played]) .hero__stream-flecks,
+  .hero__name-motion[data-name-replay='true'] .hero__stream-flecks {
+    animation: hero-name-flecks 530ms cubic-bezier(0.22, 0.67, 0.32, 1) var(--name-sweep-delay) backwards;
   }
 }
 /* Keep the word fixed; the shared text-hover scale would move every tile. */
@@ -58,12 +79,15 @@
 @media (prefers-reduced-motion: reduce) {
   .hero__name-trigger { display: none; }
 }
-@keyframes name-pixel-scatter {
-  0%, 100% { translate: 0 0; }
-  42% {
-    translate: calc(var(--tile-x) * var(--shard-distance)) calc(var(--tile-y) * var(--shard-distance));
-    animation-timing-function: cubic-bezier(0.24, 0.75, 0.35, 1);
-  }
+@keyframes hero-name-uncover {
+  from { clip-path: inset(-0.25em 100% -0.25em -0.25em); }
+  to { clip-path: inset(-0.25em -0.04em -0.25em -0.25em); }
+}
+@keyframes hero-name-flecks {
+  0% { opacity: 0; transform: translateX(0); }
+  15% { opacity: 0.85; }
+  70% { opacity: 0.72; }
+  100% { opacity: 0; transform: translateX(calc(100% - 0.07em)); }
 }
 .hero .hero__role {
   width: fit-content;
@@ -74,20 +98,6 @@
   font-size: clamp(1.1rem, 2vw, 1.55rem);
   font-weight: 800;
   line-height: 1.25;
-}
-
-.hero__foot {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem 1.6rem;
-  min-height: 4.4rem;
-  margin-top: clamp(1.5rem, 6vh, 4.5rem);
-  border-top: 1px solid var(--border);
-  color: var(--dim);
-  font-size: 0.85rem;
-  font-weight: 700;
 }
 
 
@@ -102,31 +112,18 @@
   :is(html[data-intro='reveal'], html[data-intro='ready']) .header-actions > :nth-child(3) { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 610ms both; }
   :is(html[data-intro='reveal'], html[data-intro='ready']) .header-actions > :nth-child(4) { animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 670ms both; }
 
-  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__name-arrival {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: hero-pixel-flight 480ms cubic-bezier(0.22, 0.64, 0.33, 1) var(--name-flight-delay) both;
-  }
-  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__role { animation: hero-role-in 530ms cubic-bezier(0.2, 0.8, 0.2, 1) 880ms both; }
-  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects { animation: hero-role-in 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 1350ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__role { animation: hero-role-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 380ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects { animation: hero-role-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 510ms both; }
   :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button:nth-child(1) { animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both; }
   :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button:nth-child(2) { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms both; }
   :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button:nth-child(3) { animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 290ms both; }
   :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button:nth-child(4) { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 360ms both; }
-  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__foot { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 1450ms both; }
 }
 /* Avoid moving the offscreen brand label sideways on touch widths. */
 @media (max-width: 53rem) and (prefers-reduced-motion: no-preference) {
   :is(html[data-intro='reveal'], html[data-intro='ready']) .brand > span:last-child {
     animation-name: inT;
   }
-}
-@keyframes hero-pixel-flight {
-  0% { opacity: 0; transform: translate(var(--name-flight-x), var(--name-flight-y)) scale(0.42); }
-  22% { opacity: 1; }
-  72% { transform: translate(calc(var(--name-flight-x) * 0.12), calc(var(--name-flight-y) * 0.1)) scale(0.91); }
-  92% { transform: translate(0.22px, 0.1px) scale(1.02); }
-  100% { opacity: 1; transform: none; }
 }
 @keyframes hero-role-in {
   from { opacity: 0; transform: translateY(0.375rem); }
@@ -146,10 +143,9 @@
 }
 
 @media (max-width: 42rem), (max-width: 53rem) and (orientation: portrait) {
-  .hero__layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; }
+  .hero__layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-items: start; align-content: start; }
   .hero__copy { grid-column: auto; padding: 0; }
   .hero h1 { max-width: none; text-wrap: initial; }
-  .hero__foot { align-self: end; margin-top: 1.5rem; }
 }
 
 @media (max-width: 42rem) {

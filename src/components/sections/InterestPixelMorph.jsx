@@ -29,59 +29,34 @@ const shapes = {
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const smooth = (value) => value * value * (3 - 2 * value);
-const pixels = [];
-let wordWidth = 0;
-for (const letter of 'ABOUT') {
-  const rows = pixelFont[letter].split('/');
-  rows.forEach((row, y) => [...row].forEach((value, x) => {
-    if (value === '1') pixels.push([wordWidth + x, y]);
-  }));
-  wordWidth += rows[0].length + 1;
-}
-wordWidth -= 1;
+const wordWidth = [...'ABOUT'].reduce((width, letter) => width + pixelFont[letter].split('/')[0].length + 1, -1);
 
-function arrangeIcon(rows) {
-  const shapeWidth = Math.max(...rows.map((row) => row.length));
-  const points = rows.flatMap((row, y) => [...row].flatMap((value, x) => value === '1'
-    ? [[x + (wordWidth - shapeWidth) / 2, y + 0.1]] : []));
-  const remaining = new Set(pixels.keys());
-  const result = [];
-  points.forEach(([x, y]) => {
-    let best;
-    let shortest = Infinity;
-    remaining.forEach((index) => {
-      const [sx, sy] = pixels[index];
-      const distance = (sx - x) ** 2 + (sy - y) ** 2;
-      if (distance < shortest) {
-        shortest = distance;
-        best = index;
-      }
-    });
-    if (best === undefined) return;
-    result[best] = [x, y, 1];
-    remaining.delete(best);
-  });
-  return pixels.map(([x, y], index) => result[index] ?? [wordWidth / 2, y + (x % 3), 0]);
+function iconPath(rows) {
+  const width = Math.max(...rows.map((row) => row.length));
+  const left = (wordWidth - width) / 2;
+  return rows.flatMap((row, y) => [...row].flatMap((pixel, x) => (
+    pixel === '1' ? ['M' + (left + x + 0.1) + ' ' + (y + 0.2) + 'h.8v.8h-.8Z'] : []
+  ))).join('');
 }
 
-const destinations = Object.fromEntries(Object.entries(shapes).map(([id, rows]) => [id, arrangeIcon(rows)]));
-const sequence = interests.map(({ id }) => id).filter((id) => destinations[id]);
+const sequence = interests.map(({ id }) => id).filter((id) => shapes[id]);
+const silhouettes = sequence.map((id) => ({ id, path: iconPath(shapes[id]) }));
 const introReadingHold = 0.22;
-const morphDistance = 1.15;
-const settleDistance = 0.45;
-const beatDistance = morphDistance + settleDistance;
+const switchDistance = 0.28;
+const settleDistance = 0.58;
+const beatDistance = switchDistance + settleDistance;
 const finalReadingHold = 1.7;
-const trackDistance = introReadingHold + (sequence.length - 1) * beatDistance + morphDistance + finalReadingHold;
+const trackDistance = introReadingHold + (sequence.length - 1) * beatDistance + switchDistance + finalReadingHold;
 
-const PixelGrid = memo(function PixelGrid() {
+const PixelIcons = memo(function PixelIcons() {
   return (
     <svg viewBox={'0 0 ' + wordWidth + ' 11'} width={wordWidth} height="11" focusable="false">
-      {pixels.map(([x, y]) => (
-        <rect key={x + '-' + y} x={x + 0.1} y={y + 0.1} width="0.8" height="0.8" />
-      ))}
+      {silhouettes.map(({ id, path }) => <path key={id} data-symbol={id} d={path} />)}
+      <path className="about-interest-morph__flecks" d="M6 4h.75v.75h-.75ZM9 2h.7v.7h-.7ZM10 8h.7v.7h-.7ZM14 5h.8v.8h-.8ZM17 1h.7v.7h-.7ZM18 9h.75v.75h-.75ZM23 4h.65v.65h-.65Z" />
     </svg>
   );
 });
+
 export default function InterestPixelMorph({ trigger, interest, auto, onScrollInterest }) {
   const [host, setHost] = useState(null);
   const figure = useRef(null);
@@ -106,30 +81,20 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
   }, [trigger, onScrollInterest]);
 
   useLayoutEffect(() => {
-    const section = host?.closest('#about');
-    if (!section) return undefined;
-    section.style.setProperty('--about-interest-runway', (trackDistance * 100).toFixed(2) + 'svh');
-    return () => {
-      section.style.removeProperty('--about-interest-runway');
-      section.style.removeProperty('--about-intro-alpha');
-      section.style.removeProperty('--about-interests-alpha');
-      section.style.removeProperty('--about-interest-hit');
-    };
-  }, [host]);
-
-  useLayoutEffect(() => {
     const stage = figure.current;
     const anchor = trigger.current;
     const section = host?.closest('#about');
     const header = document.querySelector('.site-header');
     if (!host || !stage || !anchor || !section) return undefined;
-    const tiles = [...stage.querySelectorAll('rect')];
-    const transforms = new Array(tiles.length).fill('');
-    const opacities = new Array(tiles.length).fill(1);
+    const icons = new Map([...stage.querySelectorAll('[data-symbol]')].map((node) => [node.dataset.symbol, node]));
+    const sectionStyles = ['--about-interest-runway', '--about-intro-alpha', '--about-interests-alpha', '--about-interest-hit'];
+    section.style.setProperty('--about-interest-runway', (trackDistance * 100).toFixed(2) + 'svh');
     let frame = 0;
-    let previous = '';
+    let previousPosition;
+    let previousActive;
+    let previousFrom;
+    let previousTo;
     let previousIntro;
-    let previousId;
     let headerInset = header?.offsetHeight ?? 72;
 
     const paint = () => {
@@ -138,61 +103,54 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
       const travel = clamp((headerInset - section.getBoundingClientRect().top) / height, 0, trackDistance);
       const elapsed = Math.max(0, travel - introReadingHold);
       const beat = Math.min(sequence.length - 1, Math.floor(elapsed / beatDistance));
-      const local = clamp((elapsed - beat * beatDistance) / morphDistance);
-      const progress = beat === 0 ? smooth(local) : 1;
+      const local = clamp((elapsed - beat * beatDistance) / switchDistance);
+      const intro = beat === 0 ? local : 1;
       const { id, auto: autoSelection } = selection.current;
       const automatic = autoSelection && !anchor.contains(document.activeElement);
-      const target = destinations[id] ?? destinations[sequence[0]];
-      const chapter = automatic && beat > 0 ? beat - 1 + local : 0;
-      const left = Math.floor(chapter);
-      const right = Math.min(sequence.length - 1, left + 1);
-      const blend = smooth(chapter - left);
-      const from = automatic ? destinations[sequence[left]] : target;
-      const to = automatic ? destinations[sequence[right]] : target;
-      const activeId = automatic ? sequence[Math.round(chapter)] : id ?? sequence[0];
-      const position = progress.toFixed(4) + ':' + chapter.toFixed(4) + ':' + (automatic ? 'auto' : id ?? '-');
-      if (position === previous) return;
-      previous = position;
-      if (automatic && activeId !== previousId) onScrollInterest(activeId);
-      if (automatic) previousId = activeId;
-      if (stage.dataset.interest !== activeId) stage.dataset.interest = activeId;
-      const intro = progress.toFixed(4) + (id ? ':label' : ':closed');
+      const from = automatic && beat > 0 && local < 1 ? sequence[beat - 1] : undefined;
+      const to = automatic ? sequence[beat] : id;
+      const active = from && local < 0.5 ? from : to;
+      const amount = automatic || intro < 1 ? local : 1;
+      const position = [intro.toFixed(3), amount.toFixed(3), from, to, automatic].join(':');
+      if (position === previousPosition) return;
+      previousPosition = position;
+
+      if (automatic && active && active !== previousActive) onScrollInterest(active);
+      previousActive = automatic ? active : undefined;
+      if (stage.dataset.interest !== (active ?? '')) stage.dataset.interest = active ?? '';
+
+      if (from !== previousFrom || to !== previousTo) {
+        // Switch at most two static paths. No individual pixel is moved or updated.
+        for (const key of new Set([previousFrom, previousTo, from, to])) {
+          const icon = icons.get(key);
+          if (icon) icon.dataset.face = key === to ? 'in' : key === from ? 'out' : '';
+        }
+        previousFrom = from;
+        previousTo = to;
+      }
+
       if (intro !== previousIntro) {
         previousIntro = intro;
-        const reading = smooth(clamp((progress - 0.48) / 0.43));
-        section.style.setProperty('--about-intro-alpha', (1 - smooth(clamp((progress - 0.08) / 0.34))).toFixed(4));
-        section.style.setProperty('--about-interests-alpha', reading.toFixed(4));
-        section.style.setProperty('--about-interest-hit', reading > 0.6 ? 'auto' : 'none');
-        stage.dataset.morphing = String(progress > 0);
-        stage.style.setProperty('--interest-morph', progress.toFixed(4));
-        stage.style.setProperty('--interest-caption', (id ? smooth(clamp((progress - 0.63) / 0.37)) : 0).toFixed(4));
+        const reveal = smooth(clamp((intro - 0.43) / 0.44));
+        const word = 1 - smooth(clamp((intro - 0.02) / 0.46));
+        section.style.setProperty('--about-intro-alpha', word.toFixed(3));
+        section.style.setProperty('--about-interests-alpha', reveal.toFixed(3));
+        section.style.setProperty('--about-interest-hit', reveal > 0.6 ? 'auto' : 'none');
+        stage.dataset.morphing = String(intro > 0);
       }
-      const arc = 1.35 * (Math.sin(Math.PI * progress) + Math.sin(Math.PI * blend));
-      tiles.forEach((tile, index) => {
-        const [aX, aY, aOpacity] = from[index];
-        const [bX, bY, bOpacity] = to[index];
-        const opacity = Math.round((1 - (1 - (aOpacity + (bOpacity - aOpacity) * blend)) * progress) * 1000) / 1000;
-        if (opacity !== opacities[index]) {
-          tile.setAttribute('opacity', opacity);
-          opacities[index] = opacity;
-        }
-        // A hidden tile only needs its destination once it is visible again.
-        if (!opacity) return;
-        const [x, y] = pixels[index];
-        const dx = (aX + (bX - aX) * blend - x) * progress;
-        const dy = (aY + (bY - aY) * blend - y) * progress + arc * ((index % 5) - 2) / 2;
-        const transform = progress ? 'translate(' + dx.toFixed(2) + ' ' + dy.toFixed(2) + ')' : '';
-        if (transform === transforms[index]) return;
-        if (transform) tile.setAttribute('transform', transform);
-        else tile.removeAttribute('transform');
-        transforms[index] = transform;
-      });
+
+      const incoming = smooth(clamp((amount - 0.42) / 0.45));
+      const outgoing = 1 - smooth(clamp(amount / 0.52));
+      stage.style.setProperty('--interest-in', incoming.toFixed(3));
+      stage.style.setProperty('--interest-out', outgoing.toFixed(3));
+      stage.style.setProperty('--interest-fleck-alpha', (Math.sin(Math.PI * amount) * 0.70).toFixed(3));
+      stage.style.setProperty('--interest-fleck-travel', amount.toFixed(3));
+      stage.style.setProperty('--interest-caption', (to ? Math.max(incoming, from ? outgoing : 0) : 0).toFixed(3));
     };
 
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(paint);
     };
-
     const resize = () => {
       headerInset = header?.offsetHeight ?? 72;
       queue();
@@ -205,6 +163,7 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(frame);
+      sectionStyles.forEach((property) => section.style.removeProperty(property));
       repaint.current = null;
     };
   }, [host, trigger, onScrollInterest]);
@@ -212,7 +171,7 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
   if (!host) return null;
   return createPortal(
     <span ref={figure} className="about-interest-morph" aria-hidden="true">
-      <PixelGrid />
+      <PixelIcons />
       <span className="about-interest-morph__caption">{interest?.name}</span>
     </span>,
     host,
