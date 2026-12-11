@@ -11,8 +11,8 @@ export default function Hero({ introReady }) {
         <div className="hero__copy">
           <div className="hero__name-motion" data-scattering={scattering} {...pointerEvents}>
             <h1 ref={heading} id="hero-title" aria-label={profile.name}>
-              <span><PixelWord word={firstName} /></span>
-              {restOfName.length > 0 && <span className="hero__name-accent"><PixelWord word={restOfName.join(' ')} /></span>}
+              <span><PixelWord word={firstName} streamOffset={0} /></span>
+              {restOfName.length > 0 && <span className="hero__name-accent"><PixelWord word={restOfName.join(' ')} streamOffset={180} /></span>}
             </h1>
             <button type="button" className="hero__name-trigger" aria-label="Replay name animation" onClick={replay} />
           </div>

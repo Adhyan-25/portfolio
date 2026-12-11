@@ -42,6 +42,7 @@ export default function App() {
   const completeIntro = useCallback(() => setIntro('ready'), []);
   const [terminalUsed, setTerminalUsed] = useState(false);
   const terminalDialog = useRef(null);
+  const initialFragment = useRef(Boolean(window.location.hash));
   const projectSlug = projectSlugFromPath(window.location.pathname);
   const project = projects.find((item) => item.slug === projectSlug);
   const paletteItems = useMemo(buildPaletteItems, []);
@@ -74,7 +75,46 @@ export default function App() {
     const { pathname, search, hash } = window.location;
     const anchor = pathname === '/' && hash === '#live-work' ? '#projects' : hash;
     if (anchor !== hash) window.history.replaceState(window.history.state, '', pathname + search + anchor);
-    if (anchor) document.getElementById(anchor.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    if (!anchor || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return undefined;
+
+    const align = () => document.getElementById(anchor.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    align();
+    if (projectSlug || !initialFragment.current) return undefined;
+
+    // Desktop scroll stories size their runways after mounting. Follow only
+    // those startup layout changes; the first user input gives scrolling back.
+    let frame = 0;
+    let deadline = 0;
+    let observer;
+    const input = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange'];
+    const clear = () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(deadline);
+      observer?.disconnect();
+      input.forEach((event) => window.removeEventListener(event, cancel));
+    };
+    const cancel = () => {
+      initialFragment.current = false;
+      clear();
+    };
+    const schedule = () => {
+      if (frame || !initialFragment.current) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (window.location.hash === anchor) align();
+      });
+    };
+    input.forEach((event) => window.addEventListener(event, cancel, { passive: true }));
+    if ('ResizeObserver' in window) {
+      observer = new ResizeObserver(schedule);
+      for (const id of ['main', 'projects', 'about']) {
+        const element = document.getElementById(id);
+        if (element) observer.observe(element);
+      }
+    }
+    schedule();
+    deadline = window.setTimeout(cancel, 2800);
+    return clear;
   }, [projectSlug, project]);
 
   return (

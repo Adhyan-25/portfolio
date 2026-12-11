@@ -102,17 +102,10 @@
   :is(html[data-intro='reveal'], html[data-intro='ready']) .header-actions > :nth-child(3) { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 610ms both; }
   :is(html[data-intro='reveal'], html[data-intro='ready']) .header-actions > :nth-child(4) { animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 670ms both; }
 
-  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero h1 > span {
-    --name-approach: clamp(0.625rem, 2.3vw, 2rem);
-    animation: hero-name-gather 850ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero h1 > span:first-child {
-    --name-from-x: calc(-1 * var(--name-approach));
-    animation-delay: 550ms;
-  }
-  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero h1 > span:nth-child(2) {
-    --name-from-x: var(--name-approach);
-    animation-delay: 750ms;
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__name-arrival {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hero-pixel-flight 480ms cubic-bezier(0.22, 0.64, 0.33, 1) var(--name-flight-delay) both;
   }
   :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__role { animation: hero-role-in 530ms cubic-bezier(0.2, 0.8, 0.2, 1) 880ms both; }
   :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects { animation: hero-role-in 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 1350ms both; }
@@ -128,9 +121,12 @@
     animation-name: inT;
   }
 }
-@keyframes hero-name-gather {
-  from { opacity: 0; transform: translate(var(--name-from-x), 0.45rem); }
-  to { opacity: 1; transform: none; }
+@keyframes hero-pixel-flight {
+  0% { opacity: 0; transform: translate(var(--name-flight-x), var(--name-flight-y)) scale(0.42); }
+  22% { opacity: 1; }
+  72% { transform: translate(calc(var(--name-flight-x) * 0.12), calc(var(--name-flight-y) * 0.1)) scale(0.91); }
+  92% { transform: translate(0.22px, 0.1px) scale(1.02); }
+  100% { opacity: 1; transform: none; }
 }
 @keyframes hero-role-in {
   from { opacity: 0; transform: translateY(0.375rem); }

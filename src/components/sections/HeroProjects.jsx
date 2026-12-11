@@ -170,7 +170,6 @@ export default function HeroProjects({ introReady }) {
             ))}
           </div>
           <div className="hero-projects__caption">
-            <h2>{project.title}</h2>
             <ArrowRight size={22} strokeWidth={1.7} aria-hidden="true" />
           </div>
         </a>

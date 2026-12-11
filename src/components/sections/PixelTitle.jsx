@@ -3,10 +3,13 @@ import { pixelFont } from './pixelFont.js';
 
 const pixelInset = 0.1;
 
-export function PixelWord({ word, wordClass = 'hero__pixel-word', tileClass = 'hero__name-pixel', showLabel = true }) {
+export function PixelWord({ word, wordClass = 'hero__pixel-word', tileClass = 'hero__name-pixel', showLabel = true, streamOffset = null }) {
   const letters = [...word.toUpperCase()];
   if (letters.some((letter) => letter !== ' ' && !pixelFont[letter])) return word;
 
+  const streamWidth = streamOffset === null ? 0 : letters.reduce((width, letter) => (
+    width + (letter === ' ' ? 3 : pixelFont[letter].split('/')[0].length + 1)
+  ), -1);
   let left = 0;
   const shapes = letters.map((letter) => {
     const x = left;
@@ -24,11 +27,20 @@ export function PixelWord({ word, wordClass = 'hero__pixel-word', tileClass = 'h
           const seed = (x + column) * 31 + y * 17;
           const angle = (seed % 19) * (2 * Math.PI / 19);
           const distance = 0.62 + (seed % 7) * 0.06;
-          return (
+          const tile = (
             <rect key={y + '-' + column} className={tileClass} x={column + pixelInset} y={y + pixelInset}
               width="0.8" height="0.8" data-pixel-x={x + column + 0.5} data-pixel-y={y + 0.5}
               style={{ '--tile-x': (Math.cos(angle) * distance).toFixed(3), '--tile-y': (Math.sin(angle) * distance).toFixed(3), '--tile-delay': (seed % 6) * 9 + 'ms' }} />
           );
+          if (streamOffset === null) return tile;
+          const advance = (x + column) / Math.max(1, streamWidth - 1);
+          const lane = (seed % 9) / 8;
+          const arrival = {
+            '--name-flight-delay': Math.round(45 + streamOffset + advance * 720 + (6 - y) * 12 + lane * 22) + 'ms',
+            '--name-flight-x': (-5.8 - advance * 13 - lane * 1.5).toFixed(2) + 'px',
+            '--name-flight-y': (-5.2 + (y - 3) * 0.33 + lane * 1.8).toFixed(2) + 'px',
+          };
+          return <g key={y + '-' + column} className="hero__name-arrival" style={arrival}>{tile}</g>;
         }))}
       </g>
     );

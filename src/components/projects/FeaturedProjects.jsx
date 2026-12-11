@@ -1,9 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { projects } from '../../data/projects.js';
 import ProjectCover from './ProjectCover.jsx';
 import BrowserPreview from './BrowserPreview.jsx';
 import { PixelHeadingText } from '../sections/PixelTitle.jsx';
+import HaloStitch from './notebookEmbroidery/HaloStitch.jsx';
+import KnightStitch from './notebookEmbroidery/KnightStitch.jsx';
+import MarketStitch from './notebookEmbroidery/MarketStitch.jsx';
+import GuideStitch from './notebookEmbroidery/GuideStitch.jsx';
 
 const featured = projects.filter((project) => project.featured && project.coverAlt);
 const archive = projects.filter((project) => !featured.includes(project));
@@ -67,38 +71,124 @@ function StoryPreview({ activeIndex }) {
 }
 
 
+// A project selection changes the action links, not the printed cover or sheets.
+const NotebookArtwork = memo(function NotebookArtwork() {
+  return (
+    <div className="work-story__notebook" aria-hidden="true">
+      <div className="work-story__notebook-cover">
+        <div className="work-story__notebook-cover-front">
+          <div className="work-story__notebook-embroidery" aria-hidden="true">
+            <span className="work-story__notebook-stitch work-story__notebook-stitch--halo"><HaloStitch /></span>
+            <span className="work-story__notebook-stitch work-story__notebook-stitch--guide"><GuideStitch /></span>
+            <span className="work-story__notebook-stitch work-story__notebook-stitch--knight"><KnightStitch /></span>
+            <span className="work-story__notebook-stitch work-story__notebook-stitch--market"><MarketStitch /></span>
+          </div>
+          <PixelHeadingText text="Highlighted Projects" className="work-story__notebook-cover-title" />
+        </div>
+        <div className="work-story__notebook-cover-back" />
+      </div>
+      {featured.map((item, index) => (
+        <div key={item.slug} className="work-story__notebook-page"
+          data-project={item.slug} data-page={index === 0 ? 'base' : 'hidden'}>
+          <div className="work-story__notebook-front">
+            <PixelHeadingText text="Highlights" className="work-story__notebook-kicker" />
+            <h3 className="work-story__notebook-title"><PixelHeadingText text={item.title} /></h3>
+          </div>
+          <div className="work-story__notebook-back" />
+        </div>
+      ))}
+    </div>
+  );
+});
+
 function HighlightNotebook({ activeIndex, chapters }) {
   const project = featured[activeIndex];
   const reel = useRef(null);
 
   useLayoutEffect(() => {
     const root = reel.current;
+    const story = root?.closest('.work-story');
+    const intro = chapters.current?.querySelector('.work-story__intro-runway');
     const markers = [...(chapters.current?.querySelectorAll('[data-chapter]') ?? [])];
     const pages = [...(root?.querySelectorAll('.work-story__notebook-page') ?? [])];
-    if (!root || markers.length < 2 || pages.length !== markers.length) return undefined;
+    if (!root || !story || !intro || markers.length < 2 || pages.length !== markers.length) return undefined;
     let frame = 0;
+    let landmarks;
+    let disposed = false;
+    let previousIntroPhase;
     let previousPosition = '';
     let previousProgress = -1;
+    let previousIntro = '';
+    let previousOffstage;
+    const clamp = (value) => Math.min(1, Math.max(0, value));
+    const smooth = (value) => value * value * (3 - 2 * value);
+
+    // Keep document landmarks in a read-only pass. A normal wheel frame
+    // uses scrollY and cached numbers, not layout reads from animated elements.
+    function measureLayout(scrollY) {
+      const height = window.innerHeight;
+      const lead = intro.getBoundingClientRect();
+      const storyBounds = story.getBoundingClientRect();
+      const introLine = Math.max(92, Math.round(height * 0.17));
+      const readingLine = Math.round(height * 0.44);
+
+      return {
+        introStart: scrollY + lead.top - introLine,
+        introSpan: lead.height,
+        centerShift: (story.clientWidth - root.offsetWidth) / 2,
+        sceneStart: scrollY + storyBounds.top - height,
+        sceneEnd: scrollY + storyBounds.bottom,
+        boundaries: markers.slice(1).map((marker) => scrollY + marker.getBoundingClientRect().top - readingLine),
+        turnRange: height * 0.575,
+      };
+    }
 
     function paintPage() {
       frame = 0;
-      const readingLine = Math.round(window.innerHeight * 0.44);
-      const bounds = markers.map((marker) => marker.getBoundingClientRect());
+      const scrollY = window.scrollY;
+      const layout = (landmarks ??= measureLayout(scrollY));
+      const offstage = scrollY <= layout.sceneStart || scrollY >= layout.sceneEnd;
+      if (offstage === previousOffstage && offstage) return;
+      const openDistance = scrollY - layout.introStart;
+      // Account for scroll positions rounded to a physical pixel at either end.
+      const introProgress = layout.introSpan <= 0 || openDistance >= layout.introSpan - 0.75 ? 1
+        : openDistance <= 0.75 ? 0 : clamp(openDistance / layout.introSpan);
+      const introShift = layout.centerShift * (1 - smooth(introProgress));
+      const arrival = smooth(clamp((introProgress - 0.24) / 0.76));
+      const { boundaries, turnRange } = layout;
       let basePage = 0;
       let turningPage = -1;
       let progress = 0;
 
-      for (let index = 1; index < bounds.length; index += 1) {
-        const edge = bounds[index].top;
-        const turnRange = Math.min(150, Math.min(bounds[index - 1].height, bounds[index].height) * 0.32);
-        if (readingLine <= edge - turnRange) break;
-        if (turnRange > 0 && readingLine < edge + turnRange) {
-          basePage = index;
-          turningPage = index - 1;
-          progress = (readingLine - edge + turnRange) / (turnRange * 2);
+      for (let index = 0; index < boundaries.length; index += 1) {
+        const edge = boundaries[index];
+        if (scrollY <= edge - turnRange) break;
+        if (turnRange > 0 && scrollY < edge + turnRange) {
+          basePage = index + 1;
+          turningPage = index;
+          progress = (scrollY - edge + turnRange) / (turnRange * 2);
           break;
         }
-        basePage = index;
+        basePage = index + 1;
+      }
+
+      if (offstage !== previousOffstage) {
+        story.dataset.sceneOffstage = String(offstage);
+        previousOffstage = offstage;
+      }
+
+      const introPosition = introProgress.toFixed(4) + ':' + introShift.toFixed(2);
+      if (introPosition !== previousIntro) {
+        const phase = introProgress === 0 ? 'closed' : introProgress === 1 ? 'open' : 'opening';
+        if (phase !== previousIntroPhase) {
+          story.dataset.introPhase = phase;
+          previousIntroPhase = phase;
+        }
+        story.style.setProperty('--notebook-intro-progress', introProgress.toFixed(4));
+        story.style.setProperty('--notebook-intro-angle', (-180 * introProgress).toFixed(2) + 'deg');
+        story.style.setProperty('--notebook-intro-shift', introShift.toFixed(2) + 'px');
+        story.style.setProperty('--notebook-preview-arrival', arrival.toFixed(4));
+        previousIntro = introPosition;
       }
 
       const position = basePage + ':' + turningPage;
@@ -121,33 +211,39 @@ function HighlightNotebook({ activeIndex, chapters }) {
       if (!frame) frame = window.requestAnimationFrame(paintPage);
     }
 
+    function invalidateLayout() {
+      landmarks = undefined;
+      queuePaint();
+    }
+
     paintPage();
     window.addEventListener('scroll', queuePaint, { passive: true });
-    window.addEventListener('resize', queuePaint, { passive: true });
-    const observer = 'ResizeObserver' in window ? new ResizeObserver(queuePaint) : null;
-    markers.forEach((marker) => observer?.observe(marker));
+    window.addEventListener('resize', invalidateLayout, { passive: true });
+    window.addEventListener('pageshow', invalidateLayout);
+    const observer = 'ResizeObserver' in window ? new ResizeObserver(invalidateLayout) : null;
+    // The story's offset also changes when preceding content or the header grows.
+    const home = story.closest('.home-story');
+    const hero = home?.querySelector('.hero');
+    const header = document.querySelector('.site-header');
+    [intro, story, root, home, hero, header, ...markers].filter(Boolean).forEach((element) => observer?.observe(element));
+    document.fonts?.ready.then(() => { if (!disposed) invalidateLayout(); });
     return () => {
+      disposed = true;
       window.removeEventListener('scroll', queuePaint);
-      window.removeEventListener('resize', queuePaint);
+      window.removeEventListener('resize', invalidateLayout);
+      window.removeEventListener('pageshow', invalidateLayout);
       observer?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
+      delete story.dataset.introPhase;
+      delete story.dataset.sceneOffstage;
+      ['--notebook-intro-progress', '--notebook-intro-angle', '--notebook-intro-shift', '--notebook-preview-arrival']
+        .forEach((property) => story.style.removeProperty(property));
     };
   }, [chapters]);
 
   return (
     <div className="work-story__reel" ref={reel}>
-      <div className="work-story__notebook" aria-hidden="true">
-        {featured.map((item, index) => (
-          <div key={item.slug} className="work-story__notebook-page"
-            data-project={item.slug} data-page={index === 0 ? 'base' : 'hidden'}>
-            <div className="work-story__notebook-front">
-              <PixelHeadingText text="Highlights" className="work-story__notebook-kicker" />
-              <h3 className="work-story__notebook-title">{item.title}</h3>
-            </div>
-            <div className="work-story__notebook-back" />
-          </div>
-        ))}
-      </div>
+      <NotebookArtwork />
       <ul className="work-story__reel-links work-card__links">
         <li><a className="work-card__label" tabIndex={-1} href={projectUrl(project)} aria-label={`Read ${project.title} case study`}>
           Case study <ArrowUpRight size={16} aria-hidden="true" />
@@ -157,11 +253,14 @@ function HighlightNotebook({ activeIndex, chapters }) {
             aria-label={`Open ${project.title} live demo in a new tab`}>Live demo <ArrowUpRight size={16} aria-hidden="true" /></a></li>
         )}
       </ul>
+      <a className="work-story__jump" href="#more-projects">
+        Jump to more projects <ArrowRight size={14} aria-hidden="true" />
+      </a>
     </div>
   );
 }
 
-function ProjectArchive() {
+const ProjectArchive = memo(function ProjectArchive() {
   const [staticArchive, setStaticArchive] = useState(() => window.matchMedia(archiveDesktopQuery).matches);
 
   useEffect(() => {
@@ -198,20 +297,20 @@ function ProjectArchive() {
   );
 
   return staticArchive ? (
-    <section className="project-archive" aria-labelledby="project-archive-title">
-      <h3 id="project-archive-title" className="project-archive__heading">More projects</h3>
+    <section className="project-archive" aria-labelledby="more-projects">
+      <h3 id="more-projects" className="project-archive__heading" tabIndex={-1}>More projects</h3>
       {cards}
     </section>
   ) : (
     <details className="project-archive" open>
-      <summary className="project-archive__heading">
+      <summary id="more-projects" className="project-archive__heading">
         <span>More projects</span>
         <span className="project-archive__toggle" aria-hidden="true"><ChevronDown size={20} /></span>
       </summary>
       {cards}
     </details>
   );
-}
+});
 
 export default function FeaturedProjects() {
   const chapters = useRef(null);
@@ -256,6 +355,7 @@ export default function FeaturedProjects() {
           <div className="work-story__left">
             {wideStory && <HighlightNotebook activeIndex={activeIndex} chapters={chapters} />}
             <div className="home-projects__grid" ref={chapters}>
+              {wideStory && <div className="work-story__intro-runway" aria-hidden="true" />}
               {featured.map((project, index) => (
                 <article className="work-card" key={project.slug} data-project={project.slug}
                   data-chapter={index} data-current={index === activeIndex}>

@@ -219,3 +219,112 @@
   }
   #about .tag:not(.tag--button):hover, .story-card__skills li:hover { color: var(--accent); }
 }
+
+/* On desktop the original About bitmap is the source of each interest symbol. */
+.about-interest-morph, .about-story-next { display: none; }
+
+@media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Native scrolling carries one full-height reading stage through the chapter. */
+  #about:has(.about-interest-morph) {
+    padding-block: 0;
+    min-block-size: calc(100svh - var(--header-h) + var(--about-interest-runway, 0px));
+    background-image: none;
+    animation: none;
+  }
+  #about:has(.about-interest-morph) .section__layout {
+    position: sticky;
+    top: var(--header-h);
+    min-block-size: calc(100svh - var(--header-h));
+    align-content: center;
+    align-items: center;
+    background-image: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 69%);
+  }
+  #about:has(.about-interest-morph) .about-story-next {
+    position: absolute;
+    inset-inline-end: var(--page-gutter);
+    inset-block-end: clamp(1rem, calc(3svh + 0.5rem), 2.2rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    min-height: 2.75rem;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.86rem;
+    text-underline-offset: 0.2em;
+  }
+  #about:has(.about-interest-morph) .about-story-next:hover { color: var(--text); }
+  #about:has(.about-interest-morph) .section__body {
+    display: grid;
+    align-items: center;
+  }
+  #about:has(.about-interest-morph) :is(.section__body > .about, .about__interests) {
+    grid-area: 1 / 1;
+  }
+  #about:has(.about-interest-morph) .section__body > .about {
+    opacity: var(--about-intro-alpha, 1);
+    pointer-events: none;
+  }
+  #about:has(.about-interest-morph) .about__interests {
+    opacity: var(--about-interests-alpha, 0);
+  }
+  /* The desktop reading view shows only current details; Tab reveals selection controls. */
+  #about:has(.about-interest-morph) .about__interests > :is(.subhead, .tags:not(:focus-within)) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  #about:has(.about-interest-morph) .about__interests > .tags:focus-within {
+    margin-block-end: 0.75rem;
+  }
+  #about:has(.about-interest-morph) .about__interests:not(:focus-within) {
+    pointer-events: var(--about-interest-hit, none);
+  }
+  #about:has(.about-interest-morph) .about__interests:focus-within { opacity: 1; }
+  #about:has(.about-interest-morph) .section__body:has(.about__interests:focus-within) > .about { opacity: 0; }
+  #about:has(.about-interest-morph) :is(.about .prose, .about__interests > .subhead, .about__interests > ul, .interest-panel) {
+    animation: none;
+  }
+  #about .section__title:has(.about-interest-morph) {
+    position: relative;
+    align-self: center;
+    min-block-size: 1.75em;
+    animation: none;
+    scale: none;
+  }
+  #about .section__title:has(.about-interest-morph) > .section-title-text { animation: none; }
+  #about .section__title:has(.about-interest-morph[data-morphing='true']) :is(.pixel-heading-word),
+  #about .section__title:has(.about-interest-morph[data-morphing='true'])::after { visibility: hidden; }
+
+  .about-interest-morph[data-morphing='true'] {
+    position: absolute;
+    inset: 0.075em auto auto 0;
+    display: block;
+    max-width: 100%;
+    color: color-mix(in srgb, var(--text), var(--accent) calc(var(--interest-morph, 0) * 100%));
+    pointer-events: none;
+  }
+  .about-interest-morph svg {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: 1.1942857em;
+    overflow: visible;
+    fill: currentColor;
+  }
+  .about-interest-morph__caption {
+    display: block;
+    margin-top: 0.63rem;
+    color: var(--accent);
+    font-size: clamp(0.9rem, 1.4vw, 1.2rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: normal;
+    text-align: center;
+    opacity: var(--interest-caption, 0);
+  }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Dumbbell, Footprints, Headphones, LibraryBig } from 'lucide-react';
 import { interests } from '../../data/interests.js';
+import InterestPixelMorph, { interestMorphMedia } from './InterestPixelMorph.jsx';
 
 const interestIcons = {
   running: Footprints,
@@ -15,9 +16,14 @@ const previewDelay = 120;
 export default function Interests() {
   const [openId, setOpenId] = useState(interests.find((item) => item.details?.length)?.id ?? null);
   const [previewId, setPreviewId] = useState(null);
+  const [scrollId, setScrollId] = useState(null);
+  const [manual, setManual] = useState(false);
   const previewTimer = useRef(null);
   const panel = useRef(null);
-  const visibleId = previewId ?? openId;
+  const morphTrigger = useRef(null);
+  const deferredReset = useRef(false);
+  const selectedId = manual ? openId : scrollId ?? openId;
+  const visibleId = previewId ?? selectedId;
   const open = interests.find((item) => item.id === visibleId);
 
   function cancelPreviewTimer() {
@@ -38,18 +44,40 @@ export default function Interests() {
 
   useEffect(() => cancelPreviewTimer, []);
 
+  useEffect(() => {
+    const section = morphTrigger.current?.closest('#about');
+    if (!manual || !section || !window.matchMedia(interestMorphMedia).matches || !('IntersectionObserver' in window)) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        deferredReset.current = false;
+        return;
+      }
+      if (panel.current?.contains(document.activeElement)) deferredReset.current = true;
+      else setManual(false);
+    });
+    observer.observe(section);
+    return () => {
+      deferredReset.current = false;
+      observer.disconnect();
+    };
+  }, [manual]);
+
+
   return (
-    <div className="about__interests"
+    <div ref={morphTrigger} className="about__interests"
       onPointerLeave={(event) => {
         if (event.pointerType !== 'mouse') return;
         cancelPreviewTimer();
         if (!panel.current?.contains(document.activeElement)) setPreviewId(null);
       }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(':hover')) clearPreview();
+        if (event.currentTarget.contains(event.relatedTarget)) return;
+        if (!event.currentTarget.matches(':hover')) clearPreview();
+        if (deferredReset.current) setManual(false);
       }}>
-      <h3 className="subhead">Interests</h3>
-      <ul className="tags">
+      <InterestPixelMorph trigger={morphTrigger} interest={open} auto={!manual && !previewId} onScrollInterest={setScrollId} />
+      <h3 id="about-interests-title" className="subhead">Interests</h3>
+      <ul className="tags" aria-labelledby="about-interests-title">
         {interests.map((item) => {
           const Icon = interestIcons[item.id];
           const label = <>{Icon && <Icon size={14} strokeWidth={1.8} aria-hidden="true" />}{item.name}</>;
@@ -72,7 +100,8 @@ export default function Interests() {
                 onPointerCancel={cancelPreviewTimer}
                 onClick={() => {
                   clearPreview();
-                  setOpenId((selected) => selected === item.id ? null : item.id);
+                  setManual(true);
+                  setOpenId(selectedId === item.id ? null : item.id);
                 }}
               >
                 {label}
