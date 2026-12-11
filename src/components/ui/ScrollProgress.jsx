@@ -1,33 +1,59 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 export default function ScrollProgress() {
+  const bar = useRef(null);
+
   useEffect(() => {
-    const root = document.documentElement;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const indicator = bar.current;
+    const preview = document.querySelector('.hero-projects');
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
     let frame = 0;
+    let previousOffset;
+    let scrollable = 0;
 
     const update = () => {
       frame = 0;
-      const scrollable = Math.max(root.scrollHeight - window.innerHeight, 0);
-      const progress = scrollable ? window.scrollY / scrollable : 0;
-      root.style.setProperty('--scroll-progress', String(progress));
-      root.style.setProperty('--hero-scroll-offset', reducedMotion
-        ? '0px'
-        : `${Math.min(Math.round(window.scrollY * 0.055), 54)}px`);
+      const scroll = Math.max(0, window.scrollY);
+      const progress = scrollable ? Math.min(scroll / scrollable, 1) : 0;
+      indicator.style.transform = `scaleX(${progress})`;
+
+      const offset = Math.min(Math.round(scroll * 0.14), 72);
+      if (preview && offset !== previousOffset) {
+        preview.style.setProperty('--hero-scroll-offset', `${offset}px`);
+        previousOffset = offset;
+      }
     };
-    const scheduleUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
+    const schedule = () => {
+      if (motion.matches && !frame) frame = requestAnimationFrame(update);
+    };
+    const measure = () => {
+      scrollable = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+      schedule();
+    };
+    const syncMotion = () => {
+      if (motion.matches) {
+        window.addEventListener('scroll', schedule, { passive: true });
+        measure();
+      } else {
+        window.removeEventListener('scroll', schedule);
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
     };
 
-    update();
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(document.body);
+    window.addEventListener('resize', measure, { passive: true });
+    motion.addEventListener('change', syncMotion);
+    syncMotion();
     return () => {
-      window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
-      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', measure);
+      motion.removeEventListener('change', syncMotion);
+      resizeObserver.disconnect();
+      cancelAnimationFrame(frame);
     };
   }, []);
 
-  return <div className="scroll-progress" aria-hidden="true" />;
+  return <div className="scroll-progress" ref={bar} aria-hidden="true" />;
 }

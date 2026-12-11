@@ -26,13 +26,14 @@ export function buildPaletteItems() {
     { id: 'open-github', group: 'Contact', label: 'Open GitHub', hint: c.github.value, action: { type: 'link', href: c.github.href, external: true } },
     { id: 'open-linkedin', group: 'Contact', label: 'Open LinkedIn', hint: c.linkedin.value, action: { type: 'link', href: c.linkedin.href, external: true } },
     { id: 'open-instagram', group: 'Contact', label: 'Open Instagram', hint: c.instagram.value, action: { type: 'link', href: c.instagram.href, external: true } },
-    ...themes.map((t) => ({
-      id: `theme-${t.id}`,
-      group: 'Theme',
-      label: `${t.label} theme`,
-      hint: t.description,
-      action: { type: 'set-theme', id: t.id },
+    ...themes.map(({ id, label, description }) => ({
+      id: 'theme-' + id,
+      group: 'Appearance',
+      label: label + ' theme',
+      hint: description,
+      action: { type: 'set-theme', id },
     })),
+    { id: 'focus-terminal', group: 'Terminal', label: 'Focus the terminal', hint: 'Shortcut: /', action: { type: 'focus-terminal' } },
   ];
 }
 

@@ -10,7 +10,7 @@ export default function Interests() {
 
   return (
     <>
-      <h3 className="subhead">Outside the terminal</h3>
+      <h3 className="subhead">Interests</h3>
       <ul className="tags">
         {interests.map((item) => {
           if (!item.details?.length) {
@@ -37,8 +37,8 @@ export default function Interests() {
         })}
       </ul>
 
-      {open && (
-        <div id="interest-panel" className="interest-panel" role="region" aria-label={`${open.name} details`}>
+      <div id="interest-panel" className="interest-panel" role="region" aria-label={open ? `${open.name} details` : undefined} hidden={!open}>
+        {open && (
           <dl>
             {open.details.map((d) => (
               <div key={d.label}>
@@ -56,8 +56,8 @@ export default function Interests() {
               </div>
             ))}
           </dl>
-        </div>
-      )}
+        )}
+      </div>
     </>
   );
 }

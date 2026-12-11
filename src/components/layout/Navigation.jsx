@@ -1,37 +1,35 @@
-import { useEffect, useState } from 'react';
-import { Menu, Search, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Menu, Search, Terminal, X } from 'lucide-react';
 import { profile } from '../../data/profile.js';
 import { sections } from '../../data/sections.js';
 import { useActiveSection } from '../../hooks/useActiveSection.js';
 import { MOD_KEY } from '../../utils/platform.js';
-import SocialLinks from './SocialLinks.jsx';
-import ThemeSwitcher from './ThemeSwitcher.jsx';
 
-const primarySections = [{ id: 'live-work', label: 'Work' }, ...sections.filter(({ id }) => id === 'about' || id === 'contact')];
-const SECTION_IDS = primarySections.map(({ id }) => id);
+const NAV_LINKS = ['projects', 'about', 'skills', 'contact'].map((id) => sections.find((section) => section.id === id));
+const SECTION_IDS = NAV_LINKS.map(({ id }) => id);
 
-// Sticky header: brand, section links (the current one is highlighted), social
-// icons and command-palette button. Collapses into a menu below 992px.
-export default function Navigation({ onOpenPalette, theme, onThemeChange, onHome }) {
+export default function Navigation({ projectPage, onOpenPalette, onOpenTerminal }) {
   const [open, setOpen] = useState(false);
+  const toggle = useRef(null);
   const active = useActiveSection(SECTION_IDS);
-  const close = () => setOpen(false);
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Escape') setOpen(false);
+    const onEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      toggle.current?.focus();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onEscape);
+    return () => window.removeEventListener('keydown', onEscape);
   }, [open]);
 
   const links = (
     <ul>
-      {primarySections.map((item) => (
-        <li key={item.id}>
-          <a href={`#${item.id}`} onClick={close} aria-current={active === item.id ? 'true' : undefined}>
-            {item.label}
+      {NAV_LINKS.map(({ id, label }) => (
+        <li key={id}>
+          <a href={`#${id}`} onClick={() => setOpen(false)} aria-current={active === id ? 'location' : undefined}>
+            {id === 'projects' ? 'Work' : label}
           </a>
         </li>
       ))}
@@ -40,67 +38,40 @@ export default function Navigation({ onOpenPalette, theme, onThemeChange, onHome
 
   return (
     <header className="site-header">
-      <div className="container site-header__inner">
-        <a className="brand" href="#top" onClick={(event) => { event.preventDefault(); close(); onHome(); }}>
-          <span className="brand__name">
-            {profile.name}
+      <div className="container wrap site-header__inner">
+        <a className="brand" href={projectPage ? '/' : '#top'} onClick={() => setOpen(false)}>
+          <span className="brand__mark" aria-hidden="true">
+            <img className="boot-computer-mark" src="/images/pixel-computer.svg" alt="" width="31" height="20" />
           </span>
+          <span>{profile.name}</span>
         </a>
 
-        <nav className="nav-desktop" aria-label="Primary">
-          {links}
-        </nav>
+        {projectPage ? (
+          <a className="nav-back" href="/#projects"><ArrowLeft size={16} aria-hidden="true" /> All projects</a>
+        ) : (
+          <nav className="nav-desktop" aria-label="Primary">{links}</nav>
+        )}
 
         <div className="header-actions">
-          <SocialLinks variant="icons" />
-          <button
-            type="button"
-            className="btn btn--small btn--ghost"
-            onClick={onOpenPalette}
-            aria-label={`Search portfolio (${MOD_KEY} K)`}
-            title={`Search portfolio (${MOD_KEY} K)`}
-          >
-            <Search size={16} aria-hidden="true" />
-            <span className="wide-only">Search</span>
-            <kbd className="wide-only">{MOD_KEY} K</kbd>
+          <button type="button" className="header-tool" onClick={() => { setOpen(false); onOpenPalette(); }}
+            aria-label={`Search portfolio (${MOD_KEY} K)`} title={`Search portfolio (${MOD_KEY} K)`}>
+            <Search size={18} aria-hidden="true" />
           </button>
+          <button type="button" className="header-tool header-tool--terminal" onClick={() => { setOpen(false); onOpenTerminal(); }}
+            aria-label="Open terminal" title="Open terminal (/)">
+            <Terminal size={18} aria-hidden="true" /><span>Terminal</span>
+          </button>
+          {!projectPage && (
+            <button ref={toggle} type="button" className="header-tool menu-toggle" aria-expanded={open}
+              aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
+              {open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
+            </button>
+          )}
         </div>
-
-        <button
-          type="button"
-          className="menu-toggle"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          onClick={() => setOpen((o) => !o)}
-        >
-          {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
-        </button>
-
-        <ThemeSwitcher theme={theme} onChange={onThemeChange} />
       </div>
-
-      {open && (
-        <div id="mobile-menu" className="mobile-menu">
-          <div className="container">
-            <nav aria-label="Mobile primary">{links}</nav>
-            <SocialLinks variant="full" onClick={close} />
-            <div className="mobile-menu__actions">
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={() => {
-                  close();
-                  onOpenPalette();
-                }}
-              >
-                <Search size={16} aria-hidden="true" />
-                <span>Search and actions</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {!projectPage && <nav id="mobile-menu" className="mobile-menu" aria-label="Mobile primary" hidden={!open}>
+        <div className="container wrap">{links}</div>
+      </nav>}
     </header>
   );
 }

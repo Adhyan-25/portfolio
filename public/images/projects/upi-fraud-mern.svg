@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" fill="none">
+  <rect width="1280" height="800" fill="#efe9d9"/>
+  <rect x="34" y="34" width="1212" height="732" rx="12" fill="#f7f3e8" stroke="#cfc3a9" stroke-width="2"/>
+  <path d="M46 34h1188a12 12 0 0 1 12 12v62H34V46a12 12 0 0 1 12-12Z" fill="#172d45"/>
+  <path d="M66 69h12m-6-6v12" stroke="#edc36f" stroke-width="3"/>
+  <text x="96" y="76" fill="#f5edd9" font-family="Manrope,Arial,sans-serif" font-size="18" font-weight="800" letter-spacing="2">UPIWATCH</text>
+  <text x="835" y="74" fill="#e4dbc5" font-family="Manrope,Arial,sans-serif" font-size="16" font-weight="700">Workspace</text>
+  <text x="953" y="74" fill="#e4dbc5" font-family="Manrope,Arial,sans-serif" font-size="16" font-weight="700">Signals</text>
+  <text x="1045" y="74" fill="#e4dbc5" font-family="Manrope,Arial,sans-serif" font-size="16" font-weight="700">Cases</text>
+  <rect x="1134" y="58" width="78" height="29" rx="14" fill="#e4ba65"/>
+  <circle cx="1150" cy="72" r="4" fill="#2d362f"/>
+  <text x="1161" y="77" fill="#29312d" font-family="Manrope,Arial,sans-serif" font-size="12" font-weight="800">PROTOTYPE</text>
+  <text x="78" y="160" fill="#80591f" font-family="Manrope,Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="2">PATTERN INTELLIGENCE / 01</text>
+  <text x="78" y="216" fill="#25231d" font-family="Manrope,Arial,sans-serif" font-size="44" font-weight="800" letter-spacing="-2">Follow the money.</text>
+  <text x="78" y="252" fill="#5d5545" font-family="Manrope,Arial,sans-serif" font-size="18">A synthetic transaction lab for spotting unusual flows,</text>
+  <text x="78" y="278" fill="#5d5545" font-family="Manrope,Arial,sans-serif" font-size="18">tracing risk signals and reviewing cases.</text>
+  <rect x="78" y="308" width="263" height="38" rx="19" fill="#e4dbc5"/>
+  <text x="98" y="332" fill="#50462f" font-family="Manrope,Arial,sans-serif" font-size="14" font-weight="750">Prototype · synthetic data only</text>
+  <rect x="78" y="393" width="1124" height="300" rx="8" fill="#f1ecdf" stroke="#cfc3a9" stroke-width="2"/>
+  <rect x="102" y="417" width="1076" height="49" rx="4" fill="#172d45"/>
+  <text x="126" y="449" fill="#f5edd9" font-family="Manrope,Arial,sans-serif" font-size="15" font-weight="800">SYNTHETIC DATA</text>
+  <text x="985" y="449" fill="#dfc78e" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="1">TRACE  /  REVIEW  /  LEARN</text>
+  <rect x="102" y="488" width="250" height="177" rx="5" fill="#fbf8ef" stroke="#cfc3a9"/>
+  <rect x="372" y="488" width="526" height="177" rx="5" fill="#fbf8ef" stroke="#cfc3a9"/>
+  <rect x="918" y="488" width="260" height="177" rx="5" fill="#fbf8ef" stroke="#cfc3a9"/>
+  <text x="122" y="520" fill="#25231d" font-family="Manrope,Arial,sans-serif" font-size="16" font-weight="800">Workspace</text>
+  <rect x="122" y="539" width="205" height="1" fill="#d8cebb"/>
+  <rect x="122" y="557" width="13" height="13" rx="3" fill="#e4ba65"/>
+  <rect x="145" y="561" width="131" height="6" rx="3" fill="#81765f"/>
+  <rect x="122" y="587" width="13" height="13" rx="3" fill="#bec9ac"/>
+  <rect x="145" y="591" width="153" height="6" rx="3" fill="#c0b69f"/>
+  <text x="392" y="520" fill="#25231d" font-family="Manrope,Arial,sans-serif" font-size="16" font-weight="800">Signals</text>
+  <rect x="392" y="539" width="486" height="1" fill="#d8cebb"/>
+  <path d="M414 621 510 575l110 33 103-62 131 43" stroke="#80591f" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M414 636h440" stroke="#d8cebb" stroke-width="2" stroke-dasharray="3 8"/>
+  <rect x="408" y="615" width="12" height="12" fill="#172d45"/>
+  <rect x="504" y="569" width="12" height="12" fill="#e4ba65"/>
+  <rect x="614" y="602" width="12" height="12" fill="#172d45"/>
+  <rect x="717" y="540" width="12" height="12" fill="#e4ba65"/>
+  <rect x="848" y="583" width="12" height="12" fill="#172d45"/>
+  <text x="938" y="520" fill="#25231d" font-family="Manrope,Arial,sans-serif" font-size="16" font-weight="800">Cases</text>
+  <rect x="938" y="539" width="220" height="1" fill="#d8cebb"/>
+  <rect x="938" y="557" width="220" height="38" rx="4" fill="#efe9d9"/>
+  <circle cx="956" cy="576" r="6" fill="#d0a747"/>
+  <rect x="972" y="573" width="105" height="6" rx="3" fill="#81765f"/>
+  <path d="m1134 572 5 5 9-10" stroke="#80591f" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect x="938" y="606" width="220" height="38" rx="4" fill="#efe9d9"/>
+  <circle cx="956" cy="625" r="6" fill="#d0a747"/>
+  <rect x="972" y="622" width="129" height="6" rx="3" fill="#81765f"/>
+  <path d="m1134 621 5 5 9-10" stroke="#80591f" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>

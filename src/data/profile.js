@@ -15,9 +15,7 @@ export const profile = {
   ],
 
   about: [
-    "I'm a B.Tech student at Dronacharya College of Engineering (Gurugram University), building products across AI, backend engineering, and frontend development. I enjoy taking an idea from a clear, responsive interface through the APIs and data systems that make it work.",
-    'My projects explore practical AI workflows, API security, search, and financial decision tools. I care about making the behavior understandable: showing how a system reached an answer, how data moves through it, and what happens when a dependency is unavailable.',
-    'I keep learning by building and documenting complete systems, from accessible React interfaces to backend services, databases, and deployment. I am especially interested in reliable APIs, useful AI integrations, and the engineering choices that help a product scale.',
+    "I'm a B.Tech student and software developer. I build AI tools, APIs, and web apps, and I care about making it clear how they work.",
   ],
 
   focusAreas: [
@@ -40,9 +38,6 @@ export const profile = {
     { degree: '12th', institution: 'OPG World School' },
     { degree: '10th', institution: 'RD Rajpal Public School' },
   ],
-
-  // Optional small photo. If the file is missing, the photo is simply not shown.
-  photo: '/images/profile.jpg',
 
   contact: {
     email: {

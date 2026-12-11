@@ -12,7 +12,6 @@ import { projects } from '../data/projects.js';
 import { skillGroups } from '../data/skills.js';
 import { interests } from '../data/interests.js';
 import { sections } from '../data/sections.js';
-import { DEFAULT_THEME, themes } from '../data/themes.js';
 
 export const COMMANDS = [
   'help',
@@ -23,7 +22,6 @@ export const COMMANDS = [
   'projects',
   'education',
   'contact',
-  'theme',
   'ls',
   'cat',
   'neofetch',
@@ -55,7 +53,6 @@ const HELP_ROWS = [
   ['projects <slug>', 'Show one project'],
   ['education', 'Where I study'],
   ['contact', 'Email and social links'],
-  ['theme [name]', 'Change the colour theme'],
   ['ls', 'List the files on this site'],
   ['cat <file>', 'Open one of those files'],
   ['neofetch', 'Quick profile card'],
@@ -161,7 +158,7 @@ function projectLines(arg) {
   if (project.disclaimer) lines.push(text(project.disclaimer, 'dim'));
   if (project.links?.repo) lines.push(link('Repository', project.links.repo, project.links.repo, true));
   if (project.links?.demo) lines.push(link('Demo', project.links.demo, project.links.demo, true));
-  lines.push(button('Open in project explorer', { type: 'open-project', slug: project.slug }));
+  lines.push(button('Open project page', { type: 'open-project', slug: project.slug }));
   return lines;
 }
 
@@ -234,32 +231,6 @@ const handlers = {
   ],
 };
 
-function themeResult(args, ctx) {
-  const id = args[0];
-  if (!id) {
-    return {
-      lines: [
-        text(`Current theme: ${ctx.theme || DEFAULT_THEME}`, 'accent'),
-        ...themes.map((t) => row(t.id, t.description)),
-        chips(themes.map((t) => `theme ${t.id}`)),
-      ],
-    };
-  }
-  const theme = themes.find((t) => t.id === id);
-  if (!theme) {
-    return {
-      lines: [
-        text(`Unknown theme "${id.slice(0, 40)}".`, 'error'),
-        text(`Available: ${themes.map((t) => t.id).join(', ')}`, 'dim'),
-      ],
-    };
-  }
-  return {
-    lines: [text(`Theme set to ${theme.id}.`)],
-    action: { type: 'set-theme', id: theme.id, quiet: true },
-  };
-}
-
 function sudoResult(args) {
   if (args.join(' ') === 'hire-me') {
     return {
@@ -298,7 +269,7 @@ function catResult(args, ctx) {
   return runCommand(match.command, ctx);
 }
 
-// Returns { lines, action? }. action: 'clear' | { type: 'open-url', url } | { type: 'set-theme', id, quiet }
+// Returns { lines, action? }. action: 'clear' | a navigation or link action.
 export function runCommand(raw, ctx = {}) {
   const input = normalizeInput(raw);
   if (!input) return { lines: [] };
@@ -307,7 +278,6 @@ export function runCommand(raw, ctx = {}) {
   const [name, ...args] = tokens;
 
   if (name === 'clear') return { lines: [], action: 'clear' };
-  if (name === 'theme') return themeResult(args, ctx);
   if (name === 'sudo') return sudoResult(args);
   if (name === 'cat') return catResult(args, ctx);
 
@@ -339,7 +309,6 @@ function commonPrefix(list) {
 // Commands whose argument can be tab-completed, and where the choices come from.
 const ARGUMENT_CHOICES = {
   projects: () => projects.map((p) => p.slug),
-  theme: () => themes.map((t) => t.id),
   cat: () => FILES.map((f) => f.file),
 };
 

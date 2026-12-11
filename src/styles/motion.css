@@ -1,111 +1,208 @@
-/* Theme changes use a viewport reveal, with a colour-transition fallback. */
-
-::view-transition-old(root) {
-  z-index: 1;
-  animation: none;
+.scroll-progress {
+  position: fixed;
+  z-index: 60;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
   pointer-events: none;
 }
 
-::view-transition-new(root) {
-  z-index: 2;
-  animation: theme-ink-reveal 700ms cubic-bezier(0.2, 0.72, 0.22, 1) both;
-  pointer-events: none;
-}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: page-out 340ms ease both; }
+  ::view-transition-new(root) { animation: page-in 430ms cubic-bezier(0.22, 0.75, 0.28, 1) both; mix-blend-mode: normal; }
+  ::view-transition { pointer-events: none; }
 
-::view-transition,
-::view-transition-group(root),
-::view-transition-image-pair(root) {
-  pointer-events: none;
-}
+  .project-page__lead { animation: surface-in 370ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .palette, .terminal-dialog[open] { animation: surface-in 240ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .terminal-dialog[open]::backdrop { animation: backdrop-in 200ms ease-out; }
+  .project-archive[open] > ul { animation: surface-in 220ms cubic-bezier(0.16, 1, 0.3, 1); }
 
-@keyframes theme-ink-reveal {
-  from {
-    clip-path: circle(0 at var(--theme-origin-x, 50vw) var(--theme-origin-y, 50vh));
-  }
-  to {
-    clip-path: circle(var(--theme-reveal-radius, 150vmax) at var(--theme-origin-x, 50vw) var(--theme-origin-y, 50vh));
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  button,
-  .btn,
-  .chip,
-  .social__link,
-  .home-projects__all,
-  .home-project__details,
-  .explorer__other-toggle,
-  .toc__item {
-    transition: transform 150ms ease, color 150ms ease, background-color 150ms ease,
-      border-color 150ms ease, box-shadow 150ms ease;
-    transform-origin: center;
-  }
-
-  button:hover,
-  button:focus-visible,
-  .btn:hover,
-  .btn:focus-visible,
-  .chip:hover,
-  .chip:focus-visible,
-  .social__link:hover,
-  .social__link:focus-visible,
-  .home-projects__all:hover,
-  .home-project__details:hover,
-  .explorer__other-toggle:hover,
-  .toc__item:hover {
-    transform: scale(1.035);
-  }
-
-  button:hover:not(.btn):not(.tag),
-  button:focus-visible:not(.btn):not(.tag),
-  .chip:hover,
-  .chip:focus-visible,
-  .social__link:hover,
-  .social__link:focus-visible,
-  .home-projects__all:hover,
-  .home-project__details:hover,
-  .explorer__other-toggle:hover,
-  .toc__item:hover {
-    color: var(--green-bright);
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    transform-origin: left center;
-    transition: color 180ms ease, transform 180ms ease;
-  }
-
-  h1:hover,
-  h2:hover,
-  h3:hover,
-  h4:hover {
-    color: var(--green-bright);
-    transform: scale(1.025);
+  @supports (animation-timeline: view()) {
+    .work-card__visual {
+      animation: work-reveal 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 4% entry 85%;
+    }
+    .work-card:first-child .work-card__visual img {
+      animation: cover-drift 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .work-card:focus-within .work-card__visual { animation: none; }
+    .section__title::after {
+      content: '';
+      display: block;
+      width: min(2.8ch, 40%);
+      height: 2px;
+      margin-top: 0.34em;
+      background: currentColor;
+      transform-origin: left;
+      animation: line-in 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 30%;
+    }
+    /* Each reading beat has one reversible reveal; sticky controls never move. */
+    .home-story :is(.home-projects__heading, .project-archive > summary, .project-archive__card,
+      .section:not(.section--story) .section__title, .about .prose, .about__interests > :is(h3, ul, .interest-panel),
+      .contact__primary, .contact__social > li, .story-card) {
+      animation: editorial-reveal 1s linear both;
+      animation-timeline: view(block 8% 7%);
+      animation-range: entry 0% exit 100%;
+    }
+    .home-story .hero__layout {
+      animation: home-intro-departure 1s linear both;
+      animation-timeline: view();
+      animation-range: exit 32% exit 100%;
+    }
+    .home-story .section--story {
+      view-timeline-name: --story-chapter;
+      view-timeline-inset: 8% 7%;
+    }
+    .home-story .section--story .section__title {
+      animation: story-heading-reveal 1s linear both;
+      animation-timeline: --story-chapter;
+      animation-range: entry 0% exit 100%;
+    }
+    body:has(.home-story) .site-footer__inner {
+      animation: home-footer-arrival 1s ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 96%;
+    }
+    .home-story :is(.hero__layout, .home-projects__heading, .project-archive > summary, .project-archive__card,
+      .about__interests > :is(h3, ul, .interest-panel), .contact__primary, .contact__social > li, .story-card):is(:focus-visible, :has(:focus-visible)),
+    body:has(.home-story) .site-footer__inner:has(:focus-visible) {
+      animation: none;
+    }
   }
 }
 
-html.theme-fallback-transition body,
-html.theme-fallback-transition body *,
-html.theme-fallback-transition body *::before,
-html.theme-fallback-transition body *::after {
-  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease,
-    box-shadow 300ms ease, outline-color 300ms ease, fill 300ms ease, stroke 300ms ease !important;
+@keyframes page-out { to { opacity: 0.38; translate: 0 -0.45rem; } }
+@keyframes page-in {
+  from { clip-path: inset(0 0 100%); }
+  to { clip-path: inset(0); }
+}
+@keyframes surface-in {
+  from { opacity: 0.5; transform: translateY(0.48rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes backdrop-in { from { opacity: 0; } }
+@keyframes work-reveal {
+  from { clip-path: inset(0 0 13% 0); opacity: 0.56; }
+  to { clip-path: inset(0); opacity: 1; }
+}
+@keyframes cover-drift {
+  from { translate: 0 0.5rem; }
+  to { translate: 0 -0.5rem; }
+}
+@keyframes editorial-reveal {
+  0% { opacity: var(--editorial-edge-opacity, 0.12); translate: 0 1.5rem; }
+  22%, 78% { opacity: 1; translate: 0 0; }
+  100% { opacity: var(--editorial-edge-opacity, 0.12); translate: 0 -1.5rem; }
+}
+@keyframes home-intro-departure {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: var(--editorial-edge-opacity, 0.18); translate: 0 -1.25rem; }
+}
+@keyframes story-heading-reveal {
+  0% { opacity: var(--editorial-edge-opacity, 0.18); translate: 0 1.15rem; }
+  9%, 91% { opacity: 1; translate: 0 0; }
+  100% { opacity: var(--editorial-edge-opacity, 0.18); translate: 0 -1.15rem; }
+}
+@keyframes home-footer-arrival {
+  from { opacity: var(--editorial-edge-opacity, 0.26); translate: 0 0.85rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes line-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (max-width: 42rem) {
+  /* Keep phone text legible during edge movement, not only at rest. */
+  :root { --editorial-edge-opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Phone headings are not sticky, so follow their own visible edges. */
+    .home-story .section--story .section__title {
+      animation-timeline: view(block 8% 7%);
+      animation-range: entry 0% exit 100%;
+    }
+    /* The final contact rows settle even when the page ends before center. */
+    .home-story #contact :is(.contact__primary, .contact__social > li):not(:focus-visible, :has(:focus-visible)) {
+      animation-name: home-footer-arrival;
+      animation-timeline: view();
+      animation-range: entry 0% entry 96%;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-new(root),
-  ::view-transition-old(root) {
-    animation-duration: 0.01ms !important;
-  }
-
-  *,
-  *::before,
-  *::after {
+  .scroll-progress { display: none; }
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .work-card__visual { position: relative; }
+  .work-card__visual::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, transparent 26%, rgb(255 255 255 / 33%) 48%, transparent 68%);
+    transform: translateX(-105%);
+    pointer-events: none;
+  }
+  .work-card:has(.work-card__case:hover) .work-card__visual::after {
+    transform: translateX(105%);
+    transition: transform 640ms cubic-bezier(0.2, 0.65, 0.3, 1);
+  }
+  .work-card__label svg { transition: transform 180ms ease-out; }
+  .work-card:has(.work-card__case:hover) .work-card__label svg { transform: translateX(0.28rem); }
+}
+
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .work-card:has(.work-card__case:active) .work-card__visual img { transform: scale(0.98); }
+}
+
+.route-loading {
+  min-height: 42vh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.85rem;
+  color: var(--dim);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.route-loading__track {
+  display: block;
+  overflow: hidden;
+  width: 6rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--surface-2);
+}
+.route-loading__track span { display: block; width: 55%; height: 100%; background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .route-loading { animation: route-loading-visible 0s linear 100ms backwards; }
+  .route-loading__track span { animation: startup-sweep 800ms cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+}
+@keyframes route-loading-visible { from { opacity: 0; } to { opacity: 1; } }
+
+/* Older engines get the same beats with demand-driven intersection changes. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports not (animation-timeline: view()) {
+    [data-editorial-reveal] {
+      transition-property: opacity, transform, scale, background-color, box-shadow, background-size;
+      transition-duration: 240ms;
+      transition-timing-function: ease-out;
+    }
+    [data-editorial-edge] { opacity: var(--editorial-edge-opacity, 0.25); }
+    [data-editorial-edge='top'] { transform: translateY(-1.1rem); }
+    [data-editorial-edge='bottom'] { transform: translateY(1.1rem); }
+    [data-editorial-edge]:is(:focus, :focus-within), .work-card:focus-within [data-editorial-edge] { opacity: 1; transform: none; }
   }
 }

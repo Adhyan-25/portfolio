@@ -10,6 +10,8 @@
 export const projects = [
   {
     slug: 'divagram',
+    coverAlt: 'Divagram finance overview with monthly income, expenses, and savings goals',
+    coverSrc: '/images/projects/divagram.webp',
     title: 'Divagram',
     subtitle: 'Explainable financial decisions and relocation planning',
     status: 'Live demo',
@@ -32,6 +34,8 @@ export const projects = [
   },
   {
     slug: 'upi-fraud-mern',
+    coverAlt: 'Illustrated UPI Watch workspace for reviewing synthetic transaction patterns',
+    coverSrc: '/images/projects/upi-fraud-mern.svg',
     title: 'UPI Fraud Pattern Detector',
     subtitle: 'MERN dashboard with Python detection engine',
     status: 'Live UI preview',
@@ -54,6 +58,8 @@ export const projects = [
   },
   {
     slug: 'smart-search-engine',
+    coverAlt: 'Smart Search Engine interface with query field, category filters, and result list',
+    coverSrc: '/images/projects/smart-search-engine.webp',
     title: 'Smart Search Engine',
     subtitle: 'Scalable Search & Autocomplete Platform',
     status: 'Experimental',
@@ -177,6 +183,7 @@ export const projects = [
   },
   {
     slug: 'halo',
+    coverAlt: 'Halo landing page with a link to its AI workbench',
     title: 'Halo',
     subtitle: 'Local-first adaptive AI model routing workbench',
     status: 'Live demo',
@@ -199,6 +206,7 @@ export const projects = [
   },
   {
     slug: 'apiguard',
+    coverAlt: 'APIGuard dashboard with a loaded API spec and populated dependency graph',
     title: 'APIGuard',
     subtitle: 'API authorization scanner and security dashboard',
     status: 'Live demo',
@@ -221,6 +229,8 @@ export const projects = [
   },
   {
     slug: 'magicmarket',
+    coverHeight: 978,
+    coverAlt: 'MagicMarket search page with natural-language query and API filters',
     title: 'MagicMarket',
     subtitle: 'Semantic API discovery and MCP server',
     status: 'Live preview',
@@ -243,6 +253,7 @@ export const projects = [
   },
   {
     slug: 'guidehub',
+    coverAlt: 'GuideHub repository import and guided navigation',
     title: 'GuideHub',
     subtitle: 'Source-cited onboarding guides for GitHub repositories',
     status: 'Live preview',
@@ -265,9 +276,11 @@ export const projects = [
   },
   {
     slug: 'apilimiter',
+    coverAlt: 'APILimiter CLI output reviewing authorization and rate-limit findings',
+    coverSrc: '/images/projects/apilimiter-audit.png',
     title: 'APILimiter',
     subtitle: 'Express rate-limiting middleware and route-audit CLI',
-    featured: true,
+    featured: false,
     categories: ['Backend', 'Security', 'Developer tools'],
     description:
       'A TypeScript monorepo with Redis-backed atomic rate-limiting middleware and a CLI that audits Express routes, adds missing protections, and load-tests the result.',

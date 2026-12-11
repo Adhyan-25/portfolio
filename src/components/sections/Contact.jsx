@@ -1,38 +1,22 @@
-import { Github, Instagram, Linkedin } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { profile } from '../../data/profile.js';
+import CopyButton from '../ui/CopyButton.jsx';
 import Section from './Section.jsx';
 
-const SOCIALS = [
-  { key: 'github', Icon: Github },
-  { key: 'linkedin', Icon: Linkedin },
-  { key: 'instagram', Icon: Instagram },
-];
-
 export default function Contact() {
-  const { email } = profile.contact;
+  const { email, ...socials } = profile.contact;
   return (
-    <Section id="contact" title="Contact" reveal>
-      <p className="contact__lead">The quickest way to reach me is email.</p>
-
+    <Section id="contact" title="Get in touch">
       <div className="contact__primary">
-        <a className="contact__email" href={email.href}>
-          {email.value}
-        </a>
+        <a className="contact__email" href={email.href}>{email.value} <ArrowUpRight size={21} aria-hidden="true" /></a>
+        <CopyButton value={email.value} what="email address" />
       </div>
-
       <ul className="contact__social">
-        {SOCIALS.map(({ key, Icon }) => {
-          const item = profile.contact[key];
-          return (
-            <li key={key}>
-              <a className="btn btn--ghost" href={item.href} target="_blank" rel="noopener noreferrer">
-                <Icon size={18} aria-hidden="true" />
-                <span>{item.label}</span>
-                <span className="sr-only"> ({item.value}, opens in a new tab)</span>
-              </a>
-            </li>
-          );
-        })}
+        {Object.values(socials).map((item) => (
+          <li key={item.label}>
+            <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label} <ArrowUpRight size={15} aria-hidden="true" /></a>
+          </li>
+        ))}
       </ul>
     </Section>
   );

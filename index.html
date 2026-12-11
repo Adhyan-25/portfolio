@@ -1,34 +1,98 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light" data-type="software" data-radius="sharp">
   <head>
     <meta charset="UTF-8" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#111713" />
-    <meta name="description" content="Adhyan Negi is a software developer who has built projects across AI, backend systems, and frontend development." />
+    <meta name="theme-color" content="#f0e8d6" />
+    <meta name="description" content="Adhyan Negi builds across the stack, with a focus on backend systems, APIs, and scalable applications." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Adhyan Negi | Portfolio" />
     <meta property="og:title" content="Adhyan Negi | Software Developer" />
-    <meta property="og:description" content="Adhyan Negi is a software developer who has built projects across AI, backend systems, and frontend development." />
+    <meta property="og:description" content="Adhyan Negi builds across the stack, with a focus on backend systems, APIs, and scalable applications." />
     <meta property="og:url" content="https://adhyan-25.vercel.app/" />
-    <meta property="og:image" content="https://adhyan-25.vercel.app/social-preview-textured.jpg?v=4" />
-    <meta property="og:image:secure_url" content="https://adhyan-25.vercel.app/social-preview-textured.jpg?v=4" />
-    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image" content="https://adhyan-25.vercel.app/social-preview.png?v=11" />
+    <meta property="og:image:secure_url" content="https://adhyan-25.vercel.app/social-preview.png?v=11" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Adhyan Negi, Software Developer, on a textured dark green background." />
+    <meta property="og:image:alt" content="Adhyan Negi, Software Developer, with a pixel computer, golden halo, pixel knight, mint city, and hand-drawn interface cards." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Adhyan Negi | Software Developer" />
-    <meta name="twitter:description" content="Adhyan Negi is a software developer who has built projects across AI, backend systems, and frontend development." />
-    <meta name="twitter:image" content="https://adhyan-25.vercel.app/social-preview-textured.jpg?v=4" />
-    <meta name="twitter:image:alt" content="Adhyan Negi, Software Developer, on a textured dark green background." />
+    <meta name="twitter:description" content="Adhyan Negi builds across the stack, with a focus on backend systems, APIs, and scalable applications." />
+    <meta name="twitter:image" content="https://adhyan-25.vercel.app/social-preview.png?v=11" />
+    <meta name="twitter:image:alt" content="Adhyan Negi, Software Developer, with a pixel computer, golden halo, pixel knight, mint city, and hand-drawn interface cards." />
     <link rel="canonical" href="https://adhyan-25.vercel.app/" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230f1311'/%3E%3Cpath d='M7 10l7 6-7 6' stroke='%2386b894' stroke-width='3' fill='none'/%3E%3Cpath d='M17 23h9' stroke='%2386b894' stroke-width='3'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="/images/pixel-computer.svg" />
+    <!-- Reset only true reloads; normal URLs and history traversal are untouched. -->
+    <script>
+      (() => {
+        const visit = performance.getEntriesByType?.('navigation')[0];
+        if (visit ? visit.type !== 'reload' : performance.navigation?.type !== 1) return;
+
+        const projectPage = /^\/projects\/[^/]+\/?$/.test(location.pathname);
+        if (location.pathname !== '/' && !projectPage) return;
+
+        const previousRestoration = history.scrollRestoration;
+        if (previousRestoration) history.scrollRestoration = 'manual';
+        const rootStyle = document.documentElement.style;
+        const previousAnchor = rootStyle.overflowAnchor;
+        rootStyle.overflowAnchor = 'none';
+
+        // Both URLs serve this SPA shell; normalize before React reads the route.
+        if (projectPage) history.replaceState(history.state, '', '/');
+        else if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+
+        const reset = () => window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        const restoreDefaults = () => {
+          rootStyle.overflowAnchor = previousAnchor;
+          if (previousRestoration) history.scrollRestoration = previousRestoration;
+        };
+        reset();
+        window.addEventListener('pagehide', restoreDefaults, { once: true });
+        window.addEventListener('pageshow', () => {
+          // Keep restoration scoped to this reload until the browser and first
+          // app layout have passed the pageshow scroll-restoration window.
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            reset();
+            restoreDefaults();
+            window.removeEventListener('pagehide', restoreDefaults);
+          }));
+        }, { once: true });
+      })();
+    </script>
     <!-- Apply the saved theme before first paint. The key must match STORAGE_KEYS.theme in src/config.js. -->
-    <script>try{var t=localStorage.getItem("portfolio-theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark"}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("portfolio-theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"light"}catch(e){}</script>
     <title>Adhyan Negi | Software Developer</title>
+    <style>
+      .site-startup { position: fixed; inset: 0; display: grid; align-content: center; justify-items: center; gap: 1rem; background: #f0e8d6; color: #24241d; font: 600 0.875rem/1.4 system-ui, sans-serif; }
+      [data-theme="dark"] .site-startup { background: #101c26; color: #f2ead8; }
+      #root:not(:empty) + .site-startup { display: none; }
+      .site-startup__mark { display: block; width: 3.2rem; height: auto; aspect-ratio: 31 / 20; image-rendering: pixelated; }
+      .site-startup__track { overflow: hidden; display: block; width: 6rem; height: 3px; border-radius: 2px; background: color-mix(in srgb, currentColor 20%, transparent); }
+      .site-startup__track::before { content: ''; display: block; width: 55%; height: 100%; background: #86651f; }
+      [data-theme="dark"] .site-startup__track::before { background: #e4ba65; }
+      @media (prefers-reduced-motion: no-preference) {
+        .site-startup { animation: startup-visible 0s linear 130ms backwards; }
+        .site-startup__track::before { animation: startup-sweep 800ms cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      }
+      @keyframes startup-visible { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes startup-sweep { from { transform: translateX(-100%); } to { transform: translateX(190%); } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div class="site-startup" role="status">
+      <img class="site-startup__mark" src="/images/pixel-computer.svg" width="31" height="20" alt="" />
+      <span class="site-startup__track" aria-hidden="true"></span>
+      Loading portfolio…
+    </div>
+    <noscript>
+      <style>.site-startup { display: none; }</style>
+      <p>Enable JavaScript to view the portfolio.</p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

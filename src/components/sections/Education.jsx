@@ -1,18 +1,26 @@
+import { BookOpen, GraduationCap } from 'lucide-react';
 import { profile } from '../../data/profile.js';
 import Section from './Section.jsx';
 
-// A real sequence, so it is drawn as a timeline (newest first, as in data/profile.js).
 export default function Education() {
   return (
-    <Section id="education" title="Education" tone="alt" reveal>
-      <ol className="timeline">
-        {profile.education.map((e) => (
-          <li key={`${e.degree}-${e.institution}`} className="timeline__item">
-            <h3 className="timeline__title">{e.degree}</h3>
-            <p>{e.institution}</p>
-            {e.university && <p className="dim">{e.university}</p>}
-          </li>
-        ))}
+    <Section id="education" title="Education" tone="alt" story>
+      <ol className="story-stack" aria-label="Education, most recent first">
+        {profile.education.map(({ degree, institution, university }, index) => {
+          const Icon = index === 0 ? GraduationCap : BookOpen;
+          return (
+            <li key={degree} className={index === 0 ? 'story-card story-card--milestone' : 'story-card'}>
+              <div className="story-card__heading">
+                <Icon size={20} strokeWidth={1.65} aria-hidden="true" />
+                <h3>{degree}</h3>
+              </div>
+              <div className="story-card__school">
+                <p>{institution}</p>
+                {university && <p className="dim">{university}</p>}
+              </div>
+            </li>
+          );
+        })}
       </ol>
     </Section>
   );

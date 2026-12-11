@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>Adhyan Negi | Social card</title>
+  <style>
+    @font-face {
+      font-family: Manrope;
+      src: url("../public/fonts/manrope.woff2") format("woff2");
+      font-weight: 200 800;
+      font-display: swap;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1200px; height: 630px; }
+    body {
+      display: grid;
+      place-items: center;
+      color: #24241d;
+      color-scheme: light;
+      background: #f0e8d6 url("./social-projects-background.webp") center / cover no-repeat;
+      font: 500 34px/1.25 Manrope, system-ui, sans-serif;
+    }
+    main { display: grid; justify-items: center; width: 620px; text-align: center; }
+    .mark { display: block; width: 124px; height: 80px; image-rendering: pixelated; }
+    h1 { position: relative; margin: 24px 0 12px; }
+    .pixel-name { display: block; max-width: 100%; height: auto; }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
+    }
+    p { margin: 0; color: #5d5545; font-weight: 750; }
+    .halo-wash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 145px 87px at 150px 204px,
+        rgb(244 226 192 / 67%) 0 45%, rgb(244 226 192 / 45%) 70%, transparent 100%);
+      pointer-events: none;
+    }
+    .apiguard-knight {
+      position: absolute;
+      top: 292px;
+      left: 0;
+      width: 332px;
+      height: 268px;
+      overflow: hidden;
+      background: #f3e3c6;
+      mask-image: linear-gradient(to right, #000 65%, transparent 100%), linear-gradient(to bottom, transparent, #000 17%, #000 76%, transparent);
+      mask-composite: intersect;
+      pointer-events: none;
+    }
+    .apiguard-knight img {
+      position: absolute;
+      top: -53px;
+      left: -5px;
+      width: 337px;
+      height: auto;
+      image-rendering: pixelated;
+    }
+    main { position: relative; z-index: 1; }
+  </style>
+  <div class="halo-wash" aria-hidden="true"></div>
+  <div class="apiguard-knight" aria-hidden="true"><img src="./apiguard-hero-left.webp" width="556" height="533" alt=""></div>
+  <main>
+    <img class="mark" src="../public/images/pixel-computer.svg" width="31" height="20" alt="">
+    <h1>
+      <span class="visually-hidden">Adhyan Negi</span>
+      <!-- The same bitmap glyphs used for the live hero name, without its motion. -->
+      <svg class="pixel-name" viewBox="0 0 60 7" width="540" height="63" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M1 0h3v1h-3z M0 1h2v1h-2z M3 1h2v1h-2z M0 2h2v1h-2z M3 2h2v1h-2z M0 3h5v1h-5z M0 4h2v1h-2z M3 4h2v1h-2z M0 5h2v1h-2z M3 5h2v1h-2z M0 6h2v1h-2z M3 6h2v1h-2z M6 0h4v1h-4z M6 1h2v1h-2z M9 1h2v1h-2z M6 2h2v1h-2z M9 2h2v1h-2z M6 3h2v1h-2z M9 3h2v1h-2z M6 4h2v1h-2z M9 4h2v1h-2z M6 5h2v1h-2z M9 5h2v1h-2z M6 6h4v1h-4z M12 0h2v1h-2z M15 0h2v1h-2z M12 1h2v1h-2z M15 1h2v1h-2z M12 2h2v1h-2z M15 2h2v1h-2z M12 3h5v1h-5z M12 4h2v1h-2z M15 4h2v1h-2z M12 5h2v1h-2z M15 5h2v1h-2z M12 6h2v1h-2z M15 6h2v1h-2z M18 0h2v1h-2z M21 0h2v1h-2z M18 1h2v1h-2z M21 1h2v1h-2z M18 2h2v1h-2z M21 2h2v1h-2z M19 3h3v1h-3z M20 4h1v1h-1z M20 5h1v1h-1z M20 6h1v1h-1z M25 0h3v1h-3z M24 1h2v1h-2z M27 1h2v1h-2z M24 2h2v1h-2z M27 2h2v1h-2z M24 3h5v1h-5z M24 4h2v1h-2z M27 4h2v1h-2z M24 5h2v1h-2z M27 5h2v1h-2z M24 6h2v1h-2z M27 6h2v1h-2z M30 0h2v1h-2z M34 0h1v1h-1z M30 1h2v1h-2z M34 1h1v1h-1z M30 2h3v1h-3z M34 2h1v1h-1z M30 3h5v1h-5z M30 4h2v1h-2z M33 4h2v1h-2z M30 5h2v1h-2z M33 5h2v1h-2z M30 6h2v1h-2z M33 6h2v1h-2z"/>
+        <path fill="#86651f" d="M39 0h2v1h-2z M43 0h1v1h-1z M39 1h2v1h-2z M43 1h1v1h-1z M39 2h3v1h-3z M43 2h1v1h-1z M39 3h5v1h-5z M39 4h2v1h-2z M42 4h2v1h-2z M39 5h2v1h-2z M42 5h2v1h-2z M39 6h2v1h-2z M42 6h2v1h-2z M45 0h5v1h-5z M45 1h2v1h-2z M45 2h2v1h-2z M45 3h4v1h-4z M45 4h2v1h-2z M45 5h2v1h-2z M45 6h5v1h-5z M52 0h4v1h-4z M51 1h2v1h-2z M51 2h2v1h-2z M51 3h2v1h-2z M54 3h2v1h-2z M51 4h2v1h-2z M54 4h2v1h-2z M51 5h2v1h-2z M54 5h2v1h-2z M52 6h4v1h-4z M57 0h3v1h-3z M58 1h1v1h-1z M58 2h1v1h-1z M58 3h1v1h-1z M58 4h1v1h-1z M58 5h1v1h-1z M57 6h3v1h-3z"/>
+      </svg>
+    </h1>
+    <p>Software Developer</p>
+  </main>
+</html>

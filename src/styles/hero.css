@@ -1,57 +1,166 @@
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  background: var(--bg);
+.hero { position: relative; isolation: isolate; overflow: clip; }
+
+.hero__layout {
+  min-height: calc(100svh - var(--header-h) - 1px);
+  display: grid;
+  align-items: center;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: 1fr auto;
+  column-gap: var(--grid-gap);
+  padding-block-start: clamp(2.5rem, 6vh, 5rem);
 }
 
-.hero__wash {
-  position: absolute;
-  inset: -2rem -5% -4.5rem;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 77% 5%, color-mix(in srgb, var(--green) 23%, transparent), transparent 56%),
-    radial-gradient(ellipse at 31% 98%, color-mix(in srgb, var(--accent-2) 8%, transparent), transparent 65%);
-}
-
-.hero__layout { padding-block: clamp(2.65rem, 8vw, 7rem) clamp(2.1rem, 6.5vw, 5rem); }
+.hero__copy { grid-column: span 6; padding-block: 1.5rem; }
 
 .hero h1 {
-  color: var(--text);
-  font-family: var(--serif);
-  font-size: clamp(3.05rem, 9vw, 7.75rem);
-  line-height: 0.96;
-  font-weight: 500;
-  letter-spacing: -0.055em;
+  max-width: 8ch;
+  font-size: clamp(4.6rem, 8.2vw, 6rem);
+  font-weight: 800;
+  line-height: 0.99;
+  letter-spacing: -0.04em;
   text-wrap: balance;
-  transform: none;
 }
-
+.hero__name-accent { color: var(--accent); font-style: italic; }
+.hero h1 > span { display: block; }
+.hero h1 > span + span { margin-block-start: 0.1em; }
+.hero__pixel-word {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 0.76em;
+  overflow: visible;
+  fill: currentColor;
+}
+.hero__name-motion { position: relative; width: fit-content; max-width: 100%; }
+.hero__name-trigger {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero__name-motion[data-scattering='true'] .hero__name-pixel {
+    /* SVG local units scale with the lettering, not the viewport. */
+    --shard-distance: 1.65px;
+    animation: name-pixel-scatter 630ms both;
+    animation-delay: var(--tile-delay);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero__name-motion:hover h1 { scale: 1.045; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__name-trigger { display: none; }
+}
+@keyframes name-pixel-scatter {
+  0%, 100% { translate: 0 0; }
+  42% {
+    translate: calc(var(--tile-x) * var(--shard-distance)) calc(var(--tile-y) * var(--shard-distance));
+    animation-timing-function: cubic-bezier(0.24, 0.75, 0.35, 1);
+  }
+}
 .hero__role {
-  margin-top: 0.65rem;
+  margin-top: clamp(1.3rem, 2.3vw, 2rem);
+  color: var(--accent);
+  font-size: clamp(1.1rem, 2vw, 1.55rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.hero__summary {
+  max-width: 32ch;
+  margin-top: 0.8rem;
   color: var(--dim);
-  font-size: clamp(1rem, 2vw, 1.35rem);
+  font-size: clamp(1rem, 1.45vw, 1.18rem);
+  line-height: 1.6;
 }
 
-.hero__primary {
-  display: inline-flex;
+.hero__actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.75rem; }
+.hero__actions .btn { padding-inline: 1rem; }
+
+.hero__foot {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 0.4rem;
-  min-height: 2.75rem;
-  margin-top: clamp(0.45rem, 2.25vw, 1.1rem);
-  color: var(--green-bright);
-  font-size: 0.91rem;
-  font-weight: 650;
-  text-underline-offset: 0.28em;
+  gap: 0.5rem 1.6rem;
+  min-height: 4.4rem;
+  margin-top: clamp(1.5rem, 6vh, 4.5rem);
+  border-top: 1px solid var(--border);
+  color: var(--dim);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
+
+.hero__foot a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; text-decoration: none; }
+.hero__foot a:hover { text-decoration: underline; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero h1 { animation: hero-in 430ms cubic-bezier(.2,.65,.2,1) both; }
-  .hero__role { animation: hero-in 510ms cubic-bezier(.2,.65,.2,1) both; --hero-enter: 0.45rem; }
-  .hero__wash { translate: 0 var(--hero-scroll-offset, 0px); }
-  @keyframes hero-in {
-    from { opacity: 0.85; translate: var(--hero-enter, -0.6rem) 0; }
-    to { opacity: 1; translate: 0 0; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .brand > span:last-child { animation: inTL 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .nav-desktop li:nth-child(1) a { animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .nav-desktop li:nth-child(2) a { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 330ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .nav-desktop li:nth-child(3) a { animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 410ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .nav-desktop li:nth-child(4) a { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 490ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .header-actions > :nth-child(1) { animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 480ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .header-actions > :nth-child(2) { animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 540ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .header-actions > :nth-child(3) { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 610ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .header-actions > :nth-child(4) { animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 670ms both; }
+
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero h1 > span:first-child { animation: inL 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 550ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero h1 > span:last-child { animation: inR 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 750ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__role { animation: inTL 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 880ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__summary { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 1000ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__actions .btn:first-child { animation: inBL 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 1150ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__actions .btn:last-child { animation: inBR 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 1250ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects { animation: inR 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 1350ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button:nth-child(1) { animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button:nth-child(2) { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button:nth-child(3) { animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 290ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button:nth-child(4) { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 360ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__caption > div { animation: inL 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 350ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__caption > svg { animation: inR 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 420ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__foot { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 1450ms both; }
+}
+/* Avoid moving the offscreen brand label sideways on touch widths. */
+@media (max-width: 53rem) and (prefers-reduced-motion: no-preference) {
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .brand > span:last-child {
+    animation-name: inT;
   }
+}
+@keyframes inL { from { opacity: 0; transform: translateX(-320px); } to { opacity: 1; transform: none; } }
+@keyframes inR { from { opacity: 0; transform: translateX(320px); } to { opacity: 1; transform: none; } }
+@keyframes inT { from { opacity: 0; transform: translateY(-180px); } to { opacity: 1; transform: none; } }
+@keyframes inB { from { opacity: 0; transform: translateY(180px); } to { opacity: 1; transform: none; } }
+@keyframes inTL { from { opacity: 0; transform: translate(-220px, -160px); } to { opacity: 1; transform: none; } }
+@keyframes inTR { from { opacity: 0; transform: translate(220px, -160px); } to { opacity: 1; transform: none; } }
+@keyframes inBL { from { opacity: 0; transform: translate(-220px, 160px); } to { opacity: 1; transform: none; } }
+@keyframes inBR { from { opacity: 0; transform: translate(220px, 160px) rotate(3deg); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 53rem) {
+  .hero h1 { font-size: clamp(4.25rem, 10.1vw, 6rem); }
+}
+
+@media (max-width: 42rem), (max-width: 53rem) and (orientation: portrait) {
+  .hero__layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; }
+  .hero__copy { grid-column: auto; padding: 0; }
+  .hero h1 { max-width: none; text-wrap: initial; }
+  .hero__summary { max-width: 43ch; }
+  .hero__foot { align-self: end; margin-top: 1.5rem; }
+}
+
+@media (max-width: 42rem) {
+  .hero__layout { padding-block-start: clamp(1.6rem, 6vh, 2.5rem); }
+  .hero h1 { font-size: clamp(2.85rem, 12vw, 5rem); line-height: 1; }
+  .hero__role { margin-top: 0.9rem; }
+  .hero__summary { margin-top: 0.6rem; }
+  .hero__actions { margin-top: 1.2rem; }
+  .hero__foot a { display: none; }
+}
+
+@media (max-width: 22rem) {
+  .hero__actions .btn { padding-inline: 0.68rem; gap: 0.44rem; font-size: 0.86rem; }
 }

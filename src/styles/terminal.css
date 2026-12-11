@@ -1,79 +1,30 @@
-/* Hero terminal: window, output, prompt, input and the typing cursor. */
-
-.hero {
-  position: relative;
-  padding: 1rem 0 2rem;
+.terminal-dialog {
+  width: min(51rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
 }
 
-/* faint dot grid that fades out downwards; follows the theme colour */
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(color-mix(in srgb, var(--green) 28%, transparent) 1px, transparent 1.3px);
-  background-size: 22px 22px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 95%);
-  mask-image: linear-gradient(to bottom, #000 30%, transparent 95%);
-  transform: translate3d(0, var(--hero-scroll-offset, 0px), 0);
-  pointer-events: none;
+.terminal-dialog::backdrop { background: rgb(22 17 11 / 68%); }
+
+.terminal-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.75rem 0.4rem 1rem;
 }
 
-.hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle 8rem at var(--hero-grid-x, 50%) var(--hero-grid-y, 50%),
-    color-mix(in srgb, var(--green-bright) 8%, transparent), transparent 74%);
-  opacity: 0;
-  transition: opacity 160ms ease;
-  pointer-events: none;
-}
-
-.hero[data-hover-active='true']::after { opacity: 0.9; }
-
-.hero__glyph-reveal {
-  position: absolute;
-  z-index: 2;
-  top: var(--hero-grid-y, 50%);
-  left: var(--hero-grid-x, 50%);
-  color: var(--green-bright);
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.75);
-  transition: opacity 140ms ease, transform 140ms ease;
-  pointer-events: none;
-}
-
-.hero__glyph-reveal::before {
-  content: var(--hero-glyph, '+');
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-shadow: 0 0 0.5rem color-mix(in srgb, var(--green-bright) 55%, transparent);
-}
-
-.hero[data-hover-active='true'] .hero__glyph-reveal {
-  opacity: 0.9;
-  transform: translate(-50%, -50%) scale(1);
-}
-
-.hero > .container {
-  position: relative;
-  z-index: 1;
-}
-
-@media (min-width: 48rem) {
-  .hero {
-    padding: 2rem 0 3rem;
-  }
-}
-
+.terminal-dialog__head h2 { font-size: 1.05rem; }
 .terminal {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
-  max-width: 52rem;
+  font: 0.9rem/1.6 var(--mono);
 }
 
 .terminal::before {
@@ -293,16 +244,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero::after,
-  .hero__glyph-reveal,
   .terminal::after,
   .terminal__glyph-reveal { transition: none; }
 }
 
-@media (hover: none), (pointer: coarse) {
-  .hero::after,
-  .hero__glyph-reveal { display: none; }
-}
 
 /* ---- command bar and key hint under the input ---- */
 .t-commandbar {

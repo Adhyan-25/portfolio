@@ -1,36 +1,62 @@
-/* Design tokens: colours and fonts. Theme variants are defined at the bottom. */
-
-:root {
-  --bg: #f7f8f5;
-  --surface: #ffffff;
-  --surface-2: #eef2ed;
-  --border: #d7dfd6;
-  --text: #1b261f;
-  --dim: #5d6b61;
-  --green: #527b5a;
-  --green-bright: #2d673a;
-  --warn: #a96524;
-  --focus: #2d673a;
-  --accent-2: #87633b;
-  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif;
-  --sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-  --header-h: 3.5rem;
-  color-scheme: light;
+@font-face {
+  font-family: Manrope;
+  src: url('/fonts/manrope.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
 }
 
-/* ---- dark mode keeps the same green and warm accent palette ---- */
+:root {
+  color-scheme: light;
+  --bg: #f0e8d6;
+  --surface: #f7f1e2;
+  --surface-2: #d6c8a6;
+  --border: #c9bea3;
+  --text: #24241d;
+  --dim: #5d5545;
+  --accent: #86651f;
+  --accent-ink: #fffaf0;
+  --focus: #86651f;
+  --deep-surface: #33291d;
+  --deep-surface-ink: #f7f1e2;
+  --deep-surface-line: rgb(201 162 74 / 38%);
+  --preview-base: #241c13;
+  --preview-floor: #514332;
+  --preview-shadow: rgb(20 15 8 / 42%);
+  --green: var(--accent);
+  --green-bright: var(--accent);
+  --accent-2: var(--accent);
+  --warn: #86651f;
+  --sans: Manrope, system-ui, sans-serif;
+  --serif: var(--sans);
+  --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --header-h: 4.5rem;
+  --page-gutter: clamp(1.25rem, 5vw, 5.5rem);
+  --radius: 0.35rem;
+  --grid-gap: 1.5rem;
+  --section-space: clamp(4rem, 8vw, 8rem);
+}
+
 :root[data-theme='dark'] {
-  --bg: #111713;
-  --surface: #18211b;
-  --surface-2: #202b23;
-  --border: #344339;
-  --text: #e6eee7;
-  --dim: #a4b2a7;
-  --green: #86b894;
-  --green-bright: #b0d9b9;
-  --warn: #dba873;
-  --focus: #b0d9b9;
-  --accent-2: #c9ab76;
   color-scheme: dark;
+  --bg: #1d1811;
+  --surface: #282118;
+  --surface-2: #352b1f;
+  --border: #514331;
+  --text: #f2ead8;
+  --dim: #c3b99f;
+  --accent: #e4ba65;
+  --accent-ink: #292215;
+  --focus: #f0c96f;
+  --warn: #efbf6b;
+  --deep-surface: #17130e;
+  --deep-surface-ink: #f2ead8;
+  --deep-surface-line: rgb(228 186 101 / 35%);
+  --preview-base: #120f0a;
+  --preview-floor: #302516;
+  --preview-shadow: rgb(0 0 0 / 48%);
+}
+
+@media (max-width: 48rem) {
+  :root { --header-h: 4rem; }
 }

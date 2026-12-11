@@ -1,37 +1,37 @@
 import { useCallback } from 'react';
-import { themes } from '../data/themes.js';
+import { useTheme } from './useTheme.js';
 
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function useSiteActions({ openTerminal, closeTerminal, projectSlug }) {
+  const { setTheme } = useTheme();
 
-export function revealPortfolioSection(id, behavior = prefersReducedMotion() ? 'instant' : 'smooth') {
-  const target = document.getElementById(id);
-  if (!target) return;
-  const disclosure = target.closest('details.portfolio-optional');
-  if (disclosure) disclosure.open = true;
-  (disclosure ?? target).scrollIntoView({ behavior, block: 'start' });
-}
-
-// Shared actions for section navigation, portfolio search and theme switching.
-export function useSiteActions({ setTheme, notify }) {
-  return useCallback(
-    async (action) => {
-      switch (action?.type) {
-        case 'goto':
-          revealPortfolioSection(action.id);
-          break;
-        case 'set-theme':
-          if (setTheme(action.id) && !action.quiet) {
-            notify(`Theme: ${themes.find((t) => t.id === action.id)?.label ?? action.id}`);
-          }
-          break;
-        case 'link':
-          if (action.external) window.open(action.href, '_blank', 'noopener,noreferrer');
-          else window.location.href = action.href;
-          break;
-        default:
-          break;
+  return useCallback((action) => {
+    switch (action?.type) {
+      case 'goto': {
+        closeTerminal();
+        const fragment = `#${action.id}`;
+        if (projectSlug || window.location.hash !== fragment) {
+          window.location.href = `/${fragment}`;
+        } else {
+          document.getElementById(action.id)?.scrollIntoView();
+        }
+        break;
       }
-    },
-    [setTheme, notify],
-  );
+      case 'open-project':
+        closeTerminal();
+        window.location.href = `/projects/${encodeURIComponent(action.slug)}`;
+        break;
+      case 'link':
+        if (action.external) window.open(action.href, '_blank', 'noopener,noreferrer');
+        else window.location.href = action.href;
+        break;
+      case 'set-theme':
+        setTheme(action.id);
+        break;
+      case 'focus-terminal':
+        openTerminal();
+        break;
+      default:
+        break;
+    }
+  }, [openTerminal, closeTerminal, projectSlug, setTheme]);
 }

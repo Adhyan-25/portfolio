@@ -1,118 +1,76 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Star } from 'lucide-react';
-import { profile } from '../../data/profile.js';
-import ThemeSwitcher from '../layout/ThemeSwitcher.jsx';
-import ScrollReveal from './ScrollReveal.jsx';
+import ProjectCover from './ProjectCover.jsx';
 import ProjectDetail from './ProjectDetail.jsx';
 import ProjectReadme from './ProjectReadme.jsx';
 
-const previewProjects = new Set(['halo', 'apiguard', 'guidehub', 'magicmarket']);
+export default function ProjectPage({ project }) {
+  const [previewOpen, setPreviewOpen] = useState(false);
 
-function LandingPreview({ project }) {
-  const [imageFailed, setImageFailed] = useState(false);
-
-  return (
-    <section className="project-page__preview" aria-labelledby="project-preview-title">
-      <div className="project-page__section-heading">
-        <h2 id="project-preview-title">Desktop preview</h2>
-      </div>
-      {previewProjects.has(project.slug) && !imageFailed ? (
-        <img
-          className="project-page__screenshot"
-          src={`/project-previews/${project.slug}.webp`}
-          width={960}
-          height={600}
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          alt={`${project.title} desktop landing page screenshot`}
-          onError={() => setImageFailed(true)}
-        />
-      ) : (
-        <p className="project-page__preview-fallback">
-          No landing page screenshot available.{' '}
-          <a href={project.links.demo} target="_blank" rel="noopener noreferrer">Open the live site</a>.
-        </p>
-      )}
-    </section>
-  );
-}
-
-export default function ProjectPage({ project, onHome, theme, onThemeChange }) {
   if (!project) {
     return (
-      <div className="project-page project-page--missing">
-        <a className="btn" href="/" onClick={(event) => { event.preventDefault(); onHome(); }}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          Back to portfolio
-        </a>
+      <div className="container project-page--missing">
         <h1>Project not found</h1>
         <p className="dim">That project page is no longer available.</p>
+        <a className="btn btn--primary" href="/#projects"><ArrowLeft size={16} aria-hidden="true" /> Back to projects</a>
       </div>
     );
   }
 
   return (
-    <div className="project-page">
-      <header className="site-header project-page__header">
-        <div className="container project-page__header-inner">
-          <a className="brand" href="/" onClick={(event) => { event.preventDefault(); onHome(); }}>
-            <span className="brand__name">{profile.name}</span>
-          </a>
-          <div className="project-page__header-actions">
-            <a className="btn btn--small btn--ghost project-page__back" aria-label="All projects" href="/" onClick={(event) => { event.preventDefault(); onHome(); }}>
-              <ArrowLeft size={15} aria-hidden="true" />
-              <span>All projects</span>
-            </a>
-            <ThemeSwitcher theme={theme} onChange={onThemeChange} />
-          </div>
-        </div>
-      </header>
-
-      <main className="project-page__main">
-        <div className="container">
-          <ScrollReveal as="section" className="project-page__intro">
-            <p className="section__prompt"><span className="section__sigil">$</span> project details / {project.slug}</p>
-            <div className="project-page__title-row">
-              <div>
-                <p className="project-page__eyebrow">{project.categories?.join(' / ')}</p>
-                <h1>{project.title}</h1>
-                {project.subtitle && <p className="project-page__subtitle">{project.subtitle}</p>}
-              </div>
-              {project.status && <span className="badge">{project.status}</span>}
-            </div>
+    <article className="project-page">
+      <header className="project-page__intro">
+        <div className={`container project-page__lead${project.coverAlt ? ' project-page__lead--visual' : ''}`}>
+          <div>
+            <h1>{project.title}</h1>
+            {project.subtitle && <p className="project-page__subtitle">{project.subtitle}</p>}
             <p className="project-page__description">{project.description}</p>
-            {project.highlight && <p className="project__highlight">{project.highlight}</p>}
             <ul className="project__links">
-              {Object.entries(project.links || {}).map(([key, url]) => (
+              {Object.entries(project.links ?? {}).map(([key, url]) => (
                 <li key={key}>
-                  <a className="btn btn--small" href={url} target="_blank" rel="noopener noreferrer">
-                    <ArrowUpRight size={15} aria-hidden="true" />
+                  <a className={`btn${key === 'demo' ? ' btn--primary' : ' btn--ghost'}`} href={url} target="_blank" rel="noopener noreferrer">
                     <span>{key === 'repo' ? 'Source code' : key === 'demo' ? 'Open live site' : key}</span>
+                    <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 </li>
               ))}
-            {project.links?.repo && (
-              <li>
-                <a className="btn btn--small" href={`${project.links.repo}/stargazers`} target="_blank" rel="noopener noreferrer">
-                  <Star size={15} aria-hidden="true" />
-                  <span>Star repo</span>
-                </a>
-              </li>
-            )}
+              {project.links?.repo && (
+                <li>
+                  <a className="btn btn--ghost" href={`${project.links.repo}/stargazers`} target="_blank" rel="noopener noreferrer">
+                    <span>View stargazers</span><Star size={15} aria-hidden="true" />
+                  </a>
+                </li>
+              )}
             </ul>
-          </ScrollReveal>
-
-          {project.links?.demo && <LandingPreview key={project.slug} project={project} />}
-
-          <ScrollReveal as="section" className="project-page__overview" aria-labelledby="project-overview-title">
-            <h2 id="project-overview-title">Project overview</h2>
-            <ProjectDetail project={project} standalone />
-          </ScrollReveal>
-
-          {project.links?.repo && <ProjectReadme key={project.slug} project={project} />}
+          </div>
+          {project.coverAlt && <figure className="project-page__cover"><ProjectCover project={project} loading="eager" sizes="(max-width: 53rem) 90vw, 41vw" /></figure>}
         </div>
-      </main>
-    </div>
+      </header>
+
+      <div className="container project-page__main">
+        {project.links?.demo && (
+          <section className="project-page__preview" aria-labelledby="project-preview-title">
+            <div className="project-page__section-heading">
+              <h2 id="project-preview-title">Live preview</h2>
+              <button className="btn btn--ghost" type="button" aria-expanded={previewOpen} aria-controls="project-preview"
+                onClick={() => setPreviewOpen(!previewOpen)}>
+                {previewOpen ? 'Hide embedded demo' : 'Load embedded demo'}
+              </button>
+            </div>
+            <div id="project-preview" className="project-page__frame-wrap" hidden={!previewOpen}>
+              {previewOpen && <iframe className="project-page__frame" src={project.links.demo} title={`${project.title} live preview`}
+                allow="clipboard-read; clipboard-write" referrerPolicy="strict-origin-when-cross-origin" />}
+            </div>
+          </section>
+        )}
+
+        <section className="project-page__overview" aria-labelledby="project-overview-title">
+          <h2 id="project-overview-title">Project overview</h2>
+          <ProjectDetail project={project} />
+        </section>
+
+        {project.links?.repo && <ProjectReadme project={project} />}
+      </div>
+    </article>
   );
 }

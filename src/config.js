@@ -8,12 +8,8 @@ export const config = {
     maxOutputTicks: 160, // cap React updates while keeping short output character-by-character
   },
 
-  // Loading page on first visit
-  boot: {
-    steps: ['loading profile', 'loading projects', 'starting terminal'],
-    stepMs: 340, // time between steps
-    finishDelayMs: 350,
-  },
+  // Show the pixel loader, then send the assembled sprite into the navigation mark.
+  boot: { showMs: 3000, exitMs: 580, skipMs: 340 },
 
   // Category filter buttons appear only once there are at least this many projects.
   projects: { filterMinCount: 5 },
