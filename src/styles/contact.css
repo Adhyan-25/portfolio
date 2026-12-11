@@ -19,9 +19,7 @@
 }
 .contact__email:hover, #contact .contact__social a:hover { color: #f3d28d; }
 .contact__email svg { flex: none; }
-#contact .btn, #contact .contact__social a { color: var(--deep-surface-ink); }
-#contact .btn { border-color: var(--deep-surface-line); }
-#contact .btn:hover { border-color: #f3d28d; }
+#contact .contact__social a { color: var(--deep-surface-ink); }
 
 #contact .section__body { padding-top: 0.35rem; }
 #contact .contact__social { margin-top: 0.65rem; }

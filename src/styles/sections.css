@@ -50,6 +50,69 @@
   background: color-mix(in srgb, var(--surface) 82%, var(--accent));
   border-color: color-mix(in srgb, var(--border) 58%, var(--accent));
 }
+/* Unboxed milestone entries share one anchored timeline. */
+.education-timeline {
+  --education-gap: clamp(1.25rem, 2.7vw, 2.2rem);
+  --education-rail: clamp(1.15rem, 2.5vw, 1.85rem);
+  --education-dot-top: calc(clamp(1.08rem, 1.8vw, 1.46rem) * 0.635 - var(--education-dot-size) / 2);
+  --education-dot-size: 0.57rem;
+  --education-line: color-mix(in srgb, var(--accent) 42%, var(--border));
+  gap: var(--education-gap);
+  list-style: none;
+  padding-inline-start: var(--education-rail);
+}
+
+.education-timeline__step { position: relative; }
+
+.education-timeline__step::before,
+.education-timeline__step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block-start: var(--education-dot-top);
+  pointer-events: none;
+}
+
+.education-timeline__step::before {
+  z-index: 1;
+  inset-inline-start: calc(-1 * var(--education-rail));
+  width: var(--education-dot-size);
+  aspect-ratio: 1;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.education-timeline__step:first-child::before { background: var(--accent); }
+
+.education-timeline__step:not(:last-child)::after {
+  inset-block-start: calc(var(--education-dot-top) + var(--education-dot-size) / 2);
+  inset-inline-start: calc(-1 * var(--education-rail) + (var(--education-dot-size) - 1px) / 2);
+  width: 1px;
+  height: calc(100% + var(--education-gap));
+  background: var(--education-line);
+}
+
+.education-timeline .story-card,
+.education-timeline .story-card.story-card--milestone {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.education-timeline .story-card__heading svg { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .home-story .education-timeline .story-card:hover {
+    background: transparent;
+    box-shadow: none;
+    scale: none;
+  }
+  .education-timeline .story-card:hover h3 { color: var(--accent); }
+}
+
 .story-card__heading { display: flex; align-items: flex-start; gap: 0.65rem; }
 .story-card__heading svg { flex: none; color: var(--accent); margin-top: 0.13rem; }
 .story-card__heading h3 { font-size: clamp(1.08rem, 1.8vw, 1.46rem); line-height: 1.27; text-wrap: balance; }

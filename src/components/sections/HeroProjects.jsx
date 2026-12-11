@@ -139,9 +139,9 @@ export default function HeroProjects({ introReady }) {
         <a
           className="hero-projects__link"
           href={`/projects/${project.slug}`}
-          aria-label={`Explore ${project.title}: ${project.subtitle}`}
+          aria-label={`Explore ${project.title}`}
         >
-          <div className="hero-projects__stage" data-project={project.slug}>
+          <div className="hero-projects__stage" data-project={project.slug} data-transition={previous !== null}>
             <div className="hero-projects__image">
               <div className="hero-projects__titlebar" aria-hidden="true">
                 <span />
@@ -176,18 +176,7 @@ export default function HeroProjects({ introReady }) {
             </div>
           </div>
           <div className="hero-projects__caption">
-            <div className="hero-projects__caption-copy">
-              <div>
-                <h2>{project.title}</h2>
-                <p>{project.subtitle}</p>
-              </div>
-              {previews.map((item) => (
-                <div key={item.slug} className="hero-projects__caption-size" aria-hidden="true">
-                  <span>{item.title}</span>
-                  <span>{item.subtitle}</span>
-                </div>
-              ))}
-            </div>
+            <h2>{project.title}</h2>
             <ArrowRight size={22} strokeWidth={1.7} aria-hidden="true" />
           </div>
         </a>

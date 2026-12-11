@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { projects } from '../../data/projects.js';
 import ProjectCover from './ProjectCover.jsx';
+import { PixelHeadingText } from '../sections/PixelTitle.jsx';
 
 const featured = projects.filter((project) => project.featured && project.coverAlt);
 const archive = projects.filter((project) => !featured.includes(project));
@@ -117,7 +118,7 @@ export default function FeaturedProjects() {
     <section id="projects" className="home-projects" aria-labelledby="projects-title">
       <div className="container wrap">
         <div className="home-projects__heading">
-          <h2 id="projects-title">Selected work</h2>
+          <h2 id="projects-title"><PixelHeadingText text="Highlights" className="section-title-text" /></h2>
           <p>What I built and how it works, from AI model routing to onboarding in an unfamiliar codebase.</p>
         </div>
 
@@ -139,7 +140,6 @@ export default function FeaturedProjects() {
                     <span>{project.technologies.slice(0, 2).join(' · ')}</span>
                   </div>
                   <h3><a className="work-card__case" href={projectUrl(project)} aria-label={`Read ${project.title} case study`}><span>{project.title}</span></a></h3>
-                  <p className="work-card__subtitle">{project.subtitle}</p>
                   {project.features?.[0] && <p>{project.features[0].plain}</p>}
                   <ul className="work-card__links">
                     <li aria-hidden="true"><span className="work-card__label">Case study <ArrowRight size={16} /></span></li>
@@ -173,7 +173,6 @@ export default function FeaturedProjects() {
                       <div className="project-archive__body">
                         <div className="project-archive__meta"><span>{project.status ?? 'Project'}</span><ArrowRight size={16} aria-hidden="true" /></div>
                         <strong>{project.title}</strong>
-                        <span>{project.subtitle}</span>
                       </div>
                     </a>
                     <div className="project-archive__links">

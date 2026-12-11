@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 const cards = '.hero-projects, .work-card, .work-story__stage, .project-archive a, .feature, .interest-panel, .project-page__cover, .arch, .demo';
-const headings = 'main h1, main h2, .work-card h3';
+const headings = 'main h1, main h2:not(.section__title, #projects-title), .work-card h3';
 
 export function useCursorMotion() {
   useEffect(() => {

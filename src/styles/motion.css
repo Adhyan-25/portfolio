@@ -9,6 +9,9 @@
   pointer-events: none;
 }
 
+/* A grid heading's timeline follows its text, not the height of adjacent copy. */
+.home-story .section:not(.section--story) .section__title { align-self: start; }
+
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   ::view-transition-old(root) { animation: page-out 340ms ease both; }
@@ -49,8 +52,25 @@
       .section:not(.section--story) .section__title, .about .prose, .about__interests > :is(h3, ul, .interest-panel),
       .contact__primary, .contact__social > li, .story-card) {
       animation: editorial-reveal 1s linear both;
-      animation-timeline: view(block 8% 7%);
+      animation-timeline: view(block calc(var(--header-h) + 2rem) 2.5rem);
       animation-range: entry 0% exit 100%;
+    }
+    /* Text-only reading beats move more, and settle near the viewport edge. */
+    .home-story :is(.home-projects__heading, .section:not(.section--story) .section__title,
+      .about .prose, .about__interests > :is(h3, ul, .interest-panel), .contact__primary, .contact__social > li, .story-card),
+    .home-story .work-story :is(.work-card__chapter, .work-card__case > span, .work-card__body > p) {
+      animation: editorial-text-reveal 1s linear both;
+      animation-timeline: view(block calc(var(--header-h) + 2rem) 2.5rem);
+      animation-range: entry 0% exit 100%;
+    }
+    /* Let the headline enter the reading area before revealing its copy. */
+    .home-story :is(.home-projects__heading, .section:not(.section--story) .section__title) {
+      animation: chapter-title-reveal 1s linear both;
+      animation-timeline: view(block calc(var(--header-h) + 1.5rem) clamp(4.5rem, 15vh, 8rem));
+      animation-range: entry 0% exit 100%;
+    }
+    .home-story #about .prose {
+      animation-timeline: view(block calc(var(--header-h) + 2rem) clamp(5rem, 23vh, 12rem));
     }
     .home-story .hero__layout {
       animation: home-intro-departure 1s linear both;
@@ -59,7 +79,7 @@
     }
     .home-story .section--story {
       view-timeline-name: --story-chapter;
-      view-timeline-inset: 8% 7%;
+      view-timeline-inset: calc(var(--header-h) + 2rem) 2.5rem;
     }
     .home-story .section--story .section__title {
       animation: story-heading-reveal 1s linear both;
@@ -102,33 +122,73 @@
   22%, 78% { opacity: 1; translate: 0 0; }
   100% { opacity: var(--editorial-edge-opacity, 0.12); translate: 0 -1.5rem; }
 }
+/* Keep a full-opacity reading plateau instead of fading while the text is read. */
+@keyframes editorial-text-reveal {
+  0% {
+    opacity: var(--section-reveal-edge, 0.04);
+    translate: 0 var(--section-reveal-lift, 2.75rem);
+    animation-timing-function: cubic-bezier(0.21, 0.73, 0.29, 1);
+  }
+  14% { opacity: 1; translate: 0 0; }
+  86% { opacity: 1; translate: 0 0; animation-timing-function: cubic-bezier(0.7, 0, 0.79, 0.27); }
+  100% {
+    opacity: var(--section-reveal-edge, 0.04);
+    translate: 0 calc(-1 * var(--section-reveal-lift, 2.75rem));
+  }
+}
 @keyframes home-intro-departure {
   from { opacity: 1; translate: 0 0; }
   to { opacity: var(--editorial-edge-opacity, 0.18); translate: 0 -1.25rem; }
 }
+@keyframes chapter-title-reveal {
+  0% { opacity: 0; translate: 0 var(--chapter-title-lift, 4rem); animation-timing-function: cubic-bezier(0.32, 0.1, 0.32, 1); }
+  24% { opacity: 1; translate: 0 0; }
+  82% { opacity: 1; translate: 0 0; animation-timing-function: cubic-bezier(0.62, 0, 0.78, 0.6); }
+  100% { opacity: 0; translate: 0 calc(-1 * var(--chapter-title-lift, 4rem)); }
+}
 @keyframes story-heading-reveal {
-  0% { opacity: var(--editorial-edge-opacity, 0.18); translate: 0 1.15rem; }
+  0% {
+    opacity: 0;
+    translate: 0 var(--chapter-title-lift, 4rem);
+    animation-timing-function: cubic-bezier(0.21, 0.73, 0.29, 1);
+  }
   9%, 91% { opacity: 1; translate: 0 0; }
-  100% { opacity: var(--editorial-edge-opacity, 0.18); translate: 0 -1.15rem; }
+  100% {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--chapter-title-lift, 4rem));
+  }
 }
 @keyframes home-footer-arrival {
   from { opacity: var(--editorial-edge-opacity, 0.26); translate: 0 0.85rem; }
   to { opacity: 1; translate: 0 0; }
 }
+@keyframes home-contact-arrival {
+  from { opacity: var(--section-reveal-edge, 0.04); translate: 0 var(--section-reveal-lift, 2.75rem); }
+  to { opacity: 1; translate: 0 0; }
+}
 @keyframes line-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 @media (max-width: 42rem) {
-  /* Keep phone text legible during edge movement, not only at rest. */
-  :root { --editorial-edge-opacity: 1; }
+  /* Keep the reading plateau wide on phones, with smaller travel at the edge. */
+  :root {
+    --editorial-edge-opacity: 1;
+    --section-reveal-edge: 0.06;
+    --section-reveal-lift: 2rem;
+    --chapter-title-lift: 3rem;
+  }
+}
+
+@media (max-width: 53rem) {
   @media (prefers-reduced-motion: no-preference) {
-    /* Phone headings are not sticky, so follow their own visible edges. */
+    /* Nonsticky headings follow their own visible edges. */
     .home-story .section--story .section__title {
-      animation-timeline: view(block 8% 7%);
+      animation: chapter-title-reveal 1s linear both;
+      animation-timeline: view(block calc(var(--header-h) + 1.5rem) clamp(4.5rem, 15vh, 8rem));
       animation-range: entry 0% exit 100%;
     }
     /* The final contact rows settle even when the page ends before center. */
     .home-story #contact :is(.contact__primary, .contact__social > li):not(:focus-visible, :has(:focus-visible)) {
-      animation-name: home-footer-arrival;
+      animation-name: home-contact-arrival;
       animation-timeline: view();
       animation-range: entry 0% entry 96%;
     }
@@ -203,6 +263,13 @@
     [data-editorial-edge] { opacity: var(--editorial-edge-opacity, 0.25); }
     [data-editorial-edge='top'] { transform: translateY(-1.1rem); }
     [data-editorial-edge='bottom'] { transform: translateY(1.1rem); }
+    [data-editorial-text][data-editorial-edge] { opacity: var(--section-reveal-edge, 0.04); }
+    [data-editorial-text][data-editorial-edge='top'] { transform: translateY(calc(-1 * var(--section-reveal-lift, 2.75rem))); }
+    [data-editorial-text][data-editorial-edge='bottom'] { transform: translateY(var(--section-reveal-lift, 2.75rem)); }
+    [data-editorial-title][data-editorial-edge] { opacity: 0; }
+    [data-editorial-title][data-editorial-edge='top'] { transform: translateY(calc(-1 * var(--chapter-title-lift, 4rem))); }
+    [data-editorial-title][data-editorial-edge='bottom'] { transform: translateY(var(--chapter-title-lift, 4rem)); }
     [data-editorial-edge]:is(:focus, :focus-within), .work-card:focus-within [data-editorial-edge] { opacity: 1; transform: none; }
+    [data-editorial-edge]:is(:focus, :focus-within) { transition-duration: 0s; }
   }
 }

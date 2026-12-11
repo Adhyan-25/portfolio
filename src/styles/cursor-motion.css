@@ -34,7 +34,7 @@
   }
   [data-cursor-card]::after { opacity: 1 !important; }
 
-  :is(main h1, main h2, .work-card h3) {
+  :is(main h1, main h2:not(:where(.section__title, #projects-title)), .work-card h3) {
     background-image: linear-gradient(90deg, transparent, var(--accent), transparent);
     background-position: clamp(0px, calc(var(--spot-x, 0px) - 2rem), 100%) 100%;
     background-repeat: no-repeat;
@@ -44,27 +44,28 @@
   #contact [data-cursor-heading] {
     background-image: linear-gradient(90deg, transparent, #edc36f, transparent);
   }
-  :is(main h1, main h2, .work-card h3)[data-cursor-heading] {
+  :is(main h1, main h2:not(:where(.section__title, #projects-title)), .work-card h3)[data-cursor-heading] {
     background-size: clamp(2.8rem, 19%, 5.1rem) 0.14rem;
   }
 }
 
 /* Grow homepage text without shifting layout or overriding scroll motion. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :where(main:has(.hero)) :is(h1, h2, h3, p, dt, .story-card__skills li, .tag, .hero__foot > span) {
+  :where(main:has(.hero)) :is(h2:not(:where(.section__title, #projects-title)), h3, p, dt, .story-card__skills li, .tag, .hero__foot > span):not(.hero-projects__caption :is(h2, p)) {
     transform-origin: center;
     transition: scale 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background-size 230ms cubic-bezier(0.16, 1, 0.3, 1);
   }
-  :where(main:has(.hero)) :is(h1, h2, h3, p, dt, .story-card__skills li, .tag, .hero__foot > span):is(:hover, :focus-within) {
+  :where(main:has(.hero)) :is(h2:not(:where(.section__title, #projects-title)), h3, p, dt, .story-card__skills li, .tag, .hero__foot > span):not(.hero-projects__caption :is(h2, p)):is(:hover, :focus-within) {
     scale: 1.08;
   }
+  .home-story .hero__role { transform-origin: left center; }
   :where(body:has(.hero)) :is(.brand > span:last-child, .header-tool--terminal > span, .nav-desktop a, .mobile-menu a, .site-footer a,
-    .hero__actions .btn, .hero__foot a, .hero-projects__picker button, .contact__email, .contact__social a) {
+    .hero__actions .btn, .hero-projects__picker button, .contact__email, .contact__social a) {
     transform-origin: center;
     transition: scale 160ms cubic-bezier(0.2, 0.8, 0.2, 1), color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   }
   :where(body:has(.hero)) :is(.brand, .header-tool--terminal):is(:hover, :focus-visible) > span:last-child,
-  :where(body:has(.hero)) :is(.nav-desktop a, .mobile-menu a, .site-footer a, .hero__actions .btn, .hero__foot a,
+  :where(body:has(.hero)) :is(.nav-desktop a, .mobile-menu a, .site-footer a, .hero__actions .btn,
     .hero-projects__picker button, .contact__email, .contact__social a):is(:hover, :focus-visible):not(:active) {
     scale: 1.08;
   }
@@ -72,7 +73,6 @@
 
 /* Enlarge visible content, never the sticky frame or stretched case-link hit area. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .home-story .hero__name-motion:is(:hover, :focus-within) h1,
   .home-story .work-story .work-card__case:is(:hover, :focus-visible) > span,
   .home-story .project-archive__cover:is(:hover, :focus-visible) .project-archive__body > strong,
   .home-story .project-archive > summary:is(:hover, :focus-visible) > span:first-child,
@@ -100,8 +100,18 @@
   .home-story .work-card:has(.work-card__case:is(:hover, :focus-visible)) .work-preview-window {
     scale: 1.04;
   }
+}
 
-  .home-story .project-archive__cover:is(:hover, :focus-visible) .project-archive__visual img {
-    transform: scale(1.045);
+/* Scale the entire Skills/Education card, not individual labels inside it. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-story .story-card {
+    transition: scale 190ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 180ms ease, box-shadow 180ms ease, opacity 240ms ease-out, transform 240ms ease-out;
+  }
+
+  .home-story .story-card:hover { scale: 1.035; }
+  .home-story .story-card:hover :is(h3, p, li) { scale: none; }
+
+  @media (min-width: 53.01rem) {
+    .home-story .story-card:hover { scale: 1.055; }
   }
 }

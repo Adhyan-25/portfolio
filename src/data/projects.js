@@ -206,7 +206,8 @@ export const projects = [
   },
   {
     slug: 'apiguard',
-    coverAlt: 'APIGuard dashboard with a loaded API spec and populated dependency graph',
+    coverHeight: 589,
+    coverAlt: 'Current APIGuard dashboard after a demo audit, with the pixel-art banner, dependency graph, and populated event stream',
     title: 'APIGuard',
     subtitle: 'API authorization scanner and security dashboard',
     status: 'Live demo',

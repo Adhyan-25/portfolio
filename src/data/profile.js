@@ -60,5 +60,10 @@ export const profile = {
       value: '@adhyannegi_',
       href: 'https://www.instagram.com/adhyannegi_/',
     },
+    x: {
+      label: 'X',
+      value: '@Df3lt_',
+      href: 'https://x.com/Df3lt_',
+    },
   },
 };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Star } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import ProjectCover from './ProjectCover.jsx';
 import ProjectDetail from './ProjectDetail.jsx';
 import ProjectReadme from './ProjectReadme.jsx';
@@ -34,13 +34,6 @@ export default function ProjectPage({ project }) {
                   </a>
                 </li>
               ))}
-              {project.links?.repo && (
-                <li>
-                  <a className="btn btn--ghost" href={`${project.links.repo}/stargazers`} target="_blank" rel="noopener noreferrer">
-                    <span>View stargazers</span><Star size={15} aria-hidden="true" />
-                  </a>
-                </li>
-              )}
             </ul>
           </div>
           {project.coverAlt && <figure className="project-page__cover"><ProjectCover project={project} loading="eager" sizes="(max-width: 53rem) 90vw, 41vw" /></figure>}

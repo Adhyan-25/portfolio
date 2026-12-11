@@ -1,6 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
 import { profile } from '../../data/profile.js';
-import CopyButton from '../ui/CopyButton.jsx';
 import Section from './Section.jsx';
 
 export default function Contact() {
@@ -9,7 +8,6 @@ export default function Contact() {
     <Section id="contact" title="Get in touch">
       <div className="contact__primary">
         <a className="contact__email" href={email.href}>{email.value} <ArrowUpRight size={21} aria-hidden="true" /></a>
-        <CopyButton value={email.value} what="email address" />
       </div>
       <ul className="contact__social">
         {Object.values(socials).map((item) => (

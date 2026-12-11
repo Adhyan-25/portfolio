@@ -100,3 +100,27 @@
   .home-story-nav__menu a { justify-content: flex-start; padding-inline: 0.7rem; }
   .home-story-nav__menu a::after { margin-inline: 0; inset-inline-start: 0.7rem; }
 }
+
+/* Section display type uses the same localized pixel brush as the name. */
+.home-story .pixel-heading-text {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.27em;
+  row-gap: 0.12em;
+  max-inline-size: 100%;
+  min-block-size: 0.91em;
+  touch-action: pan-y pinch-zoom;
+}
+.home-story .pixel-heading-word {
+  display: block;
+  flex: 0 1 auto;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: 0.76em;
+  overflow: visible;
+  fill: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-story .pixel-heading-tile { transition: translate 150ms cubic-bezier(0.2, 0.72, 0.27, 1); }
+}
