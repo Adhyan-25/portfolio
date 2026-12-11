@@ -42,9 +42,9 @@ export default function Navigation({ onOpenPalette, theme, onThemeChange, onHome
       <div className="container site-header__inner">
         <a className="brand" href="#top" onClick={(event) => { event.preventDefault(); close(); onHome(); }}>
           <span className="brand__name">
-            {profile.handle}@{profile.host}
+            {profile.name}
           </span>
-          <span className="brand__version">{profile.version}</span>
+          <span className="brand__version">Portfolio</span>
         </a>
 
         <nav className="nav-desktop" aria-label="Primary">
@@ -57,8 +57,8 @@ export default function Navigation({ onOpenPalette, theme, onThemeChange, onHome
             type="button"
             className="btn btn--small btn--ghost"
             onClick={onOpenPalette}
-            aria-label={`Open command palette (${MOD_KEY} K)`}
-            title={`Command palette (${MOD_KEY} K)`}
+            aria-label={`Search portfolio (${MOD_KEY} K)`}
+            title={`Search portfolio (${MOD_KEY} K)`}
           >
             <Search size={16} aria-hidden="true" />
             <span className="wide-only">Search</span>

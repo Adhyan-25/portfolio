@@ -19,7 +19,6 @@ import Contact from './components/sections/Contact.jsx';
 import Education from './components/sections/Education.jsx';
 import Hero from './components/sections/Hero.jsx';
 import Skills from './components/sections/Skills.jsx';
-import BootScreen, { shouldSkipBoot } from './components/ui/BootScreen.jsx';
 import CommandPalette from './components/ui/CommandPalette.jsx';
 import GlobalPointerGlow from './components/ui/GlobalPointerGlow.jsx';
 import ScrollProgress from './components/ui/ScrollProgress.jsx';
@@ -39,8 +38,6 @@ function projectSlugFromPath(pathname) {
 export default function App() {
   const { theme, setTheme } = useTheme();
   const { message: toast, notify } = useToast();
-  const [booted, setBooted] = useState(shouldSkipBoot);
-  const [selectedSlug, setSelectedSlug] = useState(null);
   const [projectPageSlug, setProjectPageSlug] = useState(() => projectSlugFromPath(window.location.pathname));
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [themeTransitioning, setThemeTransitioning] = useState(false);
@@ -48,7 +45,7 @@ export default function App() {
   const transitionSequence = useRef(0);
   const desiredTheme = useRef(theme);
 
-  const performAction = useSiteActions({ setTheme, notify, setSelectedSlug });
+  const performAction = useSiteActions({ setTheme, notify });
   const paletteItems = useMemo(buildPaletteItems, []);
   const projectPage = projects.find((project) => project.slug === projectPageSlug);
 
@@ -139,7 +136,6 @@ export default function App() {
     return performAction(action);
   }, [performAction, switchTheme]);
 
-  const finishBoot = useCallback(() => setBooted(true), []);
   const openPalette = useCallback(() => setPaletteOpen(true), []);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
   const openProjectPage = useCallback((slug) => {
@@ -157,24 +153,26 @@ export default function App() {
     } else {
       window.history.replaceState(null, '', '/');
     }
-    setBooted(true);
-    setSelectedSlug(null);
     setPaletteOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [projectPageSlug]);
-  const focusTerminal = useCallback(() => perform({ type: 'focus-terminal' }), [perform]);
-  const onPaletteSelect = useCallback((item) => perform(item.action), [perform]);
+  const onPaletteSelect = useCallback((item) => {
+    if (item.action.type === 'open-project') return openProjectPage(item.action.slug);
+    return perform(item.action);
+  }, [openProjectPage, perform]);
   const changeTheme = useCallback((origin) => {
     const id = desiredTheme.current === 'dark' ? 'light' : 'dark';
     return perform({ type: 'set-theme', id, origin });
   }, [perform]);
 
-  useGlobalShortcuts({ enabled: booted, onOpenPalette: openPalette, onFocusTerminal: focusTerminal });
+  useGlobalShortcuts({ onOpenPalette: openPalette });
 
   useEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = 'manual';
-    window.scrollTo(0, 0);
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
     return () => { window.history.scrollRestoration = previousRestoration; };
   }, []);
 
@@ -191,7 +189,6 @@ export default function App() {
     <>
       <ScrollProgress />
       <GlobalPointerGlow />
-      {!booted && !projectPageSlug && <BootScreen onDone={finishBoot} />}
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -202,7 +199,7 @@ export default function App() {
           <ProjectPage project={projectPage} onHome={restartHome} theme={theme} onThemeChange={changeTheme} />
         ) : (
           <>
-            <Hero theme={theme} active={booted} onAction={perform} />
+            <Hero onOpenProject={openProjectPage} />
             <FeaturedProjects
               onOpenProject={openProjectPage}
             />

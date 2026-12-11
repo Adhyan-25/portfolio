@@ -8,14 +8,14 @@ export default function Footer() {
         <p className="site-footer__signoff">Thanks for stopping by.</p>
         <div className="site-footer__row">
           <p className="dim site-footer__hint">
-            Shortcuts: press / for the terminal, {MOD_KEY} K for the command palette.
+            Search the portfolio with {MOD_KEY} K.
           </p>
         </div>
         <div className="site-footer__row">
           <p>
             © {new Date().getFullYear()} {profile.name}
           </p>
-          <p className="dim">{profile.version}. Built with React and Vite.</p>
+          <p className="dim">Built with React and Vite.</p>
         </div>
       </div>
     </footer>

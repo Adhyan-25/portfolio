@@ -1,0 +1,174 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.hero__wash {
+  position: absolute;
+  inset: -2.5rem -5% -3.75rem;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 78% 20%, color-mix(in srgb, var(--green) 20%, transparent), transparent 50%),
+    radial-gradient(ellipse at 35% 65%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent 55%),
+    linear-gradient(155deg, transparent 45%, color-mix(in srgb, var(--surface-2) 90%, transparent));
+}
+
+.hero__layout {
+  display: grid;
+  gap: clamp(1.8rem, 5vw, 5rem);
+  align-items: center;
+  padding-top: clamp(2.75rem, 7vw, 7.5rem);
+  padding-bottom: clamp(2.75rem, 7.5vw, 7.5rem);
+}
+
+.hero__role,
+.hero__project-label {
+  color: var(--green-bright);
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+}
+
+.hero h1 {
+  margin: 0.35rem 0 0;
+  max-width: 12ch;
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: clamp(3rem, 8.7vw, 7rem);
+  line-height: 0.98;
+  font-weight: 500;
+  letter-spacing: -0.052em;
+  text-wrap: balance;
+  transform: none;
+}
+
+.hero__intro {
+  margin-top: clamp(0.85rem, 2vw, 1.45rem);
+  max-width: 38ch;
+  color: var(--dim);
+  font-family: var(--serif);
+  font-size: clamp(1.09rem, 2.25vw, 1.45rem);
+  line-height: 1.5;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1rem;
+  margin-top: clamp(0.95rem, 3vw, 1.7rem);
+}
+
+.hero__primary,
+.hero__secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  color: var(--green-bright);
+  font-size: 0.83rem;
+}
+
+.hero__primary {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--green);
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--green) 12%, var(--surface));
+  text-decoration: none;
+}
+
+.hero__primary:hover { border-color: var(--green-bright); background: var(--surface-2); }
+.hero__secondary { text-underline-offset: 0.25em; }
+
+.hero__feature {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  margin-inline: 0.15rem 0.55rem;
+}
+
+.hero__feature::before {
+  content: '';
+  position: absolute;
+  inset: 0.4rem -0.55rem -0.55rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--green) 9%, var(--surface));
+  z-index: -1;
+  transform: rotate(1.8deg);
+  pointer-events: none;
+}
+
+.hero__project {
+  width: 100%;
+  display: block;
+  overflow: clip;
+  padding: 0;
+  color: var(--text);
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  background: var(--surface);
+  box-shadow: 0 0.8rem 2rem rgb(0 0 0 / 10%);
+  cursor: pointer;
+}
+
+.hero__project:hover,
+.hero__project:focus-visible {
+  transform: none;
+  border-color: var(--green);
+  color: var(--text);
+}
+
+.hero__project-art {
+  display: block;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.hero__project-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; }
+
+.hero__project-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.68rem 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.hero__project-label { display: block; font-size: 0.66rem; letter-spacing: 0.055em; }
+.hero__project-info strong { font: 600 1.35rem/1.2 var(--serif); }
+.hero__project-arrow {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--green-bright);
+}
+
+@media (min-width: 49rem) {
+  .hero__layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr); }
+  .hero__project-art { aspect-ratio: 16 / 10; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__copy { animation: hero-copy-enter 480ms cubic-bezier(.2,.65,.2,1) both; }
+  .hero__feature { animation: hero-feature-enter 540ms cubic-bezier(.2,.65,.2,1) both; }
+  .hero__wash { translate: 0 var(--hero-scroll-offset, 0px); }
+  @keyframes hero-copy-enter {
+    from { opacity: 0.82; transform: translateX(-0.6rem); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes hero-feature-enter {
+    from { opacity: 0.9; transform: perspective(1000px) translateX(0.65rem) rotateY(-4deg); }
+    to { opacity: 1; transform: none; }
+  }
+}

@@ -33,7 +33,6 @@ export function buildPaletteItems() {
       hint: t.description,
       action: { type: 'set-theme', id: t.id },
     })),
-    { id: 'focus-terminal', group: 'Terminal', label: 'Focus the terminal', hint: 'Shortcut: /', action: { type: 'focus-terminal' } },
   ];
 }
 

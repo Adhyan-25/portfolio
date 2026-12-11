@@ -1,48 +1,36 @@
-import Terminal from '../terminal/Terminal.jsx';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { profile } from '../../data/profile.js';
 
-const HOVER_SYMBOLS = ['+', '×', '{', '}', '/', '0', '1', '*', '>'];
-const CELL_SIZE = 22;
-
-export default function Hero({ theme, active, onAction }) {
-  const onPointerMove = (event) => {
-    if (
-      event.pointerType === 'touch'
-      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) return;
-
-    const hero = event.currentTarget;
-    if (event.target instanceof Element && event.target.closest('.terminal')) {
-      hero.dataset.hoverActive = 'false';
-      return;
-    }
-
-    const bounds = hero.getBoundingClientRect();
-    const column = Math.floor((event.clientX - bounds.left) / CELL_SIZE);
-    const row = Math.floor((event.clientY - bounds.top) / CELL_SIZE);
-    const cell = `${column}:${row}`;
-    if (hero.dataset.hoverCell === cell) {
-      if (hero.dataset.hoverActive !== 'true') hero.dataset.hoverActive = 'true';
-      return;
-    }
-
-    hero.dataset.hoverCell = cell;
-    hero.dataset.hoverActive = 'true';
-    hero.style.setProperty('--hero-grid-x', `${column * CELL_SIZE + CELL_SIZE / 2}px`);
-    hero.style.setProperty('--hero-grid-y', `${row * CELL_SIZE + CELL_SIZE / 2}px`);
-    hero.style.setProperty('--hero-glyph', `"${HOVER_SYMBOLS[(column * 7 + row * 11) % HOVER_SYMBOLS.length]}"`);
-  };
-
+export default function Hero({ onOpenProject }) {
   return (
-    <section
-      id="top"
-      className="hero"
-      aria-label="Introduction"
-      onPointerMove={onPointerMove}
-      onPointerLeave={(event) => { event.currentTarget.dataset.hoverActive = 'false'; }}
-    >
-      <span className="hero__glyph-reveal" aria-hidden="true" />
-      <div className="container">
-        <Terminal theme={theme} active={active} onAction={onAction} />
+    <section id="top" className="hero" aria-labelledby="hero-name">
+      <div className="hero__wash" aria-hidden="true" />
+      <div className="container hero__layout">
+        <div className="hero__copy">
+          <p className="hero__role">{profile.role}</p>
+          <h1 id="hero-name">{profile.name}</h1>
+          <p className="hero__intro">I build local-first AI tools, dependable APIs, and interfaces that make them easy to use.</p>
+          <div className="hero__actions">
+            <a className="hero__primary" href="#live-work">
+              View my work <ArrowDown size={17} aria-hidden="true" />
+            </a>
+            <a className="hero__secondary" href="#contact">Get in touch <ArrowUpRight size={16} aria-hidden="true" /></a>
+          </div>
+        </div>
+        <div className="hero__feature">
+          <button className="hero__project" type="button" onClick={() => onOpenProject('halo')}>
+            <span className="hero__project-art">
+              <img src={`${import.meta.env.BASE_URL}project-previews/halo.webp`} width="960" height="600" decoding="async" alt="" />
+            </span>
+            <span className="hero__project-info">
+              <span>
+                <span className="hero__project-label">Featured project</span>
+                <strong>HALO</strong>
+              </span>
+              <span className="hero__project-arrow" aria-hidden="true"><ArrowUpRight size={19} /></span>
+            </span>
+          </button>
+        </div>
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 # Adhyan Negi | Software Developer
 
-A responsive, static portfolio built with React, Vite, plain CSS and Lucide icons. It has a themed loading page, a working terminal simulation that types its output character by character, a data-driven project explorer, a responsive architecture diagram and a small local autocomplete demo (Trie-based prefix search). There is no backend, database, analytics or paid service, so it runs on free static hosting.
+A mobile-first portfolio built with React, Vite, plain CSS and Lucide icons. It opens with an editorial introduction and featured project, followed by a scroll-linked project stack, a project explorer, and a small local autocomplete demo. No paid service or animation framework is required.
 
 ## Tech stack
 
@@ -33,7 +33,7 @@ Content, settings, logic and presentation are kept apart, so most edits touch on
 public/
   images/profile.jpg      <- optional small photo (you add this)
 src/
-  config.js               <- typing speed, loading-page timing, storage keys
+  config.js               <- shared settings and storage keys
   App.jsx                 <- owns shared state and wires everything together
   data/                   <- CONTENT: edit these to change what the site says
     profile.js            name, contact details, about text, and education
@@ -44,10 +44,9 @@ src/
     themes.js             colour themes (colours live in styles/tokens.css)
   components/
     layout/               Navigation, SocialLinks, Footer, ThemeSwitcher, Toast
-    terminal/             Terminal (input, history), Entry (typing), Line, Prompt
     sections/             Section, About, Skills, Education, Interests, Contact
     projects/             ProjectExplorer, ProjectDetail, ArchitectureDiagram, AutocompleteDemo
-    ui/                   BootScreen, CommandPalette, CopyButton, Avatar
+    ui/                   CommandPalette, CopyButton, Avatar
   hooks/                  small reusable behaviours (theme, toast, shortcuts, typing...)
   utils/                  plain functions with no React: commands.js, urls.js, trie.js, palette.js ...
   styles/                 one CSS file per area; index.css sets the import order
@@ -60,15 +59,13 @@ Where to change things:
 | Change text, contact details or education | `src/data/profile.js` |
 | Add a project or skill | `src/data/projects.js`, `src/data/skills.js` |
 | Add or change interests and their details | `src/data/interests.js` |
-| Change typing speed, loading-page timing, or when project filters appear | `src/config.js` |
-| Add a terminal command | `src/utils/commands.js` (add to `COMMANDS`, `HELP_ROWS` and `handlers`) |
 | Add a command-palette action | `src/utils/palette.js` (and a new action type in `src/hooks/useSiteActions.js` if needed) |
 | Change colours | `src/styles/tokens.css` |
 | Add a nav section | create a component in `components/sections/`, render it in `App.jsx`, add it to `src/data/sections.js` |
 
 ## Edit profile and contact information
 
-Everything lives in `src/data/profile.js`: name, intro lines, about paragraphs, focus areas, education (newest first, including school) and the `contact` object (email, phone, GitHub, LinkedIn, Instagram). Each contact entry has a `value` (shown and copied) and an `href` (the link). Components and the terminal read these values, so you only change them in one place.
+Everything lives in `src/data/profile.js`: name, intro lines, about paragraphs, focus areas, education (newest first, including school) and the `contact` object (email, phone, GitHub, LinkedIn, Instagram). Each contact entry has a `value` (shown and copied) and an `href` (the link). Components read these values, so you only change them in one place.
 
 ## Add a project
 
@@ -76,7 +73,7 @@ Append an object to the array in `src/data/projects.js`, copying the shape of th
 
 ```js
 {
-  slug: 'my-new-project',          // used by `projects my-new-project` in the terminal
+  slug: 'my-new-project',          // used by the project detail URL
   title: 'My New Project',
   subtitle: 'One-line description',
   status: 'Experimental',          // optional badge
@@ -88,11 +85,11 @@ Append an object to the array in `src/data/projects.js`, copying the shape of th
 }
 ```
 
-The explorer, the filters and the `projects` terminal command pick it up automatically. Optional fields: `highlight` (what makes it stand out), `steps` (ordered "How it works" list), `notes`, `disclaimer`, `architecture` (same shape as the existing one), `demo: 'autocomplete'` and per-feature `status: 'implemented' | 'planned'` (shows a badge).
+The project explorer picks it up automatically. Optional fields: `highlight` (what makes it stand out), `steps` (ordered "How it works" list), `notes`, `disclaimer`, `architecture` (same shape as the existing one), `demo: 'autocomplete'` and per-feature `status: 'implemented' | 'planned'` (shows a badge).
 
 ## Interests and their details
 
-Edit `src/data/interests.js`. Each interest with a non-empty `details` list becomes a chip you can click to expand (and is printed by the `interests` terminal command). Interests with no details are shown as plain labels. Interests behave like tabs: click a chip to see its details (the first is open by default). A detail can have an `href` to become a link, as with the YouTube Music row. Entries marked `SAMPLE` in the file are placeholder wording: replace them, and add your half marathon best and the workout split you follow.
+Edit `src/data/interests.js`. Each interest with a non-empty `details` list becomes a chip you can click to expand. Interests with no details are shown as plain labels. Interests behave like tabs: click a chip to see its details (the first is open by default). A detail can have an `href` to become a link, as with the YouTube Music row. Entries marked `SAMPLE` in the file are placeholder wording: replace them, and add your half marathon best and the workout split you follow.
 
 ## Add skills
 
@@ -106,34 +103,11 @@ Edit `scripts/social-preview.svg` in Inkscape with Playfair Display and DM Sans 
 
 Put a small square image at `public/images/profile.jpg`. If the file does not exist, the photo is hidden with no broken-image icon and no empty frame.
 
-## Design notes
+## Design and motion
 
-The terminal is the hero; the rest of the page borrows from print so it does not feel repetitive:
+The introduction pairs an editorial headline with a single featured project. A subtle background parallax, layered card entrance and the scroll-linked project stack use CSS transforms, not an animation framework. Narrow and touch layouts scroll normally with smaller movements; reduced motion disables the effects.
 
-- **Two typefaces:** monospace for the interface (terminal, buttons, tags) and a system serif for reading text, headings and the contact line. Change the stacks with `--mono` and `--serif` in `src/styles/tokens.css`.
-- **Editorial sections:** on wide screens each section has a sticky heading column on the left (the `$ command` line under the title comes from `src/data/sections.js`). Projects and Education sit on a lighter band (`tone="alt"` on `Section`) so the page has rhythm.
-- **Skills** read like a table of contents, **Education** is a timeline, and **Contact** leads with one large email link.
-- **Details:** a brass second accent (`--accent-2`) for the drop cap and serif labels, and a faint dot grid behind the terminal that follows the theme colour.
-
-## Extra features
-
-- **Colour themes:** Green (default), Amber and Mono. Switch from the footer, the command palette, or the terminal (`theme amber`). The choice is remembered in the browser. To add a theme, add an entry to `src/data/themes.js` and a `:root[data-theme='<id>']` block in `src/styles/tokens.css`.
-- **Command palette:** press Ctrl+K (Cmd+K on Mac) or use the Search button in the header. Type to filter, arrow keys to move, Enter to run, Esc to close. It can jump to sections and projects, copy your email or phone, open your social links, change the theme and focus the terminal.
-- **Keyboard shortcut:** press `/` anywhere on the page to jump to the terminal input.
-- **Current section in the navigation:** the link for the section you are reading is highlighted as you scroll.
-
-## Loading page and typing effect
-
-- **Loading page:** shown once per browser session. Press any key or tap to skip.
-- **Typewriter output:** the terminal types the intro and every command's output with a block cursor. Press Enter, Esc or click the output to finish instantly. Both effects are switched off when the visitor has reduced motion enabled. To change the typing speed, edit `typing` in `src/config.js`.
-
-## Terminal commands
-
-`help`, `whoami`, `about`, `interests`, `skills`, `projects`, `projects <slug>`, `education`, `contact`, `theme [name]`, `ls`, `cat <file>`, `neofetch`, `clear`, `date`, `sudo hire-me`, `exit`.
-
-`ls` lists the files on the site (`about.md`, `projects/`, `skills.json`, `education.txt`, `contact.sh`, `interests.md`) and `cat about.md` (or `cat about`) opens one. The main commands are also always visible as tap-able buttons under the input, so nothing needs typing on a phone.
-
-Arrow up/down browse history, Tab completes commands, project slugs, theme names and file names (Tab only captures focus when there is something to complete), and `Ctrl+L` clears. Section headings on the page are drawn as shell commands (`$ cat about.md`); change them in `src/data/sections.js`. The terminal is a simulation: input is matched against a fixed allowlist, nothing is evaluated or executed, and output is rendered as escaped text. All sections can also be reached from the navigation without typing.
+Use Search or **Ctrl+K / Cmd+K** to jump to a section or project. The header theme toggle preserves the selected light or dark theme.
 
 ## Deploy
 
@@ -157,4 +131,3 @@ Use build command `npm run build` and publish directory `dist`.
 - **Photo does not appear:** the file must be exactly `public/images/profile.jpg`.
 - **GitHub Pages shows a 404 or old content:** confirm Pages source is set to GitHub Actions, wait for the workflow run to finish, and hard-refresh.
 - **Copy buttons do nothing:** clipboard access needs HTTPS or localhost. The app falls back to an older copy method when possible and shows "Copy failed" otherwise.
-- **Boot animation plays every visit:** it plays once per browser session and is skipped when reduced motion is enabled. Press any key or tap to skip it.

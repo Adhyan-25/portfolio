@@ -103,11 +103,11 @@ export default function FeaturedProjects({ onOpenProject }) {
   if (!featured.length) return null;
 
   return (
-    <section className="home-projects" aria-labelledby="home-projects-title">
+    <section id="live-work" className="home-projects" aria-labelledby="home-projects-title">
       <div className="container">
         <ScrollReveal className="home-projects__heading">
           <div>
-            <p className="section__prompt"><span className="section__sigil">$</span> open live demos</p>
+            <p className="section__prompt">Selected work</p>
             <h2 id="home-projects-title">Live projects</h2>
           </div>
           <a className="home-projects__all" href="#projects">Explore project details <ArrowUpRight size={15} aria-hidden="true" /></a>
