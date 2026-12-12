@@ -67,6 +67,34 @@ export default function App() {
     document.documentElement.dataset.intro = intro;
   }, [intro]);
 
+  // Explicit links take precedence over touch-scroll checkpoints.
+  useLayoutEffect(() => {
+    if (projectSlug) return undefined;
+    const root = document.documentElement;
+    const mode = window.matchMedia('(max-width: 53rem) and (orientation: portrait) and (pointer: coarse) and (prefers-reduced-motion: no-preference)');
+    const resume = () => root.removeAttribute('data-story-anchor');
+    const align = () => {
+      if (!mode.matches || !window.location.hash) return resume();
+      root.setAttribute('data-story-anchor', '');
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    };
+    const followLink = (event) => {
+      if (mode.matches && event.target instanceof Element && event.target.closest('a[href^="#"]')) {
+        root.setAttribute('data-story-anchor', '');
+      }
+    };
+    if (mode.matches && window.location.hash) root.setAttribute('data-story-anchor', '');
+    document.addEventListener('touchmove', resume, { passive: true });
+    document.addEventListener('click', followLink, true);
+    window.addEventListener('hashchange', align);
+    return () => {
+      document.removeEventListener('touchmove', resume);
+      document.removeEventListener('click', followLink, true);
+      window.removeEventListener('hashchange', align);
+      resume();
+    };
+  }, [projectSlug]);
+
   useEffect(() => {
     document.title = projectSlug
       ? `${project?.title ?? 'Project not found'} | ${profile.name}`
