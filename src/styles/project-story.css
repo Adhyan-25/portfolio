@@ -532,7 +532,7 @@ html:has(#more-projects:target) { scroll-behavior: auto; }
     box-shadow: 0 2px 0 var(--mobile-paper), 0 3px 0 var(--mobile-board-edge);
     touch-action: pan-y pinch-zoom;
   }
-  .mobile-notebook__page[data-page='cover'] {
+  .mobile-notebook__cover {
     place-items: center;
     align-content: center;
     padding: 2rem 1.1rem 2rem 1.55rem;
@@ -544,11 +544,10 @@ html:has(#more-projects:target) { scroll-behavior: auto; }
   }
   .mobile-notebook__cover { display: grid; place-items: center; text-align: center; }
   .mobile-notebook__cover .pixel-heading-text { justify-content: center; }
-  .mobile-notebook__page[data-page='cover']::before {
+  .mobile-notebook__cover::before {
     content: '';
     position: absolute;
     inset: 0.58rem 0.55rem 0.58rem 0.8rem;
-    z-index: -1;
     border: 1px solid color-mix(in srgb, var(--mobile-board-edge) 62%, transparent);
     border-radius: 0.13rem 0.43rem 0.43rem 0.13rem;
     pointer-events: none;
@@ -656,51 +655,65 @@ html:has(#more-projects:target) { scroll-behavior: auto; }
     border-radius: 50%;
   }
   .mobile-notebook__dot[data-current='true'] { background: var(--accent); border-color: var(--accent); }
-  .mobile-notebook__page { perspective: 60rem; }
-  .mobile-notebook__turning-leaf {
-    position: absolute;
-    inset: -1px;
-    z-index: 3;
-    border: 1px solid var(--mobile-board-edge);
+
+  .mobile-notebook__runway {
+    --touch-turn-step: clamp(13rem, 43svh, 23rem);
+  }
+  .mobile-notebook__track {
+    height: calc(var(--touch-turn-step) * (var(--notebook-pages) + 0.55));
+  }
+  .mobile-notebook {
+    position: sticky;
+    top: var(--notebook-pin-top, calc(var(--header-h) + 0.5rem));
+  }
+  .mobile-notebook__page {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    overflow: clip;
+    perspective: 75rem;
+  }
+  .mobile-notebook__face {
+    position: relative;
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: center;
+    min-width: 0;
+    padding: 1rem 0.75rem 1rem 1.5rem;
     border-radius: inherit;
     background:
-      linear-gradient(to right, var(--mobile-rule), transparent 16%),
+      linear-gradient(to right, var(--mobile-rule), transparent 0.5rem),
+      linear-gradient(to right, transparent 1rem, var(--mobile-rule) 1rem calc(1rem + 1px), transparent calc(1rem + 1px)),
       repeating-linear-gradient(to bottom, transparent 0 1.4rem, var(--mobile-rule) 1.4rem calc(1.4rem + 1px)),
       var(--mobile-paper);
-    transform-origin: left center;
+  }
+  .mobile-notebook__face[data-face='hidden'] { visibility: hidden; }
+  .mobile-notebook__face[data-face='underneath']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, #392816, transparent 76%);
+    opacity: var(--mobile-fold-shadow, 0);
     pointer-events: none;
-    animation: mobile-notebook-leaf-forward 540ms cubic-bezier(0.38, 0.12, 0.29, 1) both;
   }
-  .mobile-notebook__turning-leaf[data-leaf='cover'] {
-    color: var(--mobile-board-ink);
-    background:
-      linear-gradient(to right, rgb(49 31 16 / 24%), transparent 9% calc(100% - 1px), rgb(255 244 210 / 30%)),
-      repeating-linear-gradient(0deg, transparent 0 3px, rgb(52 35 20 / 4%) 3px 4px),
-      var(--mobile-board);
-  }
-  .mobile-notebook__turning-leaf[data-direction='backward'] {
-    animation-name: mobile-notebook-leaf-backward;
+  .mobile-notebook__face[data-face='turning'] {
+    z-index: 2;
+    transform: rotateY(var(--mobile-turn-angle, 0deg));
+    transform-origin: left center;
+    backface-visibility: hidden;
+    pointer-events: none;
   }
 }
 
-@keyframes mobile-notebook-leaf-forward {
-  0% { opacity: 1; transform: rotateY(0); }
-  76% { opacity: 1; }
-  100% { opacity: 0; transform: rotateY(-88deg); }
-}
-@keyframes mobile-notebook-leaf-backward {
-  0% { opacity: 0; transform: rotateY(-88deg); }
-  24%, 86% { opacity: 1; }
-  100% { opacity: 0; transform: rotateY(-10deg); }
-}
 /* Short landscape phones need the cover and its controls in the initial view. */
 @media (max-width: 62rem) and (max-height: 32rem) and (orientation: landscape) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   .home-projects:has(.mobile-notebook) { padding-block-start: 1rem; }
   .home-projects:has(.mobile-notebook) .home-projects__heading { margin-block-end: 0.7rem; }
   .home-projects:has(.mobile-notebook) .home-projects__heading h2 { font-size: 2.15rem; }
   .mobile-notebook { width: min(100%, 31rem); }
-  .mobile-notebook__page { min-height: 0; padding-block: 0.7rem; }
-  .mobile-notebook__page[data-page='cover'] { min-height: clamp(8rem, 37svh, 11rem); }
+  .mobile-notebook__runway { --touch-turn-step: clamp(8rem, 58svh, 13rem); }
+  .mobile-notebook__page { min-height: 0; }
+  .mobile-notebook__face { padding-block: 0.7rem; }
+  .mobile-notebook__cover { min-height: clamp(8rem, 37svh, 11rem); }
   .mobile-notebook__stitch { width: min(19%, 4.7rem); }
   .mobile-notebook__cover .mobile-notebook__title .pixel-heading-text {
     display: grid;

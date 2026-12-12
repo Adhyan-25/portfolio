@@ -186,6 +186,17 @@
   .home-story #education[data-education-reveal] .section-story-symbol > span,
   .home-story #education[data-education-reveal] .section-story-symbol :is(.section-story-symbol__flecks, .section-story-symbol__brush) { display: none; }
 
+  .home-story #education[data-education-reveal][data-education-cap-ready] .section-story-symbol__brush {
+    display: block;
+    visibility: visible;
+    pointer-events: all;
+    touch-action: pan-y pinch-zoom;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    animation: none;
+  }
+
   .home-story #education[data-education-reveal] .education-timeline { gap: 0; }
   #education[data-education-reveal] .education-timeline__step:not(:last-child) { padding-block-end: var(--education-gap); }
   #education[data-education-reveal] .education-timeline__step:not(:last-child)::after {

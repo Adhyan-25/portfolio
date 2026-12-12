@@ -4,7 +4,7 @@ import education from './educationStorySymbol.js';
 import { usePixelMotion } from './PixelTitle.jsx';
 
 const circuitMedia = '(min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
-const circuitTimeline = '(animation-timeline: view()) and (animation-range: entry 0% entry 100%)';
+const circuitTouchMedia = '(max-width: 42rem) and (min-height: 36rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference)';
 const bezel = Array.from({ length: 19 }, (_, y) => Array.from({ length: 23 }, (_, x) => (
   ((y === 0 || y === 18) && x >= 2 && x <= 20)
   || ((x === 0 || x === 22) && y >= 2 && y <= 16)
@@ -26,12 +26,13 @@ function SkillsCircuit({ title }) {
   const [pair, setPair] = useState(firstPair);
   useEffect(() => {
     const section = symbol.current?.closest('#skills');
-    if (!section || !window.CSS?.supports(circuitTimeline) || !window.IntersectionObserver) return undefined;
+    if (!section || !window.CSS?.supports('opacity: clamp(0, .5, 1)') || !window.IntersectionObserver) return undefined;
     const list = section.querySelector('.skills-circuit');
     const cards = [...(list?.children ?? [])];
     const home = section.closest('.home-story');
     if (!cards.length) return undefined;
-    const media = window.matchMedia(circuitMedia);
+    const media = window.matchMedia(circuitMedia + ', ' + circuitTouchMedia);
+    const touch = window.matchMedia(circuitTouchMedia);
     let centres = [];
     let start = 0;
     let line = 0;
@@ -47,7 +48,7 @@ function SkillsCircuit({ title }) {
     let previousProgress = -1;
 
     const measure = () => {
-      line = Math.round(window.innerHeight * .44);
+      line = Math.round(window.innerHeight * (touch.matches ? .54 : .44));
       anchorLine = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 88;
       introDistance = Math.round(Math.max(128, Math.min(204, window.innerHeight * .20)));
       const firstTop = pageTop(cards[0]);
@@ -62,7 +63,7 @@ function SkillsCircuit({ title }) {
         ? pageTop(prior) - firstTop + prior.offsetHeight + gap + tailHeight / 2
         : pageTop(card) - firstTop + card.offsetHeight / 2);
       introCatchup = Math.max(1, centres[Math.min(3, centres.length - 1)] - centres[0]);
-      section.style.setProperty('--skills-last-top', Math.round(Math.max(anchorLine + 24, line - tailHeight / 2)) + 'px');
+      section.style.setProperty('--skills-last-top', Math.round(Math.max(anchorLine + (touch.matches ? 116 : 24), line - tailHeight / 2)) + 'px');
     };
     function update() {
       frame = 0;
@@ -159,7 +160,7 @@ function SkillsCircuit({ title }) {
       stop();
       proximity.disconnect();
       if (media.matches) {
-        section.dataset.skillTrack = '';
+        section.dataset.skillTrack = touch.matches ? 'touch' : '';
         proximity.observe(section);
       } else {
         delete section.dataset.skillTrack;

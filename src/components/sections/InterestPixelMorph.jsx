@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom';
 import { pixelFont } from './pixelFont.js';
 import { interests } from '../../data/interests.js';
 
-export const interestMorphMedia = '(min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+const desktopInterestMorphMedia = '(min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+const phoneInterestMorphMedia = '(max-width: 53rem) and (min-height: 38rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference)';
+export const interestMorphMedia = desktopInterestMorphMedia + ', ' + phoneInterestMorphMedia;
 const shapes = {
   running: [
     '00110000000000', '01111000000110', '01111000001111', '01110000001111', '00111000001110',
@@ -88,7 +90,10 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
     if (!host || !stage || !anchor || !section) return undefined;
     const icons = new Map([...stage.querySelectorAll('[data-symbol]')].map((node) => [node.dataset.symbol, node]));
     const sectionStyles = ['--about-interest-runway', '--about-intro-alpha', '--about-interests-alpha', '--about-interest-hit'];
-    section.style.setProperty('--about-interest-runway', (trackDistance * 100).toFixed(2) + 'svh');
+    const phone = window.matchMedia(phoneInterestMorphMedia);
+    let scale = phone.matches ? 0.7 : 1;
+    const sizeRunway = () => section.style.setProperty('--about-interest-runway', (trackDistance * scale * 100).toFixed(2) + 'svh');
+    sizeRunway();
     let frame = 0;
     let previousPosition;
     let previousActive;
@@ -100,7 +105,7 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
     const paint = () => {
       frame = 0;
       const height = window.innerHeight;
-      const travel = clamp((headerInset - section.getBoundingClientRect().top) / height, 0, trackDistance);
+      const travel = clamp((headerInset - section.getBoundingClientRect().top) / (height * scale), 0, trackDistance);
       const elapsed = Math.max(0, travel - introReadingHold);
       const beat = Math.min(sequence.length - 1, Math.floor(elapsed / beatDistance));
       const local = clamp((elapsed - beat * beatDistance) / switchDistance);
@@ -153,6 +158,11 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
     };
     const resize = () => {
       headerInset = header?.offsetHeight ?? 72;
+      const nextScale = phone.matches ? 0.7 : 1;
+      if (scale !== nextScale) {
+        scale = nextScale;
+        sizeRunway();
+      }
       queue();
     };
     repaint.current = queue;

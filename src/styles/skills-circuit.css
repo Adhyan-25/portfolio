@@ -1,6 +1,7 @@
 /* Fixed terminal, static bitmap paths: scrolling changes opacity only. */
-@media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry 0% entry 100%)) {
+@media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference),
+  (max-width: 42rem) and (min-height: 36rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  @supports (opacity: clamp(0, .5, 1)) {
     /* The real Skills title is the default, including before JS and on a direct link. */
     #skills .section__title--symbol { animation: none; }
 
@@ -84,4 +85,48 @@
         var(--skill-corner-segment) right bottom / 1px 0.7rem no-repeat;
     }
   }
+}
+
+/* A compact centered terminal remains above the flowing phone cards. */
+@media (max-width: 42rem) and (min-height: 36rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  #skills[data-skill-track='touch'] .section__title--symbol {
+    position: sticky;
+    inset-block-start: var(--header-h);
+    z-index: 2;
+    min-block-size: 7rem;
+    padding-block: 0.65rem;
+    text-align: center;
+    background: linear-gradient(var(--bg) 91%, transparent);
+  }
+
+  #skills[data-skill-track='touch'] .section__title--symbol::after { margin-inline: auto; }
+
+  #skills[data-skill-track='touch'] .section-story-symbol {
+    position: absolute;
+    inset: 0.625rem 0 auto;
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    color: var(--accent);
+    pointer-events: none;
+  }
+
+  #skills[data-skill-track='touch'] .skills-circuit__terminal {
+    inline-size: 5.45rem;
+    block-size: 4.75rem;
+  }
+
+  #skills[data-skill-track='touch'] .section-story-symbol > span {
+    font-size: 0.75rem;
+    font-weight: 750;
+    letter-spacing: normal;
+    line-height: 1;
+  }
+
+  #skills[data-skill-track='touch'] .skills-circuit {
+    row-gap: clamp(1.8rem, 5.8svh, 3rem);
+    padding-block-start: clamp(5rem, 10svh, 6rem);
+  }
+
+  #skills[data-skill-track='touch'] .skills-circuit::after { block-size: 54svh; }
 }

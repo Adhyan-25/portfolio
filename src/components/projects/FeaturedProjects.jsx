@@ -314,102 +314,196 @@ const ProjectArchive = memo(function ProjectArchive() {
 });
 
 function MobileNotebook() {
-  const [{ page, from }, setPages] = useState({ page: -1, from: null });
+  const [scene, setScene] = useState({ front: 0, back: -1, page: 0 });
+  const runway = useRef(null);
+  const stage = useRef(null);
+  const track = useRef(null);
   const start = useRef(null);
   const title = useRef(null);
-  const focusFirstPage = useRef(false);
-  const project = featured[page];
+  const focusPage = useRef(null);
+  const navigation = useRef(null);
+  const project = featured[scene.page - 1];
 
   useLayoutEffect(() => {
-    if (!focusFirstPage.current || !project) return;
-    focusFirstPage.current = false;
-    title.current?.focus({ preventScroll: true });
-  }, [project]);
+    const book = stage.current;
+    const rail = track.current;
+    let frame = 0;
+    let layout;
+    let lastScene = '0:-1:0';
+    let lastTurn = '';
 
-  function advance(step) {
-    setPages((current) => {
-      const next = Math.max(-1, Math.min(featured.length - 1, current.page + step));
-      return next === current.page ? current : { page: next, from: current.page };
-    });
+    function measure() {
+      const header = document.querySelector('.site-header')?.offsetHeight ?? 0;
+      const available = window.innerHeight - header;
+      const inset = Math.max(8, Math.round((available - book.offsetHeight) / 2));
+      const top = header + inset;
+      book.style.setProperty('--notebook-pin-top', top + 'px');
+      const scrollTop = window.scrollY;
+      const stickyStart = runway.current.getBoundingClientRect().top + scrollTop - top;
+      const section = book.closest('#projects');
+      const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const sectionStart = section.getBoundingClientRect().top + scrollTop - scrollPadding;
+      // A Work jump must show the unturned cover even when the book is already centered.
+      return {
+        origin: Math.max(stickyStart, sectionStart),
+        step: rail.offsetHeight / (featured.length + 0.55),
+      };
+    }
+
+    function paint() {
+      frame = 0;
+      const { origin, step } = (layout ??= measure());
+      if (!step) return;
+      const offset = Math.max(0, Math.min(featured.length, (window.scrollY - origin) / step));
+      const index = Math.floor(offset);
+      const phase = index === featured.length ? 0 : Math.min(1, Math.max(0, (offset - index - 0.10) / 0.68));
+      const front = phase === 1 ? index + 1 : index;
+      const back = phase > 0 && phase < 1 ? index + 1 : -1;
+      const page = phase >= 0.57 ? index + 1 : index;
+      const sceneKey = front + ':' + back + ':' + page;
+
+      if (lastScene !== sceneKey) {
+        setScene({ front, back, page });
+        lastScene = sceneKey;
+      }
+
+      const turn = (back < 0 ? 0 : phase).toFixed(3);
+      if (lastTurn !== turn) {
+        book.style.setProperty('--mobile-turn-angle', (-178 * Number(turn)).toFixed(2) + 'deg');
+        book.style.setProperty('--mobile-fold-shadow', (Math.sin(Number(turn) * Math.PI) * 0.24).toFixed(3));
+        lastTurn = turn;
+      }
+    }
+
+    function queue() {
+      if (!frame) frame = window.requestAnimationFrame(paint);
+    }
+    function invalidate() {
+      layout = undefined;
+      queue();
+    }
+
+    navigation.current = (page) => {
+      const { origin, step } = (layout ??= measure());
+      const target = origin + step * (page === 0 ? 0.03 : page - 0.11);
+      window.scrollTo({ top: target, behavior: 'smooth' });
+    };
+
+    paint();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', invalidate, { passive: true });
+    window.addEventListener('pageshow', invalidate);
+    const observer = 'ResizeObserver' in window ? new ResizeObserver(invalidate) : null;
+    [book, rail, runway.current.closest('.home-story'), document.querySelector('.site-header')]
+      .filter(Boolean).forEach((element) => observer?.observe(element));
+    return () => {
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', invalidate);
+      window.removeEventListener('pageshow', invalidate);
+      observer?.disconnect();
+      navigation.current = null;
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (focusPage.current !== scene.page) return;
+    focusPage.current = null;
+    title.current?.focus({ preventScroll: true });
+  }, [scene.page]);
+
+  function advance(step, focusHeading = false) {
+    const next = Math.max(0, Math.min(featured.length, scene.page + step));
+    if (next === scene.page) return;
+    focusPage.current = focusHeading ? next : null;
+    navigation.current?.(next);
+  }
+
+  function face(index) {
+    if (index === scene.front) return scene.back < 0 ? 'rest' : 'turning';
+    return index === scene.back ? 'underneath' : 'hidden';
   }
 
   return (
-    <div className="mobile-notebook" role="group" aria-label="Highlighted projects notebook">
-      <div id="mobile-notebook-page" className="mobile-notebook__page" data-page={project ? 'project' : 'cover'}
-        data-project={project?.slug}
-        onTouchStart={(event) => {
-          const touch = event.touches.length === 1 ? event.touches[0] : null;
-          start.current = touch ? [touch.clientX, touch.clientY] : null;
-        }}
-        onTouchCancel={() => { start.current = null; }}
-        onTouchEnd={(event) => {
-          const origin = start.current;
-          start.current = null;
-          if (!origin || event.changedTouches.length !== 1) return;
-          const { clientX, clientY } = event.changedTouches[0];
-          const dx = clientX - origin[0];
-          if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.35 * Math.abs(clientY - origin[1])) {
-            advance(dx < 0 ? 1 : -1);
-          }
-        }}>
-        {project ? (
-          <div key={project.slug} className="mobile-notebook__leaf">
-            <h3 ref={title} tabIndex={-1} className="mobile-notebook__title"><PixelHeadingText text={project.title} /></h3>
-            <div className="mobile-notebook__preview">
-              <BrowserPreview project={project}>
-                <ProjectCover project={project} loading="eager" sizes="(max-width: 53rem) 86vw, 40rem" />
-              </BrowserPreview>
-            </div>
-            <ul className="mobile-notebook__actions">
-              <li><a href={projectUrl(project)} aria-label={`Read more about ${project.title}`}>
-                Read more <ArrowUpRight size={16} aria-hidden="true" />
-              </a></li>
-              {project.links?.demo && (
-                <li><a href={project.links.demo} target="_blank" rel="noopener noreferrer"
-                  aria-label={`Open ${project.title} live demo in a new tab`}>
-                  Live demo <ArrowUpRight size={16} aria-hidden="true" />
-                </a></li>
-              )}
-            </ul>
-          </div>
-        ) : (
-          <div className="mobile-notebook__cover">
+    <div className="mobile-notebook__runway" ref={runway}>
+      <div className="mobile-notebook" ref={stage} role="group" aria-label="Highlighted projects notebook">
+        <div id="mobile-notebook-page" className="mobile-notebook__page" data-page={project ? 'project' : 'cover'}
+          data-project={project?.slug}
+          onTouchStart={(event) => {
+            const touch = event.touches.length === 1 ? event.touches[0] : null;
+            start.current = touch ? [touch.clientX, touch.clientY] : null;
+          }}
+          onTouchCancel={() => { start.current = null; }}
+          onTouchEnd={(event) => {
+            const origin = start.current;
+            start.current = null;
+            if (!origin || event.changedTouches.length !== 1) return;
+            const { clientX, clientY } = event.changedTouches[0];
+            const dx = clientX - origin[0];
+            if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.35 * Math.abs(clientY - origin[1])) {
+              advance(dx < 0 ? 1 : -1);
+            }
+          }}>
+          <div className="mobile-notebook__face mobile-notebook__cover" data-face={face(0)} inert={scene.page !== 0 ? '' : undefined}>
             <div className="mobile-notebook__embroidery" aria-hidden="true">
               <span className="mobile-notebook__stitch" data-motif="halo"><HaloStitch /></span>
               <span className="mobile-notebook__stitch" data-motif="guide"><GuideStitch /></span>
               <span className="mobile-notebook__stitch" data-motif="knight"><KnightStitch /></span>
               <span className="mobile-notebook__stitch" data-motif="market"><MarketStitch /></span>
             </div>
-            <h3 className="mobile-notebook__title"><PixelHeadingText text="Highlighted Projects" /></h3>
+            <h3 ref={scene.page === 0 ? title : undefined} tabIndex={-1} className="mobile-notebook__title">
+              <PixelHeadingText text="Highlighted Projects" />
+            </h3>
           </div>
-        )}
-        {from !== null && (
-          <span key={`${from}:${page}`} className="mobile-notebook__turning-leaf"
-            data-leaf={from < 0 ? 'cover' : 'project'} data-direction={page > from ? 'forward' : 'backward'}
-            aria-hidden="true" />
-        )}
+          {featured.map((item, index) => {
+            const number = index + 1;
+            const active = number === scene.page;
+            return (
+              <div key={item.slug} className="mobile-notebook__face mobile-notebook__leaf"
+                data-face={face(number)} data-project={item.slug} inert={!active ? '' : undefined}>
+                <h3 ref={active ? title : undefined} tabIndex={-1} className="mobile-notebook__title">
+                  <PixelHeadingText text={item.title} />
+                </h3>
+                <div className="mobile-notebook__preview">
+                  <BrowserPreview project={item}>
+                    <ProjectCover project={item} sizes="(max-width: 53rem) 86vw, 33rem" />
+                  </BrowserPreview>
+                </div>
+                <ul className="mobile-notebook__actions">
+                  <li><a href={projectUrl(item)} aria-label={`Read more about ${item.title}`}>
+                    Read more <ArrowUpRight size={16} aria-hidden="true" />
+                  </a></li>
+                  {item.links?.demo && (
+                    <li><a href={item.links.demo} target="_blank" rel="noopener noreferrer"
+                      aria-label={`Open ${item.title} live demo in a new tab`}>
+                      Live demo <ArrowUpRight size={16} aria-hidden="true" />
+                    </a></li>
+                  )}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mobile-notebook__controls">
+          <button type="button" aria-controls="mobile-notebook-page" aria-disabled={!project}
+            aria-label="Previous page" onClick={() => advance(-1)}>
+            <ArrowLeft size={16} aria-hidden="true" /> Previous
+          </button>
+          <p className="mobile-notebook__status" role="status">
+            <span className="sr-only">{project ? `Page ${scene.page} of ${featured.length}: ${project.title}` : 'Notebook cover'}</span>
+            {project && (
+              <span className="mobile-notebook__dots" aria-hidden="true">
+                {featured.map((item, index) => <i key={item.slug} className="mobile-notebook__dot" data-current={index + 1 === scene.page} />)}
+              </span>
+            )}
+          </p>
+          <button type="button" aria-controls="mobile-notebook-page" aria-disabled={scene.page === featured.length}
+            aria-label={project ? 'Next page' : undefined} onClick={(event) => advance(1, !project && event.detail === 0)}>
+            {project ? 'Next' : 'Open notebook'} <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </div>
       </div>
-      <div className="mobile-notebook__controls">
-        <button type="button" aria-controls="mobile-notebook-page" aria-disabled={page < 0}
-          aria-label="Previous page" onClick={() => advance(-1)}>
-          <ArrowLeft size={16} aria-hidden="true" /> Previous
-        </button>
-        <p className="mobile-notebook__status" role="status">
-          <span className="sr-only">{project ? `Page ${page + 1} of ${featured.length}: ${project.title}` : 'Notebook cover'}</span>
-          {project && (
-            <span className="mobile-notebook__dots" aria-hidden="true">
-              {featured.map((item, index) => <i key={item.slug} className="mobile-notebook__dot" data-current={index === page} />)}
-            </span>
-          )}
-        </p>
-        <button type="button" aria-controls="mobile-notebook-page" aria-disabled={page === featured.length - 1}
-          aria-label={project ? 'Next page' : undefined} onClick={(event) => {
-            if (!project && event.detail === 0) focusFirstPage.current = true;
-            advance(1);
-          }}>
-          {project ? 'Next' : 'Open notebook'} <ArrowRight size={16} aria-hidden="true" />
-        </button>
-      </div>
+      <div className="mobile-notebook__track" ref={track} aria-hidden="true" style={{ '--notebook-pages': featured.length }} />
     </div>
   );
 }

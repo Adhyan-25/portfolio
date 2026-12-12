@@ -67,6 +67,7 @@ function useEducationTrace(list) {
       const symbol = clamp((y - anchor - lead * .38) / (lead * .42));
       section.style.setProperty('--education-title-out', title);
       section.style.setProperty('--education-symbol-in', symbol);
+      section.toggleAttribute('data-education-cap-ready', symbol === 1);
       steps.forEach((step, index) => {
         const node = nodes[index];
         step.style.setProperty('--education-node', y >= node ? 1 : 0);
@@ -114,6 +115,7 @@ function useEducationTrace(list) {
       motion.removeEventListener('change', syncMotion);
       setActive(false);
       delete section.dataset.educationReveal;
+      section.removeAttribute('data-education-cap-ready');
     };
   }, [list]);
 }

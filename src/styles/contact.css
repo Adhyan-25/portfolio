@@ -24,3 +24,18 @@
 #contact .section__body { padding-top: 0.35rem; }
 #contact .contact__social { margin-top: 0.65rem; }
 #contact :focus-visible { outline-color: var(--deep-surface-ink); }
+
+
+@media (prefers-reduced-motion: no-preference) {
+  #contact :is(.contact__email, .contact__social a) > svg {
+    transition: translate 150ms ease-out;
+  }
+  #contact :is(.contact__email, .contact__social a):is(:focus-visible, :active) > svg {
+    translate: 0.14rem -0.14rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #contact :is(.contact__email, .contact__social a):hover > svg {
+      translate: 0.14rem -0.14rem;
+    }
+  }
+}

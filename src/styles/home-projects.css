@@ -152,3 +152,16 @@ summary.project-archive__heading {
   .project-archive__grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 
 }
+
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Retain native details disclosure and its immediate focus/closure behavior. */
+  details.project-archive[open] > .project-archive__grid:not(:focus-within) {
+    animation: archive-contents-arrive 210ms ease-out both;
+  }
+}
+
+@keyframes archive-contents-arrive {
+  from { opacity: 0.72; translate: 0 0.35rem; }
+  to { opacity: 1; translate: 0 0; }
+}
