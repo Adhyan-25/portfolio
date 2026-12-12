@@ -5,6 +5,7 @@ import { useCursorMotion } from './hooks/useCursorMotion.js';
 import { useEditorialRevealFallback } from './hooks/useEditorialRevealFallback.js';
 import { useSiteActions } from './hooks/useSiteActions.js';
 import { buildPaletteItems } from './utils/palette.js';
+import { cleanSectionHash, clearPendingSection, portfolioSection, readInitialSection, scrollToPortfolioSection, visitHomeSection } from './utils/sectionNavigation.js';
 import { projects } from './data/projects.js';
 import { profile } from './data/profile.js';
 
@@ -36,12 +37,12 @@ function projectSlugFromPath(pathname) {
 
 export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [intro, setIntro] = useState(() => shouldSkipBoot() ? 'skip' : 'boot');
+  const [initialSection] = useState(readInitialSection);
+  const [intro, setIntro] = useState(() => initialSection || shouldSkipBoot() ? 'skip' : 'boot');
   const revealIntro = useCallback(() => setIntro('reveal'), []);
   const completeIntro = useCallback(() => setIntro('ready'), []);
   const [terminalUsed, setTerminalUsed] = useState(false);
   const terminalDialog = useRef(null);
-  const initialFragment = useRef(Boolean(window.location.hash));
   const projectSlug = projectSlugFromPath(window.location.pathname);
   const project = projects.find((item) => item.slug === projectSlug);
   const paletteItems = useMemo(buildPaletteItems, []);
@@ -57,7 +58,7 @@ export default function App() {
     requestAnimationFrame(() => document.getElementById('terminal-input')?.focus());
   }, []);
   const closeTerminal = useCallback(() => terminalDialog.current?.close(), []);
-  const performAction = useSiteActions({ openTerminal, closeTerminal, projectSlug });
+  const performAction = useSiteActions({ openTerminal, closeTerminal });
   const onPaletteSelect = useCallback((item) => performAction(item.action), [performAction]);
   useGlobalShortcuts({ enabled: true, onOpenPalette: openPalette, onFocusTerminal: openTerminal });
   useCursorMotion();
@@ -67,52 +68,58 @@ export default function App() {
     document.documentElement.dataset.intro = intro;
   }, [intro]);
 
-  // Explicit links take precedence over touch-scroll checkpoints.
+  // Preserve real links for keyboard navigation and copying; use the same
+  // destinations without changing the address on ordinary site clicks.
   useLayoutEffect(() => {
-    if (projectSlug) return undefined;
     const root = document.documentElement;
-    const mode = window.matchMedia('(max-width: 53rem) and (orientation: portrait) and (pointer: coarse) and (prefers-reduced-motion: no-preference)');
     const resume = () => root.removeAttribute('data-story-anchor');
-    const align = () => {
-      if (!mode.matches || !window.location.hash) return resume();
-      root.setAttribute('data-story-anchor', '');
-      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
-    };
     const followLink = (event) => {
-      if (mode.matches && event.target instanceof Element && event.target.closest('a[href^="#"]')) {
-        root.setAttribute('data-story-anchor', '');
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+      const url = new URL(link.href);
+      const id = portfolioSection(url.hash);
+      if (!id || url.origin !== window.location.origin) return;
+      const here = url.pathname === window.location.pathname && url.search === window.location.search;
+      const moved = here ? scrollToPortfolioSection(id) : url.pathname === '/' && visitHomeSection(id, url.search);
+      if (moved) {
+        event.preventDefault();
+        cleanSectionHash();
       }
     };
-    if (mode.matches && window.location.hash) root.setAttribute('data-story-anchor', '');
+    const followHash = () => {
+      const id = portfolioSection(window.location.hash);
+      if (id && scrollToPortfolioSection(id, { instant: true })) cleanSectionHash();
+    };
+    if (window.location.pathname === '/') clearPendingSection();
+    document.addEventListener('click', followLink);
     document.addEventListener('touchmove', resume, { passive: true });
-    document.addEventListener('click', followLink, true);
-    window.addEventListener('hashchange', align);
+    window.addEventListener('hashchange', followHash);
     return () => {
+      document.removeEventListener('click', followLink);
       document.removeEventListener('touchmove', resume);
-      document.removeEventListener('click', followLink, true);
-      window.removeEventListener('hashchange', align);
+      window.removeEventListener('hashchange', followHash);
       resume();
     };
-  }, [projectSlug]);
+  }, []);
 
   useEffect(() => {
     document.title = projectSlug
       ? `${project?.title ?? 'Project not found'} | ${profile.name}`
       : `${profile.name} | ${profile.role}`;
-    const { pathname, search, hash } = window.location;
-    const anchor = pathname === '/' && hash === '#live-work' ? '#projects' : hash;
-    if (anchor !== hash) window.history.replaceState(window.history.state, '', pathname + search + anchor);
-    if (!anchor || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return undefined;
-
-    const align = () => document.getElementById(anchor.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    if (!initialSection) return undefined;
+    cleanSectionHash();
+    if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return undefined;
+    const align = () => scrollToPortfolioSection(initialSection, { instant: true, focus: false });
     align();
-    if (projectSlug || !initialFragment.current) return undefined;
+    if (projectSlug) return undefined;
 
     // Desktop scroll stories size their runways after mounting. Follow only
     // those startup layout changes; the first user input gives scrolling back.
     let frame = 0;
     let deadline = 0;
     let observer;
+    let tracking = true;
     const input = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange'];
     const clear = () => {
       cancelAnimationFrame(frame);
@@ -121,14 +128,14 @@ export default function App() {
       input.forEach((event) => window.removeEventListener(event, cancel));
     };
     const cancel = () => {
-      initialFragment.current = false;
+      tracking = false;
       clear();
     };
     const schedule = () => {
-      if (frame || !initialFragment.current) return;
+      if (frame || !tracking) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        if (window.location.hash === anchor) align();
+        if (tracking) align();
       });
     };
     input.forEach((event) => window.addEventListener(event, cancel, { passive: true }));
@@ -141,8 +148,8 @@ export default function App() {
     }
     schedule();
     deadline = window.setTimeout(cancel, 2800);
-    return clear;
-  }, [projectSlug, project]);
+    return cancel;
+  }, [projectSlug, project, initialSection]);
 
   return (
     <>

@@ -1,16 +1,12 @@
 import { useCallback } from 'react';
+import { visitHomeSection } from '../utils/sectionNavigation.js';
 
-export function useSiteActions({ openTerminal, closeTerminal, projectSlug }) {
+export function useSiteActions({ openTerminal, closeTerminal }) {
   return useCallback((action) => {
     switch (action?.type) {
       case 'goto': {
         closeTerminal();
-        const fragment = `#${action.id}`;
-        if (projectSlug || window.location.hash !== fragment) {
-          window.location.href = `/${fragment}`;
-        } else {
-          document.getElementById(action.id)?.scrollIntoView();
-        }
+        visitHomeSection(action.id);
         break;
       }
       case 'open-project':
@@ -27,5 +23,5 @@ export function useSiteActions({ openTerminal, closeTerminal, projectSlug }) {
       default:
         break;
     }
-  }, [openTerminal, closeTerminal, projectSlug]);
+  }, [openTerminal, closeTerminal]);
 }
