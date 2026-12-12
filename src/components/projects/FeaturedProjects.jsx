@@ -310,20 +310,32 @@ const ProjectArchive = memo(function ProjectArchive() {
   );
 });
 
+function paintMobileNotebookTurn(book, turn) {
+  book.style.setProperty('--mobile-turn-angle', (-178 * Number(turn)).toFixed(2) + 'deg');
+  book.style.setProperty('--mobile-fold-shadow', (Math.sin(Number(turn) * Math.PI) * 0.24).toFixed(3));
+}
+
 function MobileNotebook() {
-  const [scene, setScene] = useState({ front: 0, back: -1, page: 0 });
+  const [scene, setScene] = useState({ front: 0, back: -1, page: 0, turn: '0.000' });
   const runway = useRef(null);
   const stage = useRef(null);
   const track = useRef(null);
+  const committedScene = useRef(scene);
+  const latestTurn = useRef(null);
   const project = featured[scene.page - 1];
+
+  useLayoutEffect(() => {
+    committedScene.current = scene;
+    const latest = latestTurn.current;
+    paintMobileNotebookTurn(stage.current, latest?.scene === scene ? latest.turn : scene.turn);
+  }, [scene]);
 
   useLayoutEffect(() => {
     const book = stage.current;
     const rail = track.current;
     let frame = 0;
     let layout;
-    let lastScene = '0:-1:0';
-    let lastTurn = '';
+    let nextScene = committedScene.current;
 
     function measure() {
       const height = book.offsetHeight + 'px';
@@ -353,18 +365,15 @@ function MobileNotebook() {
       const front = phase === 1 ? index + 1 : index;
       const back = phase > 0 && phase < 1 ? index + 1 : -1;
       const page = phase >= 0.57 ? index + 1 : index;
-      const sceneKey = front + ':' + back + ':' + page;
-
-      if (lastScene !== sceneKey) {
-        setScene({ front, back, page });
-        lastScene = sceneKey;
-      }
-
       const turn = (back < 0 ? 0 : phase).toFixed(3);
-      if (lastTurn !== turn) {
-        book.style.setProperty('--mobile-turn-angle', (-178 * Number(turn)).toFixed(2) + 'deg');
-        book.style.setProperty('--mobile-fold-shadow', (Math.sin(Number(turn) * Math.PI) * 0.24).toFixed(3));
-        lastTurn = turn;
+      if (nextScene.front !== front || nextScene.back !== back || nextScene.page !== page) {
+        nextScene = { front, back, page, turn };
+        // The angle must land with the new face attributes, before the browser paints.
+        latestTurn.current = { scene: nextScene, turn };
+        setScene(nextScene);
+      } else if (latestTurn.current?.turn !== turn) {
+        latestTurn.current = { scene: nextScene, turn };
+        if (committedScene.current === nextScene) paintMobileNotebookTurn(book, turn);
       }
     }
 
