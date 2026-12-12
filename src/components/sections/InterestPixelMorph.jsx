@@ -31,6 +31,7 @@ const shapes = {
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const smooth = (value) => value * value * (3 - 2 * value);
+const phoneCrossfade = (progress) => smooth(clamp((progress - 0.24) / 0.53));
 const wordWidth = [...'ABOUT'].reduce((width, letter) => width + pixelFont[letter].split('/')[0].length + 1, -1);
 
 function iconPath(rows) {
@@ -48,6 +49,7 @@ const switchDistance = 0.28;
 const settleDistance = 0.58;
 const beatDistance = switchDistance + settleDistance;
 const finalReadingHold = 1.7;
+const phoneFinalReadingHold = 0.92;
 const trackDistance = introReadingHold + (sequence.length - 1) * beatDistance + switchDistance + finalReadingHold;
 
 const PixelIcons = memo(function PixelIcons() {
@@ -91,8 +93,19 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
     const icons = new Map([...stage.querySelectorAll('[data-symbol]')].map((node) => [node.dataset.symbol, node]));
     const sectionStyles = ['--about-interest-runway', '--about-intro-alpha', '--about-interests-alpha', '--about-interest-hit'];
     const phone = window.matchMedia(phoneInterestMorphMedia);
-    let scale = phone.matches ? 0.7 : 1;
-    const sizeRunway = () => section.style.setProperty('--about-interest-runway', (trackDistance * scale * 100).toFixed(2) + 'svh');
+    const reader = section.querySelector('.section__layout');
+    let compact = phone.matches;
+    let headerInset = header?.offsetHeight ?? 72;
+    let scale = compact ? 0.7 : 1;
+    let distance = trackDistance - (compact ? finalReadingHold - phoneFinalReadingHold : 0);
+    const readPhoneHeight = () => {
+      const styles = reader && getComputedStyle(reader);
+      const stageHeight = parseFloat(styles?.minBlockSize);
+      const pinInset = parseFloat(styles?.top);
+      return Number.isFinite(stageHeight) ? stageHeight + (Number.isFinite(pinInset) ? pinInset : headerInset) : window.innerHeight;
+    };
+    let phoneHeight = compact ? readPhoneHeight() : 0;
+    const sizeRunway = () => section.style.setProperty('--about-interest-runway', (distance * scale * 100).toFixed(2) + 'svh');
     sizeRunway();
     let frame = 0;
     let previousPosition;
@@ -100,12 +113,11 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
     let previousFrom;
     let previousTo;
     let previousIntro;
-    let headerInset = header?.offsetHeight ?? 72;
 
     const paint = () => {
       frame = 0;
-      const height = window.innerHeight;
-      const travel = clamp((headerInset - section.getBoundingClientRect().top) / (height * scale), 0, trackDistance);
+      const height = compact ? phoneHeight : window.innerHeight;
+      const travel = clamp((headerInset - section.getBoundingClientRect().top) / (height * scale), 0, distance);
       const elapsed = Math.max(0, travel - introReadingHold);
       const beat = Math.min(sequence.length - 1, Math.floor(elapsed / beatDistance));
       const local = clamp((elapsed - beat * beatDistance) / switchDistance);
@@ -136,16 +148,16 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
 
       if (intro !== previousIntro) {
         previousIntro = intro;
-        const reveal = smooth(clamp((intro - 0.43) / 0.44));
-        const word = 1 - smooth(clamp((intro - 0.02) / 0.46));
+        const reveal = compact ? phoneCrossfade(intro) : smooth(clamp((intro - 0.43) / 0.44));
+        const word = 1 - (compact ? phoneCrossfade(intro) : smooth(clamp((intro - 0.02) / 0.46)));
         section.style.setProperty('--about-intro-alpha', word.toFixed(3));
         section.style.setProperty('--about-interests-alpha', reveal.toFixed(3));
         section.style.setProperty('--about-interest-hit', reveal > 0.6 ? 'auto' : 'none');
         stage.dataset.morphing = String(intro > 0);
       }
 
-      const incoming = smooth(clamp((amount - 0.42) / 0.45));
-      const outgoing = 1 - smooth(clamp(amount / 0.52));
+      const incoming = compact ? phoneCrossfade(amount) : smooth(clamp((amount - 0.42) / 0.45));
+      const outgoing = 1 - (compact ? incoming : smooth(clamp(amount / 0.52)));
       stage.style.setProperty('--interest-in', incoming.toFixed(3));
       stage.style.setProperty('--interest-out', outgoing.toFixed(3));
       stage.style.setProperty('--interest-fleck-alpha', (Math.sin(Math.PI * amount) * 0.70).toFixed(3));
@@ -158,11 +170,15 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
     };
     const resize = () => {
       headerInset = header?.offsetHeight ?? 72;
-      const nextScale = phone.matches ? 0.7 : 1;
-      if (scale !== nextScale) {
-        scale = nextScale;
+      if (compact !== phone.matches) {
+        compact = phone.matches;
+        scale = compact ? 0.7 : 1;
+        distance = trackDistance - (compact ? finalReadingHold - phoneFinalReadingHold : 0);
+        previousPosition = undefined;
+        previousIntro = undefined;
         sizeRunway();
       }
+      if (compact) phoneHeight = readPhoneHeight();
       queue();
     };
     repaint.current = queue;

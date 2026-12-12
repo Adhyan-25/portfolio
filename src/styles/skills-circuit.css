@@ -90,7 +90,8 @@
 /* One centered reading stage; a bounded section supplies the native scroll runway. */
 @media (max-width: 42rem) and (min-height: 36rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   #skills[data-skill-track='touch'] {
-    min-block-size: calc(100svh - var(--header-h) + var(--skills-touch-runway, 0px));
+    /* Reserve the stage + intro (28), six beats (6 x 72), and last hold (68) before it enters view. */
+    min-block-size: calc(628svh - var(--header-h));
     padding-block: 0;
   }
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { skillCircuitGlyphs } from './skillCircuitGlyphs.js';
 import education from './educationStorySymbol.js';
 import { usePixelMotion } from './PixelTitle.jsx';
@@ -24,7 +24,7 @@ function pageTop(element) {
 function SkillsCircuit({ title }) {
   const symbol = useRef(null);
   const [pair, setPair] = useState(firstPair);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const section = symbol.current?.closest('#skills');
     if (!section || !window.CSS?.supports('opacity: clamp(0, .5, 1)') || !window.IntersectionObserver) return undefined;
     const list = section.querySelector('.skills-circuit');
@@ -51,23 +51,25 @@ function SkillsCircuit({ title }) {
 
     const measure = () => {
       line = Math.round(window.innerHeight * (touch.matches ? .54 : .44));
-      anchorLine = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 88;
+      const rootStyle = getComputedStyle(document.documentElement);
+      anchorLine = parseFloat(rootStyle.scrollPaddingTop) || 88;
       introDistance = Math.round(Math.max(128, Math.min(204, window.innerHeight * .20)));
       if (touch.matches) {
         const height = list.clientHeight;
+        // The CSS stage is 100svh minus the header; scroll-padding adds one rem to that header.
+        const viewport = height + anchorLine - parseFloat(rootStyle.fontSize);
         const heights = cards.map((card) => card.offsetHeight);
         const gap = 14;
         const titleHeight = 96;
         const bodyGap = 18;
         const slot = Math.min(height - titleHeight - bodyGap - 16, Math.max(...heights.map((h, i) => h + (heights[i + 1] ? gap + heights[i + 1] : 0))));
         const top = Math.round((height - titleHeight - bodyGap - slot) / 2);
-        const beat = Math.round(window.innerHeight * .72);
-        introDistance = Math.round(window.innerHeight * .28);
+        const beat = viewport * .72;
+        introDistance = viewport * .28;
         touchStage = { heights, gap, slot, top, titleHeight, bodyGap };
         centres = cards.map((_, i) => i * beat);
         section.style.setProperty('--skills-touch-title-top', top + 'px');
         section.style.setProperty('--skills-touch-title-travel', Math.max(0, Math.round((height - titleHeight) / 2) - top) + 'px');
-        section.style.setProperty('--skills-touch-runway', introDistance + centres.at(-1) + Math.round(window.innerHeight * .68) + 'px');
         return;
       }
       touchStage = null;

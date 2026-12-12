@@ -326,11 +326,11 @@ function MobileNotebook() {
     let lastTurn = '';
 
     function measure() {
-      const header = document.querySelector('.site-header')?.offsetHeight ?? 0;
-      const available = window.innerHeight - header;
-      const inset = Math.max(8, Math.round((available - book.offsetHeight) / 2));
-      const top = header + inset;
-      book.style.setProperty('--notebook-pin-top', top + 'px');
+      const height = book.offsetHeight + 'px';
+      if (book.style.getPropertyValue('--notebook-box-height') !== height) {
+        book.style.setProperty('--notebook-box-height', height);
+      }
+      const top = parseFloat(getComputedStyle(book).top) || 0;
       const scrollTop = window.scrollY;
       const stickyStart = runway.current.getBoundingClientRect().top + scrollTop - top;
       const section = book.closest('#projects');

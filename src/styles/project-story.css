@@ -601,7 +601,9 @@ html:has(#more-projects:target) { scroll-behavior: auto; }
   }
   .mobile-notebook {
     position: sticky;
-    top: var(--notebook-pin-top, calc(var(--header-h) + 0.5rem));
+    /* Browser toolbars can change innerHeight during a touch fling. */
+    top: max(calc(var(--header-h) + 0.5rem),
+      calc((100svh + var(--header-h) - var(--notebook-box-height, 0px)) / 2));
   }
   .mobile-notebook__face {
     position: relative;
