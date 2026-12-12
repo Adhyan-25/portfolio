@@ -123,6 +123,8 @@
   tab-size: 2;
 }
 
+.project-page__cli pre { padding-inline: 0.65rem; white-space: pre-wrap; }
+
 .project-readme__body :not(pre) > code {
   padding: 0.1em 0.35em;
   border: 1px solid var(--border);

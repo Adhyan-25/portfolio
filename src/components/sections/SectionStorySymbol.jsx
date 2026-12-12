@@ -46,6 +46,7 @@ function SkillsCircuit({ title }) {
     let active = false;
     let frame = 0;
     let highlighted = [];
+    let reelCards = new Map();
     let previous = firstPair;
     let previousProgress = -1;
 
@@ -150,6 +151,18 @@ function SkillsCircuit({ title }) {
         if (visible.get(card) !== alpha) card.style.setProperty('--skill-card-presence', alpha);
       });
       visible = newVisible;
+      if (!touchStage) {
+        const faces = new Map();
+        if (to >= 0) faces.set(cards[from], 'outgoing');
+        if (visibleNext < cards.length) faces.set(cards[visibleNext], to >= 0 ? 'incoming' : 'queued');
+        reelCards.forEach((_, card) => {
+          if (!faces.has(card)) delete card.dataset.skillReel;
+        });
+        faces.forEach((face, card) => {
+          if (reelCards.get(card) !== face) card.dataset.skillReel = face;
+        });
+        reelCards = faces;
+      }
       const fromId = cards[from].dataset.skillGroup;
       const toId = to < 0 ? null : cards[to].dataset.skillGroup;
       if (previous.from !== fromId || previous.to !== toId) {
@@ -203,6 +216,8 @@ function SkillsCircuit({ title }) {
     const sync = () => {
       stop();
       proximity.disconnect();
+      reelCards.forEach((_, card) => delete card.dataset.skillReel);
+      reelCards.clear();
       if (media.matches) {
         section.dataset.skillTrack = touch.matches ? 'touch' : '';
         proximity.observe(section);
@@ -223,6 +238,7 @@ function SkillsCircuit({ title }) {
     media.addEventListener('change', sync);
     return () => {
       media.removeEventListener('change', sync);
+      reelCards.forEach((_, card) => delete card.dataset.skillReel);
       proximity.disconnect();
       stop();
       delete section.dataset.skillTrack;

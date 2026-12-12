@@ -153,3 +153,41 @@
     opacity: calc(var(--skill-card-presence, 0) * clamp(0, (var(--skills-intro, 0) - 0.55) * 2.223, 1));
   }
 }
+
+/* The two passing faces sit on opposite sides of the same horizontal drum axis.
+   The active face is flat at rest; the queued face is parked below it. */
+@media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #skills[data-skill-track=''] .story-card {
+    /* Do not ease transform/opacity behind live scrolling or when reversing. */
+    transition-property: scale, background-color, box-shadow;
+  }
+
+  #skills[data-skill-track=''] [data-skill-reel='outgoing'] {
+    --skill-reel-angle: calc(52deg * var(--skills-circuit-progress, 0));
+  }
+
+  #skills[data-skill-track=''] [data-skill-reel='incoming'] {
+    --skill-reel-angle: calc(-52deg * (1 - var(--skills-circuit-progress, 0)));
+  }
+
+  #skills[data-skill-track=''] [data-skill-reel='queued'] {
+    --skill-reel-angle: -52deg;
+  }
+
+  #skills[data-skill-track=''] [data-skill-reel] {
+    backface-visibility: hidden;
+    transform-origin: center;
+    transform: perspective(65rem) rotateX(var(--skill-reel-angle, 0deg));
+  }
+
+  @supports (transform: translateY(calc(sin(30deg) * 1px))) {
+    #skills[data-skill-track=''] [data-skill-reel] {
+      --skill-reel-radius: clamp(2rem, 3vw, 2.7rem);
+      transform: perspective(65rem)
+        translate3d(0,
+          calc(-1 * sin(var(--skill-reel-angle)) * var(--skill-reel-radius)),
+          calc((cos(var(--skill-reel-angle)) - 1) * var(--skill-reel-radius)))
+        rotateX(var(--skill-reel-angle));
+    }
+  }
+}

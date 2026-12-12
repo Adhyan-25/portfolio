@@ -67,6 +67,25 @@ export default function ProjectPage({ project }) {
           <ProjectDetail project={project} />
         </section>
 
+        {project.terminalGuide && (
+          <section className="project-readme project-page__cli" aria-labelledby="project-cli-title">
+            <div className="project-readme__heading">
+              <h2 id="project-cli-title">{project.terminalGuide.title}</h2>
+              <a className="btn btn--ghost" href={project.terminalGuide.docs}>
+                CLI guide <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            </div>
+            <div className="project-readme__body">
+              <p>{project.terminalGuide.summary}</p>
+              <pre><code>{project.terminalGuide.commands.join('\n')}</code></pre>
+              <p>{project.terminalGuide.requirements}</p>
+              <ul>
+                {project.terminalGuide.features.map((feature) => <li key={feature}>{feature}</li>)}
+              </ul>
+            </div>
+          </section>
+        )}
+
         {project.links?.repo && <ProjectReadme project={project} />}
       </div>
     </article>

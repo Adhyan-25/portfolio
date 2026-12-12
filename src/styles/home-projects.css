@@ -165,3 +165,32 @@ summary.project-archive__heading {
   from { opacity: 0.72; translate: 0 0.35rem; }
   to { opacity: 1; translate: 0 0; }
 }
+
+
+@media (min-width: 53rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 78%) {
+    /* Desktop archives move in pairs, with room to travel inside the page gutter. */
+    .home-story section.project-archive .project-archive__grid > li {
+      --archive-pair-offset: min(5rem, calc(var(--page-gutter) - 2px));
+      --archive-pair-inset: 2.5rem;
+    }
+    .home-story section.project-archive .project-archive__grid > li:nth-child(4n + 1),
+    .home-story section.project-archive .project-archive__grid > li:nth-child(4n + 2) {
+      --archive-pair-offset: max(-5rem, calc(2px - var(--page-gutter)));
+    }
+    .home-story section.project-archive .project-archive__grid > li:nth-child(4n + 3),
+    .home-story section.project-archive .project-archive__grid > li:nth-child(4n) {
+      --archive-pair-inset: 5rem;
+    }
+    .home-story section.project-archive .project-archive__card:not(:focus-within) {
+      animation: archive-pair-arrive 1s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      animation-timeline: view(block 0px var(--archive-pair-inset));
+      animation-range: entry 0% entry 78%;
+    }
+  }
+}
+
+@keyframes archive-pair-arrive {
+  from { opacity: 0.26; translate: var(--archive-pair-offset) 0; }
+  to { opacity: 1; translate: 0 0; }
+}
