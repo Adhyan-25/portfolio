@@ -144,8 +144,13 @@
   @supports (animation-timeline: view()) {
     /* One readable screen plus a short local reveal and settled dwell. */
     .home-story #education {
-      min-block-size: calc(100svh - var(--header-h) + clamp(13rem, 46svh, 24rem));
+      min-block-size: calc(100svh - var(--header-h) + clamp(13rem, 46svh, 24rem) + var(--education-touch-runway, 0px));
       padding-block: clamp(1.7rem, 5svh, 3rem);
+    }
+  }
+  @media (max-width: 53rem) and (pointer: coarse) {
+    @supports (animation-timeline: view()) {
+      .home-story #education { --education-touch-runway: clamp(2.2rem, 6svh, 3.25rem); }
     }
   }
   .home-story #education[data-education-reveal] .section__title--symbol {
@@ -286,7 +291,7 @@
 }
 
 /* On desktop the original About bitmap is the source of each interest symbol. */
-.about-interest-morph, .about-story-next { display: none; }
+.about-interest-morph { display: none; }
 
 @media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   /* Native scrolling carries one full-height reading stage through the chapter. */
@@ -304,20 +309,6 @@
     align-items: center;
     background-image: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 69%);
   }
-  #about:has(.about-interest-morph) .about-story-next {
-    position: absolute;
-    inset-inline-end: var(--page-gutter);
-    inset-block-end: clamp(1rem, calc(3svh + 0.5rem), 2.2rem);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.38rem;
-    min-height: 2.75rem;
-    color: var(--accent);
-    font-weight: 700;
-    font-size: 0.86rem;
-    text-underline-offset: 0.2em;
-  }
-  #about:has(.about-interest-morph) .about-story-next:hover { color: var(--text); }
   #about:has(.about-interest-morph) .section__body {
     display: grid;
     align-items: center;

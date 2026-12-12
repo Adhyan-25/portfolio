@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import Interests from './Interests.jsx';
 import Section from './Section.jsx';
 import '../../styles/about-mobile-story.css';
@@ -12,7 +11,6 @@ export default function About() {
         </div>
       </div>
       <Interests />
-      <a className="about-story-next" href="#education">Next: Education <ArrowRight size={15} aria-hidden="true" /></a>
     </Section>
   );
 }

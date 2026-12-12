@@ -40,6 +40,8 @@ function SkillsCircuit({ title }) {
     let introDistance = 0;
     let introCatchup = 1;
     let introPrevious = -1;
+    let touchStage = null;
+    let touchPositions = new Map();
     let visible = new Map();
     let active = false;
     let frame = 0;
@@ -51,6 +53,24 @@ function SkillsCircuit({ title }) {
       line = Math.round(window.innerHeight * (touch.matches ? .54 : .44));
       anchorLine = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 88;
       introDistance = Math.round(Math.max(128, Math.min(204, window.innerHeight * .20)));
+      if (touch.matches) {
+        const height = list.clientHeight;
+        const heights = cards.map((card) => card.offsetHeight);
+        const gap = 14;
+        const titleHeight = 96;
+        const bodyGap = 18;
+        const slot = Math.min(height - titleHeight - bodyGap - 16, Math.max(...heights.map((h, i) => h + (heights[i + 1] ? gap + heights[i + 1] : 0))));
+        const top = Math.round((height - titleHeight - bodyGap - slot) / 2);
+        const beat = Math.round(window.innerHeight * .72);
+        introDistance = Math.round(window.innerHeight * .28);
+        touchStage = { heights, gap, slot, top, titleHeight, bodyGap };
+        centres = cards.map((_, i) => i * beat);
+        section.style.setProperty('--skills-touch-title-top', top + 'px');
+        section.style.setProperty('--skills-touch-title-travel', Math.max(0, Math.round((height - titleHeight) / 2) - top) + 'px');
+        section.style.setProperty('--skills-touch-runway', introDistance + centres.at(-1) + Math.round(window.innerHeight * .68) + 'px');
+        return;
+      }
+      touchStage = null;
       const firstTop = pageTop(cards[0]);
       start = firstTop - pageTop(section);
       const last = cards.at(-1);
@@ -76,7 +96,7 @@ function SkillsCircuit({ title }) {
         section.style.setProperty('--skills-intro', intro);
       }
       const earlyLead = Math.max(0, line - (anchorLine - 10 - introDistance) - start - centres[0]);
-      const y = line - top - start - earlyLead * (1 - clamp((entered - introDistance) / introCatchup));
+      const y = touchStage ? entered - introDistance : line - top - start - earlyLead * (1 - clamp((entered - introDistance) / introCatchup));
       let next = centres.findIndex((centre) => centre > y);
       if (next < 0) next = cards.length;
       let from = Math.max(0, next - 1);
@@ -100,6 +120,27 @@ function SkillsCircuit({ title }) {
         if (alpha > 0) newVisible.set(cards[visibleNext], Math.round(alpha * 1000) / 1000);
       }
       if (to >= 0 && raw > .6) newVisible.set(cards[from], Math.round(clamp((.78 - raw) / .18) * 1000) / 1000);
+      if (touchStage) {
+        const { heights, gap, slot, top, titleHeight, bodyGap } = touchStage;
+        const candidate = [...newVisible.keys()];
+        const cardHeight = (card) => heights[cards.indexOf(card)];
+        const twoHeight = candidate.length === 2 ? cardHeight(candidate[0]) + gap + cardHeight(candidate[1]) : 0;
+        if (twoHeight > slot) {
+          const primary = cards[to >= 0 && progress >= .5 ? to : from];
+          newVisible.clear();
+          newVisible.set(primary, to >= 0 ? .7 + .6 * Math.abs(progress - .5) : 1);
+        }
+        const current = [...newVisible.keys()];
+        const stackHeight = current.reduce((sum, card) => sum + cardHeight(card), Math.max(0, current.length - 1) * gap);
+        let cardTop = top + titleHeight + bodyGap + Math.round((slot - stackHeight) / 2);
+        const nextPositions = new Map();
+        current.forEach((card) => {
+          nextPositions.set(card, cardTop);
+          if (touchPositions.get(card) !== cardTop) card.style.setProperty('--skill-touch-y', cardTop + 'px');
+          cardTop += cardHeight(card) + gap;
+        });
+        touchPositions = nextPositions;
+      }
       visible.forEach((_, card) => {
         if (!newVisible.has(card)) card.style.removeProperty('--skill-card-presence');
       });
@@ -155,6 +196,7 @@ function SkillsCircuit({ title }) {
       window.addEventListener('resize', resize, { passive: true });
       sectionResize?.observe(section);
       if (home) sectionResize?.observe(home);
+      if (touch.matches) cards.forEach((card) => sectionResize?.observe(card));
     }, { rootMargin: '160px 0px' });
     const sync = () => {
       stop();

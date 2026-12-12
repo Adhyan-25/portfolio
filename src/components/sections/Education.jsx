@@ -3,6 +3,7 @@ import { profile } from '../../data/profile.js';
 import Section from './Section.jsx';
 
 const motionQuery = '(prefers-reduced-motion: no-preference)';
+const touchPaceQuery = '(max-width: 53rem) and (pointer: coarse)';
 const clamp = (value) => Math.min(1, Math.max(0, value));
 
 function useEducationTrace(list) {
@@ -40,7 +41,9 @@ function useEducationTrace(list) {
       const dwell = Math.min(156, visibleHeight * .2);
       const offsets = steps.map((step) => step.getBoundingClientRect().top);
       const length = offsets[last] - offsets[0];
-      const end = Math.min(max - 1, release - dwell, anchor + 110 + length * 1.55);
+      const touchPace = window.matchMedia(touchPaceQuery).matches;
+      const duration = touchPace ? 122 + length * 1.98 : 110 + length * 1.55;
+      const end = Math.min(max - 1, release - dwell, anchor + duration);
       const available = end - anchor;
       if (available < 96 || length <= 0) {
         geometry = undefined;
@@ -49,7 +52,7 @@ function useEducationTrace(list) {
       }
       const lead = Math.min(106, available * .39);
       const start = anchor + lead;
-      const fade = Math.min(16, (end - start) / 5);
+      const fade = Math.min(touchPace ? 20 : 16, (end - start) / 5);
       geometry = { anchor, lead, start, fade, end, nodes: offsets.map((offset) =>
         start + (offset - offsets[0]) / length * (end - start - fade)) };
       lastScroll = -1;

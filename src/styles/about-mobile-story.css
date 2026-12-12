@@ -116,17 +116,6 @@
     letter-spacing: normal;
     opacity: var(--interest-caption, 0);
   }
-  #about:has(.about-interest-morph) .about-story-next {
-    grid-row: 2;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.38rem;
-    min-height: 2.75rem;
-    color: var(--accent);
-    font-size: 0.86rem;
-    font-weight: 700;
-    text-underline-offset: 0.2em;
-  }
   /* At 320px the five touch targets wrap onto more rows. Reserve that space
      through the shortest detail, so the centered artwork does not jump. */
   @media (max-width: 22rem) {

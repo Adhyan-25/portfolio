@@ -87,23 +87,38 @@
   }
 }
 
-/* A compact centered terminal remains above the flowing phone cards. */
+/* One centered reading stage; a bounded section supplies the native scroll runway. */
 @media (max-width: 42rem) and (min-height: 36rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  #skills[data-skill-track='touch'] .section__title--symbol {
+  #skills[data-skill-track='touch'] {
+    min-block-size: calc(100svh - var(--header-h) + var(--skills-touch-runway, 0px));
+    padding-block: 0;
+  }
+
+  #skills[data-skill-track='touch'] .section__layout {
     position: sticky;
     inset-block-start: var(--header-h);
+    display: block;
+    block-size: calc(100svh - var(--header-h));
+  }
+
+  #skills[data-skill-track='touch'] .section__title--symbol {
+    position: absolute;
     z-index: 2;
-    min-block-size: 7rem;
-    padding-block: 0.65rem;
+    inset: var(--skills-touch-title-top, 0px) var(--page-gutter) auto;
+    min-block-size: 0;
     text-align: center;
-    background: linear-gradient(var(--bg) 91%, transparent);
+
   }
 
   #skills[data-skill-track='touch'] .section__title--symbol::after { margin-inline: auto; }
+  #skills[data-skill-track='touch'] .section__title--symbol::after,
+  #skills[data-skill-track='touch'] .section__title--symbol .section-title-text {
+    translate: 0 calc(var(--skills-touch-title-travel, 0px) * (1 - var(--skills-intro, 0)));
+  }
 
   #skills[data-skill-track='touch'] .section-story-symbol {
     position: absolute;
-    inset: 0.625rem 0 auto;
+    inset: 0 0 auto;
     display: grid;
     justify-items: center;
     gap: 0.15rem;
@@ -123,10 +138,17 @@
     line-height: 1;
   }
 
-  #skills[data-skill-track='touch'] .skills-circuit {
-    row-gap: clamp(1.8rem, 5.8svh, 3rem);
-    padding-block-start: clamp(5rem, 10svh, 6rem);
+  #skills[data-skill-track='touch'] .section__body {
+    position: absolute;
+    inset: 0 var(--page-gutter);
   }
 
-  #skills[data-skill-track='touch'] .skills-circuit::after { block-size: 54svh; }
+  #skills[data-skill-track='touch'] .skills-circuit { block-size: 100%; padding: 0; }
+  #skills[data-skill-track='touch'] .skills-circuit::after { content: none; }
+
+  #skills[data-skill-track='touch'] .skills-circuit .story-card {
+    position: absolute;
+    inset: var(--skill-touch-y, 0px) 0 auto;
+    opacity: calc(var(--skill-card-presence, 0) * clamp(0, (var(--skills-intro, 0) - 0.55) * 2.223, 1));
+  }
 }

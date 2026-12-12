@@ -15,7 +15,6 @@ import About from './components/sections/About.jsx';
 import Contact from './components/sections/Contact.jsx';
 import Education from './components/sections/Education.jsx';
 import Hero from './components/sections/Hero.jsx';
-import HomeStoryNav from './components/sections/HomeStoryNav.jsx';
 import Skills from './components/sections/Skills.jsx';
 import Terminal from './components/terminal/Terminal.jsx';
 import CommandPalette from './components/ui/CommandPalette.jsx';
@@ -134,7 +133,6 @@ export default function App() {
         ) : (
           <>
             <Hero introReady={intro === 'ready' || intro === 'skip'} />
-            <HomeStoryNav />
             <FeaturedProjects />
             <Skills />
             <About />
