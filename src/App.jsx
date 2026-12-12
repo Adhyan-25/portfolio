@@ -2,7 +2,6 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { X } from 'lucide-react';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts.js';
 import { useCursorMotion } from './hooks/useCursorMotion.js';
-import { useTouchStoryPacing } from './hooks/useTouchStoryPacing.js';
 import { useEditorialRevealFallback } from './hooks/useEditorialRevealFallback.js';
 import { useSiteActions } from './hooks/useSiteActions.js';
 import { buildPaletteItems } from './utils/palette.js';
@@ -62,7 +61,6 @@ export default function App() {
   const onPaletteSelect = useCallback((item) => performAction(item.action), [performAction]);
   useGlobalShortcuts({ enabled: true, onOpenPalette: openPalette, onFocusTerminal: openTerminal });
   useCursorMotion();
-  useTouchStoryPacing(!projectSlug);
   useEditorialRevealFallback(projectSlug ?? 'home');
 
   useLayoutEffect(() => {

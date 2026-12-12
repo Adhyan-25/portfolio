@@ -28,7 +28,7 @@
 }
 /* Keep long touch flings from overshooting whole sections, without snapping cards. */
 @media (max-width: 53rem) and (orientation: portrait) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  html:not([data-story-anchor], [data-story-drag]):has(.home-story) { scroll-snap-type: y proximity; }
+  html:not([data-story-anchor]):has(.home-story) { scroll-snap-type: y proximity; }
   html[data-story-anchor] { scroll-behavior: auto; }
 
   .home-story :is(.hero, #projects, #skills, #about, #education, #contact) {
