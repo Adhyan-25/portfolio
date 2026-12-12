@@ -1,6 +1,19 @@
 // Single source of truth for profile and contact settings.
 // Edit values here; nothing else in the code repeats them.
 
+// Ordered most-recent first; work milestones use kind: 'work'.
+const journey = [
+  {
+    id: 'btech',
+    kind: 'education',
+    title: 'B.Tech',
+    organization: 'Dronacharya College of Engineering',
+    detail: 'Gurugram University',
+  },
+  { id: '12th', kind: 'education', title: '12th', organization: 'OPG World School' },
+  { id: '10th', kind: 'education', title: '10th', organization: 'RD Rajpal Public School' },
+];
+
 export const profile = {
   name: 'Adhyan Negi',
   role: 'Software Developer',
@@ -29,15 +42,13 @@ export const profile = {
     'Data structures and algorithms',
   ],
 
-  education: [
-    {
-      degree: 'B.Tech',
-      institution: 'Dronacharya College of Engineering',
-      university: 'Gurugram University',
-    },
-    { degree: '12th', institution: 'OPG World School' },
-    { degree: '10th', institution: 'RD Rajpal Public School' },
-  ],
+  journey,
+  // Keep the terminal's education command limited to school milestones.
+  education: journey.filter(({ kind }) => kind === 'education').map(({ title, organization, detail }) => ({
+    degree: title,
+    institution: organization,
+    university: detail,
+  })),
 
   contact: {
     email: {

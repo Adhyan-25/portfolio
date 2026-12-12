@@ -40,6 +40,8 @@ function SkillsCircuit({ title }) {
     let introDistance = 0;
     let introCatchup = 1;
     let introPrevious = -1;
+    let firstHold = 0;
+    let firstShift = 0;
     let touchStage = null;
     let touchPositions = new Map();
     let visible = new Map();
@@ -55,6 +57,7 @@ function SkillsCircuit({ title }) {
       const rootStyle = getComputedStyle(document.documentElement);
       anchorLine = parseFloat(rootStyle.scrollPaddingTop) || 88;
       introDistance = Math.round(Math.max(128, Math.min(204, window.innerHeight * .20)));
+      firstHold = window.innerHeight * .24;
       if (touch.matches) {
         const height = list.clientHeight;
         // The CSS stage is 100svh minus the header; scroll-padding adds one rem to that header.
@@ -66,6 +69,7 @@ function SkillsCircuit({ title }) {
         const slot = Math.min(height - titleHeight - bodyGap - 16, Math.max(...heights.map((h, i) => h + (heights[i + 1] ? gap + heights[i + 1] : 0))));
         const top = Math.round((height - titleHeight - bodyGap - slot) / 2);
         const beat = viewport * .72;
+        firstHold = viewport * .24;
         introDistance = viewport * .28;
         touchStage = { heights, gap, slot, top, titleHeight, bodyGap };
         centres = cards.map((_, i) => i * beat);
@@ -98,8 +102,18 @@ function SkillsCircuit({ title }) {
         introPrevious = intro;
         section.style.setProperty('--skills-intro', intro);
       }
+      const travelled = entered - introDistance;
+      // Keep Languages still after the intro, then ease the offset back into native flow.
+      const recovery = Math.max(firstHold * 2.2, centres[Math.min(2, centres.length - 1)] - centres[0]);
+      const shift = touchStage ? 0 : Math.round(Math.max(0, Math.min(firstHold, travelled))
+        * (1 - clamp((travelled - firstHold) / recovery)) * 100) / 100;
+      if (shift !== firstShift) {
+        firstShift = shift;
+        section.style.setProperty('--skills-first-shift', shift + 'px');
+      }
       const earlyLead = Math.max(0, line - (anchorLine - 10 - introDistance) - start - centres[0]);
-      const y = touchStage ? entered - introDistance : line - top - start - earlyLead * (1 - clamp((entered - introDistance) / introCatchup));
+      const y = touchStage ? travelled - firstHold : line - top - start - shift
+        - earlyLead * (1 - clamp((travelled - shift) / introCatchup));
       let next = centres.findIndex((centre) => centre > y);
       if (next < 0) next = cards.length;
       let from = Math.max(0, next - 1);
@@ -228,6 +242,8 @@ function SkillsCircuit({ title }) {
         highlighted = [];
         previousProgress = -1;
         introPrevious = -1;
+        firstShift = 0;
+        section.style.removeProperty('--skills-first-shift');
         section.style.removeProperty('--skills-intro');
         section.style.removeProperty('--skills-last-top');
         visible.forEach((_, card) => card.style.removeProperty('--skill-card-presence'));
@@ -246,6 +262,7 @@ function SkillsCircuit({ title }) {
       highlighted.forEach((card) => card.style.removeProperty('--skill-corner-progress'));
       section.style.removeProperty('--skills-intro');
       section.style.removeProperty('--skills-last-top');
+      section.style.removeProperty('--skills-first-shift');
       visible.forEach((_, card) => card.style.removeProperty('--skill-card-presence'));
     };
   }, []);

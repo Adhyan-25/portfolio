@@ -130,18 +130,18 @@ export default function Education() {
   useEducationTrace(timeline);
 
   return (
-    <Section id="education" title="Education" tone="alt" story storySymbol="education">
-      <ol ref={timeline} className="story-stack education-timeline" role="list" aria-label="Education, most recent first">
-        {profile.education.map(({ degree, institution, university }) => {
+    <Section id="education" title="My Journey" tone="alt" story storySymbol="education">
+      <ol ref={timeline} className="story-stack education-timeline" role="list" aria-label="Journey milestones, most recent first">
+        {profile.journey.map(({ id, kind, title, organization, detail }) => {
           return (
-            <li key={degree} className="education-timeline__step">
+            <li key={id} className="education-timeline__step" data-kind={kind}>
               <article className="education-timeline__entry">
                 <div className="story-card__heading">
-                  <h3>{degree}</h3>
+                  <h3>{title}</h3>
                 </div>
                 <div className="story-card__school">
-                  <p>{institution}</p>
-                  {university && <p className="dim">{university}</p>}
+                  <p>{organization}</p>
+                  {detail && <p className="dim">{detail}</p>}
                 </div>
               </article>
             </li>

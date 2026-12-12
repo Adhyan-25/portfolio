@@ -12,6 +12,7 @@ export function buildPaletteItems() {
       id: `goto-${s.id}`,
       group: 'Go to',
       label: s.label,
+      hint: s.hint,
       action: { type: 'goto', id: s.id },
     })),
     ...projects.map((p) => ({

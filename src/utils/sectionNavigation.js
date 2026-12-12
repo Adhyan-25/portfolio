@@ -2,6 +2,7 @@ const sections = new Set(['top', 'main', 'projects', 'skills', 'about', 'educati
 const jumpKey = 'portfolio:section-jump';
 
 export function portfolioSection(hash) {
+  if (hash === '#journey') return 'education';
   const id = hash === '#live-work' ? 'projects' : hash.slice(1);
   return sections.has(id) ? id : null;
 }

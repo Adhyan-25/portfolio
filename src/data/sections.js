@@ -9,6 +9,6 @@ export const sections = [
   { id: 'projects', label: 'Projects', prompt: 'ls projects/', file: 'projects/' },
   { id: 'skills', label: 'Skills', prompt: 'cat skills.json', file: 'skills.json' },
   { id: 'about', label: 'About', prompt: 'cat about.md', file: 'about.md' },
-  { id: 'education', label: 'Education', prompt: 'cat education.txt', file: 'education.txt' },
+  { id: 'education', label: 'My Journey', hint: 'Education timeline', prompt: 'cat education.txt', file: 'education.txt' },
   { id: 'contact', label: 'Contact', prompt: './contact.sh', file: 'contact.sh' },
 ];
