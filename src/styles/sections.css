@@ -211,8 +211,14 @@
     background: linear-gradient(var(--accent), var(--accent)) top / 100% calc(var(--education-thread, 0) * 100%) no-repeat;
   }
   #education[data-education-reveal] .education-timeline__step::before {
-    background: var(--accent);
+    background: color-mix(in srgb, var(--accent) 55%, var(--surface));
     opacity: var(--education-node, 0);
+    scale: 1;
+    transition: scale 160ms ease-out, background-color 160ms ease-out;
+  }
+  #education[data-education-reveal] .education-timeline__step[data-education-current]::before {
+    background: var(--accent);
+    scale: 1.5;
   }
   #education[data-education-reveal] .education-timeline__entry {
     opacity: var(--education-entry, 0);

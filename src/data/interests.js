@@ -50,7 +50,7 @@ export const interests = [
     id: 'music',
     name: 'Listening to music',
     details: [
-      { label: 'Favourite artist', value: 'Jagjit Singh' },
+      { label: 'Favourite artists', value: 'Jagjit Singh and Niyam' },
       { label: 'YouTube Music', value: '@adhyan3947', href: 'https://music.youtube.com/@adhyan3947' },
     ],
   },

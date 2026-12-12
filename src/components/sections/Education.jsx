@@ -73,7 +73,9 @@ function useEducationTrace(list) {
       section.toggleAttribute('data-education-cap-ready', symbol === 1);
       steps.forEach((step, index) => {
         const node = nodes[index];
-        step.style.setProperty('--education-node', y >= node ? 1 : 0);
+        const reached = y >= node;
+        step.style.setProperty('--education-node', reached ? 1 : 0);
+        step.toggleAttribute('data-education-current', reached && (index === last || y < nodes[index + 1]));
         step.style.setProperty('--education-entry', clamp((y - node) / fade));
         if (index < last) {
           step.style.setProperty('--education-thread', clamp((y - node) / (nodes[index + 1] - node)));

@@ -7,7 +7,7 @@ export default function About() {
     <Section id="about" title="Outside work" tabIndex={-1}>
       <div className="about">
         <div className="prose">
-          <p>Away from my computer, I like to run, lift, and read philosophy and classic novels. When I put on music, Jagjit Singh is a favorite.</p>
+          <p>A few things I do for fun.</p>
         </div>
       </div>
       <Interests />
