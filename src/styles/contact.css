@@ -1,6 +1,31 @@
 #contact { background: var(--deep-surface); color: var(--deep-surface-ink); border-color: var(--deep-surface-line); }
-#contact .section__layout { align-items: start; }
-#contact .section__title { max-width: 9ch; }
+#contact {
+  min-block-size: calc(100svh - var(--header-h));
+  scroll-margin-block-start: -1rem;
+  display: grid;
+  padding-block: clamp(1.4rem, 5svh, 3rem);
+}
+/* Equal space above and below the headline keeps the lettering, not the
+   combined title-and-links group, at the usable viewport center. */
+#contact .section__layout {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto minmax(min-content, 1fr);
+  row-gap: 0;
+  align-items: start;
+  justify-items: center;
+  text-align: center;
+}
+#contact .section__title {
+  grid-area: 2 / 1;
+  position: relative;
+}
+#contact .section-title-text {
+  display: flex;
+  justify-content: center;
+  transform-origin: center;
+}
+/* The linked email has its own underline; a second rule reads as an overlap. */
+#contact .section__title::after { display: none; }
 .contact__primary {
   display: flex;
   flex-wrap: wrap;
@@ -21,9 +46,16 @@
 .contact__email svg { flex: none; }
 #contact .contact__social a { color: var(--deep-surface-ink); }
 
-#contact .section__body { padding-top: 0.35rem; }
+#contact .section__body { grid-area: 3 / 1; padding-top: clamp(1.15rem, 3svh, 2rem); }
+#contact :is(.contact__primary, .contact__social) { justify-content: center; }
 #contact .contact__social { margin-top: 0.65rem; }
 #contact :focus-visible { outline-color: var(--deep-surface-ink); }
+
+@media (max-height: 31rem) {
+  #contact .section__layout { grid-template-rows: auto auto; align-content: center; }
+  #contact .section__title { grid-row: 1; }
+  #contact .section__body { grid-row: 2; }
+}
 
 
 @media (prefers-reduced-motion: no-preference) {

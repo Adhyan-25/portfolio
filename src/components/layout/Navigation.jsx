@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Menu, Search, Terminal, X } from 'lucide-react';
+import { ArrowLeft, Menu, Terminal, X } from 'lucide-react';
 import { profile } from '../../data/profile.js';
 import { sections } from '../../data/sections.js';
 import { useActiveSection } from '../../hooks/useActiveSection.js';
-import { MOD_KEY } from '../../utils/platform.js';
+import ThemeSwitcher from './ThemeSwitcher.jsx';
+import BrandNameFlight from './BrandNameFlight.jsx';
 
 const NAV_LINKS = ['projects', 'skills', 'about', 'contact'].map((id) => sections.find((section) => section.id === id));
 const SECTION_IDS = NAV_LINKS.map(({ id }) => id);
 
-export default function Navigation({ projectPage, onOpenPalette, onOpenTerminal }) {
+export default function Navigation({ projectPage, theme, onToggleTheme, onOpenTerminal }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef(null);
+  const brandName = useRef(null);
   const active = useActiveSection(SECTION_IDS);
 
   useEffect(() => {
@@ -48,11 +50,11 @@ export default function Navigation({ projectPage, onOpenPalette, onOpenTerminal 
   return (
     <header className="site-header">
       <div className="container wrap site-header__inner">
-        <a className="brand" href={projectPage ? '/' : '#top'} onClick={() => setOpen(false)}>
+        <a className="brand" data-brand-home={!projectPage ? "" : undefined} aria-label={profile.name} href={projectPage ? '/' : '#top'} onClick={() => setOpen(false)}>
           <span className="brand__mark" aria-hidden="true">
             <img className="boot-computer-mark" src="/images/pixel-computer.svg" alt="" width="31" height="20" draggable={false} />
           </span>
-          <span>{profile.name}</span>
+          <span className="brand__name" ref={brandName} aria-hidden="true">{profile.name}</span>
         </a>
 
         {projectPage ? (
@@ -62,10 +64,7 @@ export default function Navigation({ projectPage, onOpenPalette, onOpenTerminal 
         )}
 
         <div className="header-actions">
-          <button type="button" className="header-tool" onClick={() => { setOpen(false); onOpenPalette(); }}
-            aria-label={`Search portfolio (${MOD_KEY} K)`} title={`Search portfolio (${MOD_KEY} K)`}>
-            <Search size={18} aria-hidden="true" />
-          </button>
+          <ThemeSwitcher theme={theme} onChange={onToggleTheme} />
           <button type="button" className="header-tool header-tool--terminal" onClick={() => { setOpen(false); onOpenTerminal(); }}
             aria-label="Open terminal" title="Open terminal (/)">
             <Terminal size={18} aria-hidden="true" /><span>Terminal</span>
@@ -81,6 +80,7 @@ export default function Navigation({ projectPage, onOpenPalette, onOpenTerminal 
       {!projectPage && <nav id="mobile-menu" className="mobile-menu" aria-label="Mobile primary" hidden={!open}>
         <div className="container wrap">{links}</div>
       </nav>}
+      {!projectPage && <BrandNameFlight name={profile.name} target={brandName} />}
     </header>
   );
 }

@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { projects } from '../../data/projects.js';
+import { featuredPreviewProjects as previews, initialPreviewProject } from '../../data/projects.js';
 import BrowserPreview from '../projects/BrowserPreview.jsx';
 import ProjectCover from '../projects/ProjectCover.jsx';
 
-const previews = projects.filter((project) => project.featured && project.coverAlt);
 const intervalMs = 1500;
 const hoverIntentMs = 380;
-const initialProject = Math.max(0, previews.findIndex((project) => project.slug === 'guidehub'));
+const initialProject = Math.max(0, previews.indexOf(initialPreviewProject));
 
 export default function HeroProjects({ introReady }) {
   const [{ selected, previous }, setPresentation] = useState({ selected: initialProject, previous: null });
@@ -166,9 +164,6 @@ export default function HeroProjects({ introReady }) {
                   />
                   {coverStatus[index] === 'unavailable' && <span>Preview unavailable</span>}
                 </BrowserPreview>
-                <div className="hero-projects__caption" aria-hidden="true">
-                  <ArrowRight size={22} strokeWidth={1.7} />
-                </div>
               </div>
             ))}
           </div>

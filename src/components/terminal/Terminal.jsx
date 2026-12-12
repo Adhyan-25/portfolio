@@ -139,7 +139,9 @@ export default function Terminal({ theme, active = true, onAction }) {
     if (window.getSelection()?.toString()) return;
     if (e.target.closest('a, button')) return;
     finishTyping();
-    inputRef.current?.focus({ preventScroll: true });
+    if (!window.matchMedia('(hover: none), (pointer: coarse)').matches) {
+      inputRef.current?.focus({ preventScroll: true });
+    }
   };
 
   return (

@@ -1,16 +1,15 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
-import { projects } from '../../data/projects.js';
+import { archiveProjects as archive, featuredPreviewProjects as featured } from '../../data/projects.js';
 import ProjectCover from './ProjectCover.jsx';
 import BrowserPreview from './BrowserPreview.jsx';
+import { NotebookInk, useNotebookInk } from './NotebookInk.jsx';
 import { PixelHeadingText } from '../sections/PixelTitle.jsx';
 import HaloStitch from './notebookEmbroidery/HaloStitch.jsx';
 import KnightStitch from './notebookEmbroidery/KnightStitch.jsx';
 import MarketStitch from './notebookEmbroidery/MarketStitch.jsx';
 import GuideStitch from './notebookEmbroidery/GuideStitch.jsx';
 
-const featured = projects.filter((project) => project.featured && project.coverAlt);
-const archive = projects.filter((project) => !featured.includes(project));
 const archiveDesktopQuery = '(min-width: 53rem) and (hover: hover) and (pointer: fine)';
 const mobileNotebookQuery = '(max-width: 53rem) and (prefers-reduced-motion: no-preference), (max-width: 62rem) and (orientation: landscape) and (pointer: coarse) and (prefers-reduced-motion: no-preference)';
 const tallestPreviewAspect = 1280 / Math.max(800, ...featured.map((project) => project.coverHeight ?? 800));
@@ -72,21 +71,39 @@ function StoryPreview({ activeIndex }) {
 }
 
 
+// Only motifs configured on the current featured projects appear on the cover.
+const notebookStitches = { halo: HaloStitch, knight: KnightStitch, market: MarketStitch, guide: GuideStitch };
+const notebookMotifs = [...new Set(featured.map(({ notebookMotif }) => notebookMotif))]
+  .filter((motif) => Object.hasOwn(notebookStitches, motif));
+
+function NotebookEmbroidery({ mobile = false }) {
+  if (!notebookMotifs.length) return null;
+  return (
+    <div aria-hidden="true" className={mobile ? 'mobile-notebook__embroidery' : 'work-story__notebook-embroidery'}>
+      {notebookMotifs.map((motif) => {
+        const Stitch = notebookStitches[motif];
+        return mobile
+          ? <span key={motif} className="mobile-notebook__stitch" data-motif={motif}><Stitch /></span>
+          : <span key={motif} className={'work-story__notebook-stitch work-story__notebook-stitch--' + motif}><Stitch /></span>;
+      })}
+    </div>
+  );
+}
+
 // A project selection changes the action links, not the printed cover or sheets.
 const NotebookArtwork = memo(function NotebookArtwork() {
+  const ink = useNotebookInk();
   return (
-    <div className="work-story__notebook" aria-hidden="true">
+    <div ref={ink} className="work-story__notebook" aria-hidden="true">
       <div className="work-story__notebook-cover">
         <div className="work-story__notebook-cover-front">
-          <div className="work-story__notebook-embroidery" aria-hidden="true">
-            <span className="work-story__notebook-stitch work-story__notebook-stitch--halo"><HaloStitch /></span>
-            <span className="work-story__notebook-stitch work-story__notebook-stitch--guide"><GuideStitch /></span>
-            <span className="work-story__notebook-stitch work-story__notebook-stitch--knight"><KnightStitch /></span>
-            <span className="work-story__notebook-stitch work-story__notebook-stitch--market"><MarketStitch /></span>
-          </div>
+          <NotebookEmbroidery />
           <PixelHeadingText text="Highlighted Projects" className="work-story__notebook-cover-title" />
+          <NotebookInk />
         </div>
-        <div className="work-story__notebook-cover-back" />
+        <div className="work-story__notebook-cover-back">
+          <NotebookInk />
+        </div>
       </div>
       {featured.map((item, index) => (
         <div key={item.slug} className="work-story__notebook-page"
@@ -94,8 +111,11 @@ const NotebookArtwork = memo(function NotebookArtwork() {
           <div className="work-story__notebook-front">
             <PixelHeadingText text="Highlights" className="work-story__notebook-kicker" />
             <h3 className="work-story__notebook-title"><PixelHeadingText text={item.title} /></h3>
+            <NotebookInk />
           </div>
-          <div className="work-story__notebook-back" />
+          <div className="work-story__notebook-back">
+            <NotebookInk />
+          </div>
         </div>
       ))}
     </div>
@@ -112,7 +132,7 @@ function HighlightNotebook({ activeIndex, chapters }) {
     const intro = chapters.current?.querySelector('.work-story__intro-runway');
     const markers = [...(chapters.current?.querySelectorAll('[data-chapter]') ?? [])];
     const pages = [...(root?.querySelectorAll('.work-story__notebook-page') ?? [])];
-    if (!root || !story || !intro || markers.length < 2 || pages.length !== markers.length) return undefined;
+    if (!root || !story || !intro || !markers.length || pages.length !== markers.length) return undefined;
     let frame = 0;
     let landmarks;
     let disposed = false;
@@ -447,12 +467,7 @@ function MobileNotebook() {
         <div id="mobile-notebook-page" className="mobile-notebook__page" data-page={project ? 'project' : 'cover'}
           data-project={project?.slug}>
           <div className="mobile-notebook__face mobile-notebook__cover" data-face={face(0)} inert={scene.page !== 0 ? '' : undefined}>
-            <div className="mobile-notebook__embroidery" aria-hidden="true">
-              <span className="mobile-notebook__stitch" data-motif="halo"><HaloStitch /></span>
-              <span className="mobile-notebook__stitch" data-motif="guide"><GuideStitch /></span>
-              <span className="mobile-notebook__stitch" data-motif="knight"><KnightStitch /></span>
-              <span className="mobile-notebook__stitch" data-motif="market"><MarketStitch /></span>
-            </div>
+            <NotebookEmbroidery mobile />
             <h3 className="mobile-notebook__title">
               <PixelHeadingText text="Highlighted Projects" />
             </h3>
@@ -545,7 +560,7 @@ export default function FeaturedProjects() {
           <h2 id="projects-title"><PixelHeadingText text="Highlights" className="section-title-text" /></h2>
         </div>
 
-        {mobileNotebook ? <MobileNotebook /> : (
+        {featured.length > 0 && (mobileNotebook ? <MobileNotebook /> : (
           <div className="work-story" data-sticky={wideStory}>
             <div className="work-story__left">
               {wideStory && <HighlightNotebook activeIndex={activeIndex} chapters={chapters} />}
@@ -578,7 +593,7 @@ export default function FeaturedProjects() {
 
             {wideStory && featured.length > 0 && <StoryPreview activeIndex={activeIndex} />}
           </div>
-        )}
+        ))}
 
         {archive.length > 0 && <ProjectArchive />}
       </div>

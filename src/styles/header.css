@@ -76,6 +76,30 @@
 }
 
 .header-tool:hover { color: var(--accent); background: var(--surface-2); }
+.theme-glyph { display: block; overflow: visible; fill: currentColor; }
+.theme-glyph__moon { opacity: 1; }
+.theme-glyph[data-sun] .theme-glyph__moon,
+.theme-glyph:not([data-sun]) rect { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (offset-path: path("M 0 0 L 1 1")) {
+    .theme-glyph__moon { transition: opacity 130ms ease 1.05s; }
+    .theme-glyph[data-sun] .theme-glyph__moon { transition-delay: 0ms; }
+    .theme-glyph rect {
+      x: 0.08px;
+      y: 0.08px;
+      offset-path: var(--pixel-stream);
+      offset-anchor: 0 0;
+      offset-rotate: 0deg;
+      offset-distance: 0%;
+      transition: offset-distance var(--pixel-flow-time) cubic-bezier(0.29, 0.11, 0.36, 1),
+        opacity 130ms ease 1.05s;
+    }
+    .theme-glyph[data-sun] rect {
+      offset-distance: 100%;
+      transition-delay: 0ms;
+    }
+  }
+}
 .header-tool--terminal { padding-inline: 0.7rem; border-color: var(--border); font-size: 0.81rem; font-weight: 750; }
 
 .nav-desktop ul { display: flex; align-items: center; gap: clamp(1rem, 2.65vw, 3rem); }
@@ -118,7 +142,7 @@
 
 @media (max-width: 22rem) {
   .brand { min-width: 2.75rem; }
-  .brand span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .brand__name { white-space: normal; max-inline-size: 4.1rem; font-size: 0.72rem; line-height: 1.08; }
 }
 
 /* The decorative computer should not open an image callout on touch. */

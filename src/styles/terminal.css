@@ -10,6 +10,7 @@
 }
 
 .terminal-dialog::backdrop { background: rgb(22 17 11 / 68%); }
+:root[data-theme='dark'] .terminal-dialog::backdrop { background: transparent; }
 
 .terminal-dialog__head {
   position: sticky;

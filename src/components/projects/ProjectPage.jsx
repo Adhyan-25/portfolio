@@ -4,6 +4,7 @@ import ProjectCover from './ProjectCover.jsx';
 import BrowserPreview from './BrowserPreview.jsx';
 import ProjectDetail from './ProjectDetail.jsx';
 import ProjectReadme from './ProjectReadme.jsx';
+import { PixelHeadingText } from '../sections/PixelTitle.jsx';
 
 export default function ProjectPage({ project }) {
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -23,7 +24,7 @@ export default function ProjectPage({ project }) {
       <header className="project-page__intro">
         <div className={`container project-page__lead${project.coverAlt ? ' project-page__lead--visual' : ''}`}>
           <div>
-            <h1>{project.title}</h1>
+            <h1><PixelHeadingText text={project.title} /></h1>
             {project.subtitle && <p className="project-page__subtitle">{project.subtitle}</p>}
             <p className="project-page__description">{project.description}</p>
             <ul className="project__links">

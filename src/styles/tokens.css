@@ -39,22 +39,27 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #1d1811;
-  --surface: #282118;
-  --surface-2: #352b1f;
-  --border: #514331;
-  --text: #f2ead8;
-  --dim: #c3b99f;
-  --accent: #e4ba65;
-  --accent-ink: #292215;
-  --focus: #f0c96f;
-  --warn: #efbf6b;
-  --deep-surface: #17130e;
-  --deep-surface-ink: #f2ead8;
-  --deep-surface-line: rgb(228 186 101 / 35%);
-  --preview-base: #120f0a;
-  --preview-floor: #302516;
-  --preview-shadow: rgb(0 0 0 / 48%);
+  --bg: #211923;
+  --surface: #2d2231;
+  --surface-2: #3d3043;
+  --border: #8b7991;
+  --text: #f6eee1;
+  --dim: #cec1d2;
+  --accent: #e8c477;
+  --accent-ink: #241a0c;
+  --focus: #f4d18b;
+  --warn: #f3c47d;
+  --deep-surface: #18121b;
+  --deep-surface-ink: #f6eee1;
+  --deep-surface-line: rgb(232 196 119 / 37%);
+  --preview-base: #19131c;
+  --preview-floor: #392d3f;
+  --preview-shadow: rgb(0 0 0 / 49%);
+  --dark-notebook-paper: #2c292e;
+  --dark-notebook-rule: rgb(222 194 141 / 20%);
+  --dark-notebook-cover: #51382f;
+  --dark-notebook-edge: #a17b5e;
+  --dark-notebook-stitch: #f5dfb5;
 }
 
 @media (max-width: 48rem) {

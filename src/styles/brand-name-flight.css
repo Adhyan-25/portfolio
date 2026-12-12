@@ -1,0 +1,21 @@
+.brand__name { opacity: var(--brand-name-ink, 1); }
+.hero__name-motion { opacity: var(--hero-name-ink, 1); }
+.hero__name-motion[data-name-away] .hero__name-trigger { visibility: hidden; }
+
+.brand-name-flight {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: 51;
+  overflow: clip;
+  pointer-events: none;
+  opacity: 0;
+  fill: var(--text);
+}
+
+.brand-name-flight__accent { fill: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-name-flight { display: none; }
+}

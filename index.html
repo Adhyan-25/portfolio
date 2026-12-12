@@ -7,6 +7,13 @@
     <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f0e8d6" />
+    <script>
+      try {
+        if (localStorage.getItem('portfolio-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch { /* Light is the fallback when storage is unavailable. */ }
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Adhyan Negi | Portfolio" />
     <meta property="og:title" content="Adhyan Negi | Software Developer" />
@@ -67,6 +74,8 @@
       .site-startup__mark { display: block; width: 3.2rem; height: auto; aspect-ratio: 31 / 20; image-rendering: pixelated; }
       .site-startup__track { overflow: hidden; display: block; width: 6rem; height: 3px; border-radius: 2px; background: color-mix(in srgb, currentColor 20%, transparent); }
       .site-startup__track::before { content: ''; display: block; width: 55%; height: 100%; background: #86651f; }
+      :root[data-theme="dark"] .site-startup { background: var(--bg, #211923); color: var(--text, #f6eee1); }
+      :root[data-theme="dark"] .site-startup__track::before { background: var(--accent, #e8c477); }
       @media (prefers-reduced-motion: no-preference) {
         .site-startup { animation: startup-visible 0s linear 130ms backwards; }
         .site-startup__track::before { animation: startup-sweep 800ms cubic-bezier(0.4, 0, 0.2, 1) infinite; }

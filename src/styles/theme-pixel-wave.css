@@ -1,0 +1,12 @@
+.theme-pixel-wave {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 45;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-pixel-wave { display: none; }
+}

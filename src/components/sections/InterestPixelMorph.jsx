@@ -1,10 +1,14 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { pixelFont } from './pixelFont.js';
+import { usePixelMotion } from './PixelTitle.jsx';
 import { interests } from '../../data/interests.js';
 
 const desktopInterestMorphMedia = '(min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
-const phoneInterestMorphMedia = '(max-width: 53rem) and (min-height: 38rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference)';
+const phoneInterestMorphMedia = [
+  '(max-width: 53rem) and (min-height: 30rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference)',
+  '(max-width: 62rem) and (min-height: 20rem) and (orientation: landscape) and (pointer: coarse) and (prefers-reduced-motion: no-preference)',
+].join(', ');
 export const interestMorphMedia = desktopInterestMorphMedia + ', ' + phoneInterestMorphMedia;
 const shapes = {
   running: [
@@ -34,16 +38,16 @@ const smooth = (value) => value * value * (3 - 2 * value);
 const phoneCrossfade = (progress) => smooth(clamp((progress - 0.24) / 0.53));
 const wordWidth = [...'ABOUT'].reduce((width, letter) => width + pixelFont[letter].split('/')[0].length + 1, -1);
 
-function iconPath(rows) {
+function iconPixels(rows) {
   const width = Math.max(...rows.map((row) => row.length));
   const left = (wordWidth - width) / 2;
   return rows.flatMap((row, y) => [...row].flatMap((pixel, x) => (
-    pixel === '1' ? ['M' + (left + x + 0.1) + ' ' + (y + 0.2) + 'h.8v.8h-.8Z'] : []
-  ))).join('');
+    pixel === '1' ? [[left + x + 0.1, y + 0.2]] : []
+  )));
 }
 
 const sequence = interests.map(({ id }) => id).filter((id) => shapes[id]);
-const silhouettes = sequence.map((id) => ({ id, path: iconPath(shapes[id]) }));
+const silhouettes = sequence.map((id) => ({ id, pixels: iconPixels(shapes[id]) }));
 const introReadingHold = 0.22;
 const switchDistance = 0.28;
 const settleDistance = 0.58;
@@ -54,8 +58,14 @@ const trackDistance = introReadingHold + (sequence.length - 1) * beatDistance + 
 
 const PixelIcons = memo(function PixelIcons() {
   return (
-    <svg viewBox={'0 0 ' + wordWidth + ' 11'} width={wordWidth} height="11" focusable="false">
-      {silhouettes.map(({ id, path }) => <path key={id} data-symbol={id} d={path} />)}
+    <svg viewBox={'0 0 ' + wordWidth + ' 11'} width={wordWidth} height="11" focusable="false" data-pixel-word="">
+      {silhouettes.map(({ id, pixels }) => (
+        <g key={id} data-symbol={id}>
+          {pixels.map(([x, y]) => <rect key={x + ':' + y} className="about-interest-morph__tile" x={x} y={y}
+            width="0.8" height="0.8" data-pixel-x={x + 0.4} data-pixel-y={y + 0.4} />)}
+        </g>
+      ))}
+      <rect className="about-interest-morph__brush" x={(wordWidth - 16) / 2} width="16" height="11" fill="transparent" />
       <path className="about-interest-morph__flecks" d="M6 4h.75v.75h-.75ZM9 2h.7v.7h-.7ZM10 8h.7v.7h-.7ZM14 5h.8v.8h-.8ZM17 1h.7v.7h-.7ZM18 9h.75v.75h-.75ZM23 4h.65v.65h-.65Z" />
     </svg>
   );
@@ -63,7 +73,9 @@ const PixelIcons = memo(function PixelIcons() {
 
 export default function InterestPixelMorph({ trigger, interest, auto, onScrollInterest }) {
   const [host, setHost] = useState(null);
-  const figure = useRef(null);
+  const { heading: figure, pointerEvents, clear } = usePixelMotion('about-interests');
+  const clearBrush = useRef(clear);
+  useLayoutEffect(() => { clearBrush.current = clear; });
   const selection = useRef({ id: interest?.id, auto });
   const repaint = useRef(null);
 
@@ -94,6 +106,21 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
     const sectionStyles = ['--about-interest-runway', '--about-intro-alpha', '--about-interests-alpha', '--about-interest-hit'];
     const phone = window.matchMedia(phoneInterestMorphMedia);
     const reader = section.querySelector('.section__layout');
+    const title = host.querySelector('.section-title-text');
+    const faces = new Map([...anchor.querySelectorAll('[data-about-interest]')]
+      .map((node) => [node.dataset.aboutInterest, node]));
+    const reel = anchor.querySelector('.interest-panel');
+    sectionStyles.push('--about-title-x', '--about-title-y', '--about-title-center');
+    const titleCenter = () => {
+      if (!reader || !title) return;
+      section.style.setProperty('--about-title-center', '0');
+      const stageRect = reader.getBoundingClientRect();
+      const titleRect = title.getBoundingClientRect();
+      section.style.setProperty('--about-title-x',
+        (stageRect.left + (stageRect.width - titleRect.width) / 2 - titleRect.left).toFixed(2) + 'px');
+      section.style.setProperty('--about-title-y',
+        (stageRect.top + (stageRect.height - titleRect.height) / 2 - titleRect.top).toFixed(2) + 'px');
+    };
     let compact = phone.matches;
     let headerInset = header?.offsetHeight ?? 72;
     let scale = compact ? 0.7 : 1;
@@ -107,6 +134,7 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
     let phoneHeight = compact ? readPhoneHeight() : 0;
     const sizeRunway = () => section.style.setProperty('--about-interest-runway', (distance * scale * 100).toFixed(2) + 'svh');
     sizeRunway();
+    titleCenter();
     let frame = 0;
     let previousPosition;
     let previousActive;
@@ -135,12 +163,20 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
       if (automatic && active && active !== previousActive) onScrollInterest(active);
       previousActive = automatic ? active : undefined;
       if (stage.dataset.interest !== (active ?? '')) stage.dataset.interest = active ?? '';
+      const brushReady = intro === 1 && amount === 1 && !!to;
+      if (stage.hasAttribute('data-about-brush') && !brushReady) clearBrush.current();
+      stage.toggleAttribute('data-about-brush', brushReady);
 
       if (from !== previousFrom || to !== previousTo) {
         // Switch at most two static paths. No individual pixel is moved or updated.
         for (const key of new Set([previousFrom, previousTo, from, to])) {
           const icon = icons.get(key);
           if (icon) icon.dataset.face = key === to ? 'in' : key === from ? 'out' : '';
+          const face = faces.get(key);
+          if (face) {
+            if (from && (key === from || key === to)) face.dataset.aboutReel = key === to ? 'incoming' : 'outgoing';
+            else delete face.dataset.aboutReel;
+          }
         }
         previousFrom = from;
         previousTo = to;
@@ -150,12 +186,14 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
         previousIntro = intro;
         const reveal = compact ? phoneCrossfade(intro) : smooth(clamp((intro - 0.43) / 0.44));
         const word = 1 - (compact ? phoneCrossfade(intro) : smooth(clamp((intro - 0.02) / 0.46)));
+        section.style.setProperty('--about-title-center', word.toFixed(3));
         section.style.setProperty('--about-intro-alpha', word.toFixed(3));
         section.style.setProperty('--about-interests-alpha', reveal.toFixed(3));
         section.style.setProperty('--about-interest-hit', reveal > 0.6 ? 'auto' : 'none');
         stage.dataset.morphing = String(intro > 0);
       }
 
+      reel?.style.setProperty('--about-reel-progress', amount.toFixed(3));
       const incoming = compact ? phoneCrossfade(amount) : smooth(clamp((amount - 0.42) / 0.45));
       const outgoing = 1 - (compact ? incoming : smooth(clamp(amount / 0.52)));
       stage.style.setProperty('--interest-in', incoming.toFixed(3));
@@ -179,6 +217,9 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
         sizeRunway();
       }
       if (compact) phoneHeight = readPhoneHeight();
+      titleCenter();
+      previousPosition = undefined;
+      previousIntro = undefined;
       queue();
     };
     repaint.current = queue;
@@ -190,13 +231,15 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(frame);
       sectionStyles.forEach((property) => section.style.removeProperty(property));
+      reel?.style.removeProperty('--about-reel-progress');
+      faces.forEach((face) => delete face.dataset.aboutReel);
       repaint.current = null;
     };
   }, [host, trigger, onScrollInterest]);
 
   if (!host) return null;
   return createPortal(
-    <span ref={figure} className="about-interest-morph" aria-hidden="true">
+    <span ref={figure} className="about-interest-morph" aria-hidden="true" {...pointerEvents}>
       <PixelIcons />
       <span className="about-interest-morph__caption">{interest?.name}</span>
     </span>,

@@ -1,4 +1,31 @@
-/* Fixed terminal, static bitmap paths: scrolling changes opacity only. */
+/* Unboxed skill groups sit directly on the section background. */
+#skills .skills-circuit .story-card,
+#skills .skills-circuit .story-card:hover {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#skills .story-card__skills { gap: 0.45rem 0.9rem; }
+#skills .story-card__skills li {
+  position: relative;
+  padding: 0 0 0 0.65rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+#skills .story-card__skills li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.57em;
+  width: 0.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Fixed terminal; small bitmap clusters move within the bezel. */
 @media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference),
   (max-width: 42rem) and (min-height: 36rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   @supports (opacity: clamp(0, .5, 1)) {
@@ -39,11 +66,40 @@
       fill: currentColor;
     }
 
+    #skills[data-skill-track][data-skill-brush] .skills-circuit__terminal {
+      pointer-events: auto;
+      touch-action: pan-y pinch-zoom;
+    }
+
+    #skills[data-skill-track] .skills-circuit__screen {
+      --glyph-p: var(--skills-glyph-progress, 0);
+    }
+    #skills[data-skill-track] .skills-circuit__glyph:not([data-layer='single']) .skills-circuit__tiles {
+      --tile-p: clamp(0, (var(--glyph-p) - 0.06 - var(--skill-tile-rank, 0) * 0.064) * 2.24, 1);
+    }
     #skills[data-skill-track] .skills-circuit__glyph[data-layer='incoming'] .skills-circuit__tiles {
-      opacity: clamp(0, (var(--skills-circuit-progress, 0) - 0.045 - var(--skill-tile-rank, 0) * 0.108) * 5.2, 1);
+      opacity: var(--tile-p);
+      transform: translate(
+        calc((var(--tile-p) - 1) * var(--tile-drift-x)),
+        calc((var(--tile-p) - 1) * var(--tile-drift-y))
+      );
     }
     #skills[data-skill-track] .skills-circuit__glyph[data-layer='outgoing'] .skills-circuit__tiles {
-      opacity: clamp(0, 1 - (var(--skills-circuit-progress, 0) - 0.045 - var(--skill-tile-rank, 0) * 0.108) * 5.2, 1);
+      opacity: calc(1 - var(--tile-p));
+      transform: translate(
+        calc(var(--tile-p) * var(--tile-drift-x)),
+        calc(var(--tile-p) * var(--tile-drift-y))
+      );
+    }
+    /* A brief set of shared pixels carries the eye between the two masks. */
+    #skills[data-skill-track] .skills-circuit__flecks {
+      opacity: clamp(0, min((var(--glyph-p) - 0.15) * 1.55, (0.85 - var(--glyph-p)) * 1.55), 0.48);
+    }
+    #skills[data-skill-track] .skills-circuit__flecks > path:first-child {
+      transform: translate(calc((var(--glyph-p) - 0.5) * 6px), calc((var(--glyph-p) - 0.5) * -2.4px));
+    }
+    #skills[data-skill-track] .skills-circuit__flecks > path:last-child {
+      transform: translate(calc((var(--glyph-p) - 0.5) * -5px), calc((var(--glyph-p) - 0.5) * 2px));
     }
 
     #skills[data-skill-track] .story-card {
@@ -67,23 +123,6 @@
       inset-block-start: var(--skills-last-top, 30svh);
     }
 
-    #skills[data-skill-track] .story-card::before {
-      --skill-corner-segment: linear-gradient(var(--accent), var(--accent));
-      content: '';
-      position: absolute;
-      inset: 0.42rem;
-      opacity: calc(var(--skill-corner-progress, 0) * 0.85);
-      pointer-events: none;
-      background:
-        var(--skill-corner-segment) left top / 0.7rem 1px no-repeat,
-        var(--skill-corner-segment) left top / 1px 0.7rem no-repeat,
-        var(--skill-corner-segment) right top / 0.7rem 1px no-repeat,
-        var(--skill-corner-segment) right top / 1px 0.7rem no-repeat,
-        var(--skill-corner-segment) left bottom / 0.7rem 1px no-repeat,
-        var(--skill-corner-segment) left bottom / 1px 0.7rem no-repeat,
-        var(--skill-corner-segment) right bottom / 0.7rem 1px no-repeat,
-        var(--skill-corner-segment) right bottom / 1px 0.7rem no-repeat;
-    }
   }
 }
 
@@ -114,7 +153,8 @@
   #skills[data-skill-track='touch'] .section__title--symbol::after { margin-inline: auto; }
   #skills[data-skill-track='touch'] .section__title--symbol::after,
   #skills[data-skill-track='touch'] .section__title--symbol .section-title-text {
-    translate: 0 calc(var(--skills-touch-title-travel, 0px) * (1 - var(--skills-intro, 0)));
+    /* A direct link can paint the title before the story observer measures it. */
+    translate: 0 calc(var(--skills-touch-title-travel, (100svh - var(--header-h)) / 2 - 1rem - 0.455em) * (1 - var(--skills-intro, 0)));
   }
 
   #skills[data-skill-track='touch'] .section-story-symbol {
@@ -151,17 +191,66 @@
     position: absolute;
     inset: var(--skill-touch-y, 0px) 0 auto;
     opacity: calc(var(--skill-card-presence, 0) * clamp(0, (var(--skills-intro, 0) - 0.55) * 2.223, 1));
+    transition-property: none;
+  }
+
+  /* The same scrubbed drum, stacked below the monitor rather than beside it. */
+  #skills[data-skill-track='touch'] .story-card[data-skill-reel] {
+    backface-visibility: hidden;
+    transform-origin: center;
+    transform: perspective(60rem)
+      translate3d(0, var(--skill-phone-arc), calc(-22px * var(--skill-phone-turn)))
+      rotateX(var(--skill-phone-angle));
+  }
+  #skills[data-skill-track='touch'] .story-card[data-skill-reel='outgoing'] {
+    --skill-phone-turn: var(--skills-circuit-progress, 0);
+    --skill-phone-angle: calc(38deg * var(--skill-phone-turn));
+    --skill-phone-arc: calc(-8px * var(--skill-phone-turn));
+  }
+  #skills[data-skill-track='touch'] .story-card[data-skill-reel='incoming'] {
+    --skill-phone-turn: calc(1 - var(--skills-circuit-progress, 0));
+    --skill-phone-angle: calc(-38deg * var(--skill-phone-turn));
+    --skill-phone-arc: calc(8px * var(--skill-phone-turn));
   }
 }
 
 /* The two passing faces sit on opposite sides of the same horizontal drum axis.
-   The active face is flat at rest; the queued face is parked below it. */
+   The active face is flat at rest; the next face enters only during the turn. */
 @media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Shift only the opening type and rule; the sticky icon and cards keep their slots. */
+  #skills[data-skill-track=''] .section__title--symbol {
+    --skills-title-rail-top: max(calc(var(--header-h) + 2rem), calc(44svh - 0.74em));
+    --skills-stage-midline: calc((100svh + var(--header-h)) / 2);
+    --skills-entry-center: clamp(0, 1 - (var(--skills-intro, 0) - 0.12) * 1.7, 1);
+    --skills-entry-default-x: min(50vw, 50rem) - var(--page-gutter) - 50%;
+    --skills-entry-default-y: var(--skills-stage-midline) - var(--skills-title-rail-top) - 0.455em;
+  }
+  #skills[data-skill-track=''] .section__title--symbol .section-story-symbol {
+    inset-inline: 0;
+    margin-inline: auto;
+    inset-block-start: calc(var(--skills-stage-midline) - var(--skills-title-rail-top));
+    translate: 0 calc(-50% + 0.08em * (1 - var(--skills-intro, 0)));
+  }
+  #skills[data-skill-track=''] .section__title--symbol > .section-title-text {
+    transform: translate(
+      calc((var(--skills-entry-x, var(--skills-entry-default-x))) * var(--skills-entry-center)),
+      calc((var(--skills-entry-y, var(--skills-entry-default-y))) * var(--skills-entry-center))
+    );
+  }
+  #skills[data-skill-track=''] .section__title--symbol::after {
+    transform: translate(
+      calc((var(--skills-entry-rule-x, var(--skills-entry-default-x))) * var(--skills-entry-center)),
+      calc((var(--skills-entry-y, var(--skills-entry-default-y))) * var(--skills-entry-center))
+    );
+  }
+
   #skills[data-skill-track=''] .story-card {
     /* Do not ease transform/opacity behind live scrolling or when reversing. */
     transition-property: scale, background-color, box-shadow;
-    translate: 0 var(--skills-first-shift, 0px);
+    translate: 0 var(--skill-reel-center-shift, 0px);
   }
+
+  #skills[data-skill-track=''] .story-card:last-child { position: relative; inset-block-start: auto; }
 
   #skills[data-skill-track=''] [data-skill-reel='outgoing'] {
     --skill-reel-angle: calc(52deg * var(--skills-circuit-progress, 0));
@@ -169,10 +258,6 @@
 
   #skills[data-skill-track=''] [data-skill-reel='incoming'] {
     --skill-reel-angle: calc(-52deg * (1 - var(--skills-circuit-progress, 0)));
-  }
-
-  #skills[data-skill-track=''] [data-skill-reel='queued'] {
-    --skill-reel-angle: -52deg;
   }
 
   #skills[data-skill-track=''] [data-skill-reel] {
@@ -183,7 +268,7 @@
 
   @supports (transform: translateY(calc(sin(30deg) * 1px))) {
     #skills[data-skill-track=''] [data-skill-reel] {
-      --skill-reel-radius: clamp(2rem, 3vw, 2.7rem);
+      --skill-reel-radius: var(--skills-reel-radius, 7rem);
       transform: perspective(65rem)
         translate3d(0,
           calc(-1 * sin(var(--skill-reel-angle)) * var(--skill-reel-radius)),

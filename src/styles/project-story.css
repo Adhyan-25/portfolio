@@ -47,6 +47,7 @@
 }
 .work-story__slide:has(img[data-subject="APIGuard"]) { --story-image-backdrop: #faf9ee; }
 .work-story__slide:has(img[data-subject="MagicMarket"]) { --story-image-backdrop: #e6f2ee; }
+:root[data-theme='dark'] .work-story__slide { --story-image-backdrop: var(--surface); }
 .work-story__slide {
   grid-area: 1 / 1;
   align-self: start;
@@ -135,6 +136,7 @@
   font-weight: 750;
   pointer-events: none;
 }
+:root[data-theme='dark'] .work-story__loading { color: var(--dim); }
 @media (prefers-reduced-motion: no-preference) {
   /* Keep the prior window visible through the first half; retire its unmatched edges as the next window settles. */
   .work-story__stage {
@@ -231,16 +233,19 @@ html:has(#more-projects:target) { scroll-behavior: auto; }
     clip-path: inset(-6rem -1.25rem -3rem max(-2.4rem, calc(0.4rem - var(--page-gutter))));
     position: sticky;
     z-index: 1;
-    top: max(calc(var(--header-h) + 1.25rem), calc(44svh - var(--notebook-height) / 2));
+    --notebook-page-top: max(calc(var(--header-h) + 1.25rem), calc(44svh - var(--notebook-height) / 2));
+    --notebook-cover-top: calc((100svh + var(--header-h) - var(--notebook-height)) / 2);
+    top: calc(var(--notebook-page-top) + (1 - var(--notebook-intro-progress, 0))
+      * (var(--notebook-cover-top) - var(--notebook-page-top)));
     display: grid;
     align-self: start;
     min-width: 0;
     pointer-events: none;
   }
   :root[data-theme='dark'] .work-story[data-sticky='true'] .work-story__reel {
-    --notebook-paper: #31291e;
+    --notebook-paper: var(--dark-notebook-paper);
     --notebook-edge: rgb(232 196 132 / 27%);
-    --notebook-rule: rgb(232 196 132 / 19%);
+    --notebook-rule: var(--dark-notebook-rule);
     --notebook-margin: rgb(204 116 88 / 42%);
   }
 
@@ -403,9 +408,9 @@ html:has(#more-projects:target) { scroll-behavior: auto; }
     transform-style: preserve-3d;
   }
   :root[data-theme='dark'] .work-story__notebook-cover {
-    --notebook-cover-ink: #f5e7c5;
-    --notebook-cover-board: #60482e;
-    --notebook-cover-edge: #88683e;
+    --notebook-cover-ink: var(--dark-notebook-stitch);
+    --notebook-cover-board: var(--dark-notebook-cover);
+    --notebook-cover-edge: var(--dark-notebook-edge);
   }
   .work-story[data-intro-phase='open'] .work-story__notebook-cover { visibility: hidden; }
 
@@ -489,11 +494,11 @@ html:has(#more-projects:target) { scroll-behavior: auto; }
     margin-inline: auto;
   }
   :root[data-theme='dark'] .mobile-notebook {
-    --mobile-paper: #31291e;
-    --mobile-rule: rgb(232 196 132 / 19%);
-    --mobile-board: #60482e;
-    --mobile-board-edge: #88683e;
-    --mobile-board-ink: #f5e7c5;
+    --mobile-paper: var(--dark-notebook-paper);
+    --mobile-rule: var(--dark-notebook-rule);
+    --mobile-board: var(--dark-notebook-cover);
+    --mobile-board-edge: var(--dark-notebook-edge);
+    --mobile-board-ink: var(--dark-notebook-stitch);
   }
   .mobile-notebook__page {
     position: relative;
@@ -673,4 +678,35 @@ html:has(#more-projects:target) { scroll-behavior: auto; }
   }
   .mobile-notebook__preview .browser-preview__surface > img { object-position: center; }
   .mobile-notebook__actions { grid-area: actions; align-self: start; }
+}
+
+/* Draw on the actual visible face, including while it turns. */
+.work-story__notebook-ink { display: none; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .work-story:not([data-scene-offstage='true']) .work-story__notebook :is(
+    .work-story__notebook-cover-front, .work-story__notebook-cover-back,
+    .work-story__notebook-front, .work-story__notebook-back
+  ) {
+    pointer-events: auto;
+    --notebook-hover-ink: #75522f;
+  }
+  .work-story__notebook :is(.work-story__notebook-cover-front, .work-story__notebook-cover-back) { position: relative; }
+  .work-story__notebook :is(
+    .work-story__notebook-cover-front, .work-story__notebook-cover-back,
+    .work-story__notebook-front, .work-story__notebook-back
+  ) > * { pointer-events: none; }
+  :root[data-theme='dark'] .work-story__notebook {
+    --notebook-dark-hover-ink: #e8c99e;
+  }
+  .work-story__notebook-ink {
+    display: block;
+    position: absolute;
+    inset: 1px;
+    inline-size: calc(100% - 2px);
+    block-size: calc(100% - 2px);
+    border-radius: 0.2rem 0.65rem 0.5rem 0.2rem;
+    z-index: 4;
+    pointer-events: none;
+  }
 }

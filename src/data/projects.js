@@ -1,7 +1,8 @@
 // Every entry here is shown automatically by the project explorer and the
 // `projects` terminal command. To add a project, append an object with the
 // same shape. Omit `links.repo` / `links.demo` if you don't have real URLs.
-// Set featured: true to list a project in the main Projects group. Projects with
+// Set featured: true with coverAlt to include a project in the homepage previews.
+// Mark one featured preview initialPreview: true to open it first in the hero. Projects with
 // a demo URL also get a live preview card; CLI tools can be featured without one.
 //
 // Optional per-feature field: status: 'implemented' | 'planned'
@@ -190,6 +191,7 @@ export const projects = [
     subtitle: 'Local-first adaptive AI model routing workbench',
     status: 'Live demo',
     featured: true,
+    notebookMotif: 'halo',
     categories: ['AI', 'Developer tools', 'Full-stack'],
     description:
       'A local-first workbench that routes each workflow step between models, validates cited results, and retries when an output fails its checks. Compare adaptive, local-only, and cloud-only policies on the same task.',
@@ -227,6 +229,7 @@ export const projects = [
     subtitle: 'API authorization scanner and security dashboard',
     status: 'Live demo',
     featured: true,
+    notebookMotif: 'knight',
     categories: ['Security', 'Backend', 'Developer tools'],
     description:
       'An API security scanner that checks authorization boundaries with two identities, maps resource relationships, and reports findings for local audits or pull requests.',
@@ -251,6 +254,7 @@ export const projects = [
     subtitle: 'Semantic API discovery and MCP server',
     status: 'Live preview',
     featured: true,
+    notebookMotif: 'market',
     categories: ['AI', 'Search', 'Developer tools'],
     description:
       'Find APIs on API.market by describing a task in plain English. MagicMarket ranks results by relevance, usage, and health, and exposes the same search through an MCP server for AI agents.',
@@ -274,6 +278,8 @@ export const projects = [
     subtitle: 'Source-cited onboarding guides for GitHub repositories',
     status: 'Live preview',
     featured: true,
+    notebookMotif: 'guide',
+    initialPreview: true,
     categories: ['Developer tools', 'AI', 'Open source'],
     description:
       'Turn a public GitHub repository into a newcomer guide with an overview, reading path, architecture map, searchable files, and codebase Q&A backed by citations to exact source lines.',
@@ -315,3 +321,13 @@ export const projects = [
     ],
   },
 ];
+
+export const featuredPreviewProjects = projects.filter(
+  ({ featured, coverAlt }) => featured === true && typeof coverAlt === 'string' && coverAlt.trim().length > 0,
+);
+
+export const archiveProjects = projects.filter((project) => !featuredPreviewProjects.includes(project));
+
+export const initialPreviewProject = featuredPreviewProjects.find((project) => project.initialPreview === true)
+  ?? featuredPreviewProjects[0]
+  ?? null;

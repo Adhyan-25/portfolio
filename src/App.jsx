@@ -1,15 +1,14 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts.js';
 import { useCursorMotion } from './hooks/useCursorMotion.js';
+import { useTheme } from './hooks/useTheme.js';
 import { useEditorialRevealFallback } from './hooks/useEditorialRevealFallback.js';
 import { useSiteActions } from './hooks/useSiteActions.js';
-import { buildPaletteItems } from './utils/palette.js';
 import { cleanSectionHash, clearPendingSection, portfolioSection, readInitialSection, scrollToPortfolioSection, visitHomeSection } from './utils/sectionNavigation.js';
 import { projects } from './data/projects.js';
 import { profile } from './data/profile.js';
 
-import Footer from './components/layout/Footer.jsx';
 import Navigation from './components/layout/Navigation.jsx';
 import FeaturedProjects from './components/projects/FeaturedProjects.jsx';
 import About from './components/sections/About.jsx';
@@ -18,12 +17,17 @@ import Education from './components/sections/Education.jsx';
 import Hero from './components/sections/Hero.jsx';
 import Skills from './components/sections/Skills.jsx';
 import Terminal from './components/terminal/Terminal.jsx';
-import CommandPalette from './components/ui/CommandPalette.jsx';
 import ScrollProgress from './components/ui/ScrollProgress.jsx';
 import RouteLoading from './components/ui/RouteLoading.jsx';
 import BootScreen, { shouldSkipBoot } from './components/ui/BootScreen.jsx';
 
 const ProjectPage = lazy(() => import('./components/projects/ProjectPage.jsx'));
+
+function isTerminalBackdrop(event) {
+  if (event.target !== event.currentTarget) return false;
+  const { left, top, right, bottom } = event.currentTarget.getBoundingClientRect();
+  return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+}
 
 function projectSlugFromPath(pathname) {
   const match = pathname.match(/^\/projects\/([^/]+)\/?$/);
@@ -36,31 +40,33 @@ function projectSlugFromPath(pathname) {
 }
 
 export default function App() {
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const { theme, setTheme } = useTheme();
   const [initialSection] = useState(readInitialSection);
   const [intro, setIntro] = useState(() => initialSection || shouldSkipBoot() ? 'skip' : 'boot');
   const revealIntro = useCallback(() => setIntro('reveal'), []);
   const completeIntro = useCallback(() => setIntro('ready'), []);
   const [terminalUsed, setTerminalUsed] = useState(false);
   const terminalDialog = useRef(null);
+  const backdropPress = useRef(false);
   const projectSlug = projectSlugFromPath(window.location.pathname);
   const project = projects.find((item) => item.slug === projectSlug);
-  const paletteItems = useMemo(buildPaletteItems, []);
-
-  const openPalette = useCallback(() => {
-    terminalDialog.current?.close();
-    setPaletteOpen(true);
-  }, []);
-  const closePalette = useCallback(() => setPaletteOpen(false), []);
   const openTerminal = useCallback(() => {
+    const dialog = terminalDialog.current;
+    if (!dialog) return;
     setTerminalUsed(true);
-    terminalDialog.current?.showModal();
-    requestAnimationFrame(() => document.getElementById('terminal-input')?.focus());
+    dialog.showModal();
+    // Touch devices should not summon the software keyboard on open/reopen.
+    if (window.matchMedia('(hover: none), (pointer: coarse)').matches) {
+      dialog.querySelector('.terminal-dialog__head button')?.focus({ preventScroll: true });
+    } else {
+      requestAnimationFrame(() => {
+        if (dialog.open) dialog.querySelector('#terminal-input')?.focus({ preventScroll: true });
+      });
+    }
   }, []);
   const closeTerminal = useCallback(() => terminalDialog.current?.close(), []);
   const performAction = useSiteActions({ openTerminal, closeTerminal });
-  const onPaletteSelect = useCallback((item) => performAction(item.action), [performAction]);
-  useGlobalShortcuts({ enabled: true, onOpenPalette: openPalette, onFocusTerminal: openTerminal });
+  useGlobalShortcuts(openTerminal);
   useCursorMotion();
   useEditorialRevealFallback(projectSlug ?? 'home');
 
@@ -157,7 +163,8 @@ export default function App() {
       <a className="skip-link" href="#main">Skip to content</a>
       <Navigation
         projectPage={Boolean(projectSlug)}
-        onOpenPalette={openPalette}
+        theme={theme}
+        onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         onOpenTerminal={openTerminal}
       />
       <main id="main" className={projectSlug ? undefined : 'home-story'} tabIndex={-1}>
@@ -176,17 +183,22 @@ export default function App() {
           </>
         )}
       </main>
-      <Footer />
-      <dialog className="terminal-dialog" ref={terminalDialog} aria-labelledby="terminal-title">
+      <dialog className="terminal-dialog" ref={terminalDialog} aria-labelledby="terminal-title"
+        onPointerDown={(event) => { backdropPress.current = isTerminalBackdrop(event); }}
+        onPointerCancel={() => { backdropPress.current = false; }}
+        onClick={(event) => {
+          const dismiss = backdropPress.current && isTerminalBackdrop(event);
+          backdropPress.current = false;
+          if (dismiss) closeTerminal();
+        }}>
         <div className="terminal-dialog__head">
           <h2 id="terminal-title">Interactive terminal</h2>
           <button type="button" className="header-tool" onClick={closeTerminal} aria-label="Close terminal">
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-        {terminalUsed && <Terminal theme="light" onAction={performAction} />}
+        {terminalUsed && <Terminal theme={theme} onAction={performAction} />}
       </dialog>
-      <CommandPalette open={paletteOpen} items={paletteItems} onSelect={onPaletteSelect} onClose={closePalette} />
       {(intro === 'boot' || intro === 'reveal') && <BootScreen onReveal={revealIntro} onDone={completeIntro} />}
     </>
   );

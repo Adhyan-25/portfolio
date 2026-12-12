@@ -1,19 +1,24 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { STORAGE_KEYS } from '../config.js';
 import { DEFAULT_THEME, themes } from '../data/themes.js';
 import { readStorage, writeStorage } from '../utils/storage.js';
+import { playThemePixelWave } from './themePixelWave.js';
 
 const isValid = (id) => themes.some((t) => t.id === id);
 
 // Current colour theme, saved in localStorage and applied as <html data-theme="...">.
 export function useTheme() {
+  const pending = useRef(null);
   const [theme, setThemeState] = useState(() => {
     const saved = readStorage(STORAGE_KEYS.theme);
     return isValid(saved) ? saved : DEFAULT_THEME;
   });
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    const color = getComputedStyle(root).getPropertyValue('--bg').trim();
+    if (color) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
   }, [theme]);
 
   // Returns false for an unknown theme id.
@@ -21,9 +26,14 @@ export function useTheme() {
     if (!isValid(id)) return false;
 
     const root = document.documentElement;
-    root.dataset.theme = id;
-    setThemeState(id);
-    writeStorage(STORAGE_KEYS.theme, id);
+    if (root.dataset.theme === id || pending.current === id) return true;
+    pending.current = id;
+    playThemePixelWave(() => {
+      root.dataset.theme = id;
+      setThemeState(id);
+      writeStorage(STORAGE_KEYS.theme, id);
+      pending.current = null;
+    });
     return true;
   }, []);
 

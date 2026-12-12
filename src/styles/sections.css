@@ -144,7 +144,7 @@
   @supports (animation-timeline: view()) {
     /* One readable screen plus a short local reveal and settled dwell. */
     .home-story #education {
-      min-block-size: calc(100svh - var(--header-h) + clamp(13rem, 46svh, 24rem) + var(--education-touch-runway, 0px));
+      min-block-size: calc(100svh - var(--header-h) + clamp(13rem, 46svh, 24rem) + clamp(18rem, 56svh, 35rem) + var(--education-touch-runway, 0px));
       padding-block: clamp(1.7rem, 5svh, 3rem);
     }
   }
@@ -153,19 +153,33 @@
       .home-story #education { --education-touch-runway: clamp(2.2rem, 6svh, 3.25rem); }
     }
   }
+  .home-story #education[data-education-opening-pending] .section__layout { opacity: 0; }
   .home-story #education[data-education-reveal] .section__title--symbol {
     position: relative;
     min-block-size: 1.1em;
     animation: none;
   }
-  .home-story #education[data-education-reveal] .section-title-text { animation: none; }
+  .home-story #education[data-education-reveal] .section-title-text {
+    justify-content: center;
+    translate:
+      calc(var(--education-title-x, 0px) * (1 - var(--education-title-out, 0)))
+      calc(var(--education-title-y, 0px) * (1 - var(--education-title-out, 0)));
+    scale: none;
+    animation: none;
+  }
+  .home-story #education[data-education-reveal][data-education-opening-fixed] .section-title-text {
+    position: fixed;
+    inset: calc((100svh + var(--header-h)) / 2) auto auto var(--education-opening-x, 50%);
+    inline-size: var(--education-opening-width, auto);
+    translate: -50% -50%;
+  }
   .home-story #education[data-education-reveal] .section__title--symbol .pixel-heading-word {
     opacity: calc(1 - var(--education-title-out, 0));
     transform: translateY(calc(-0.12em * var(--education-title-out, 0)));
     animation: none;
   }
   .home-story #education[data-education-reveal] .section__title--symbol::after {
-    opacity: calc(1 - var(--education-title-out, 0));
+    opacity: 0;
     animation: none;
   }
   .home-story #education[data-education-reveal] .section__title--symbol .section-story-symbol {

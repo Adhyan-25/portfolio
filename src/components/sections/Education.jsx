@@ -1,22 +1,39 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { profile } from '../../data/profile.js';
 import Section from './Section.jsx';
 
 const motionQuery = '(prefers-reduced-motion: no-preference)';
 const touchPaceQuery = '(max-width: 53rem) and (pointer: coarse)';
+const journeyPace = 1.56;
 const clamp = (value) => Math.min(1, Math.max(0, value));
 
 function useEducationTrace(list) {
-  useEffect(() => {
+  const directEntry = useRef(['#journey', '#education'].includes(window.location.hash)
+    && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward');
+  useLayoutEffect(() => {
     const timeline = list.current;
     const section = timeline?.closest('#education');
     const reader = timeline?.closest('.section__layout');
-    if (!section || !reader || !window.IntersectionObserver || !window.ResizeObserver
+    const opening = reader?.querySelector('.section-title-text');
+    if (!section || !reader || !opening || !window.IntersectionObserver || !window.ResizeObserver
         || !window.CSS?.supports('animation-timeline: view()')) return undefined;
 
     const motion = window.matchMedia(motionQuery);
     const steps = [...timeline.children];
     if (steps.length < 2) return undefined;
+    const openingPending = 'data-education-opening-pending';
+    const fixedOpening = 'data-education-opening-fixed';
+    const openingInput = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    const settleOpening = () => {
+      section.removeAttribute(openingPending);
+      section.removeAttribute(fixedOpening);
+      openingInput.forEach((name) => window.removeEventListener(name, settleOpening));
+    };
+    if (directEntry.current && motion.matches) {
+      section.setAttribute(openingPending, '');
+      section.setAttribute(fixedOpening, '');
+      openingInput.forEach((name) => window.addEventListener(name, settleOpening, { passive: true }));
+    }
     const last = steps.length - 1;
     const root = document.documentElement;
     let frame = 0;
@@ -32,17 +49,30 @@ function useEducationTrace(list) {
       const anchor = section.getBoundingClientRect().top + window.scrollY - inset - margin;
       const visibleHeight = root.clientHeight;
       const max = root.scrollHeight - visibleHeight;
+      const fixed = section.hasAttribute(fixedOpening);
+      if (fixed) section.removeAttribute(fixedOpening);
       const readerSize = reader.offsetHeight;
+      const readerBounds = reader.getBoundingClientRect();
+      const openingBounds = opening.getBoundingClientRect();
+      // Layout reads include the previous offset if the viewport resized mid-story.
+      const [shiftX = 0, shiftY = 0] = getComputedStyle(opening).translate.split(' ').map((value) => parseFloat(value) || 0);
       section.style.setProperty('--education-reader-size', String(readerSize) + 'px');
+      section.style.setProperty('--education-title-x', (readerBounds.left + readerBounds.width / 2 - openingBounds.left - openingBounds.width / 2 + shiftX) + 'px');
+      section.style.setProperty('--education-title-y', (readerBounds.top + readerBounds.height / 2 - openingBounds.top - openingBounds.height / 2 + shiftY) + 'px');
+      if (fixed) {
+        section.style.setProperty('--education-opening-x', (readerBounds.left + readerBounds.width / 2) + 'px');
+        section.style.setProperty('--education-opening-width', opening.offsetWidth + 'px');
+        section.setAttribute(fixedOpening, '');
+      }
       const header = document.querySelector('.site-header')?.offsetHeight ?? 0;
       const stickyTop = Math.max(header + 10.4, (visibleHeight + header - readerSize) / 2);
       const bottomPadding = parseFloat(getComputedStyle(section).paddingBottom) || 0;
       const release = anchor + inset + margin + section.offsetHeight - bottomPadding - readerSize - stickyTop;
-      const dwell = Math.min(156, visibleHeight * .2);
+      const dwell = Math.min(200, visibleHeight * .24);
       const offsets = steps.map((step) => step.getBoundingClientRect().top);
       const length = offsets[last] - offsets[0];
       const touchPace = window.matchMedia(touchPaceQuery).matches;
-      const duration = touchPace ? 122 + length * 1.98 : 110 + length * 1.55;
+      const duration = (touchPace ? 134 + length * 2.62 : 124 + length * 2.16) * journeyPace;
       const end = Math.min(max - 1, release - dwell, anchor + duration);
       const available = end - anchor;
       if (available < 96 || length <= 0) {
@@ -50,9 +80,9 @@ function useEducationTrace(list) {
         delete section.dataset.educationReveal;
         return;
       }
-      const lead = Math.min(106, available * .39);
+      const lead = Math.min(126 * journeyPace, available * .39);
       const start = anchor + lead;
-      const fade = Math.min(touchPace ? 20 : 16, (end - start) / 5);
+      const fade = Math.min((touchPace ? 20 : 16) * journeyPace, (end - start) / 5);
       geometry = { anchor, lead, start, fade, end, nodes: offsets.map((offset) =>
         start + (offset - offsets[0]) / length * (end - start - fade)) };
       lastScroll = -1;
@@ -82,6 +112,11 @@ function useEducationTrace(list) {
         }
       });
       section.dataset.educationReveal = 'true';
+      if (section.hasAttribute(openingPending)) {
+        const inset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+        const anchorTop = section.getBoundingClientRect().top;
+        if (Math.abs(anchorTop - inset) < 3) section.removeAttribute(openingPending);
+      }
     };
     const scroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -111,12 +146,16 @@ function useEducationTrace(list) {
     }, { rootMargin: '25% 0px' });
     const syncMotion = () => {
       setActive(nearby && motion.matches);
-      if (!motion.matches) delete section.dataset.educationReveal;
+      if (!motion.matches) { delete section.dataset.educationReveal; settleOpening(); }
     };
+    // A deep link can paint before IntersectionObserver delivers its first entry.
+    // Measure its opening title before that paint; normal scrolling uses the observer.
+    if (motion.matches && directEntry.current) setActive(true);
     intersection.observe(section);
     motion.addEventListener('change', syncMotion);
     return () => {
       intersection.disconnect();
+      settleOpening();
       motion.removeEventListener('change', syncMotion);
       setActive(false);
       delete section.dataset.educationReveal;

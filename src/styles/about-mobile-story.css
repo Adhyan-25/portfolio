@@ -1,5 +1,6 @@
 /* Touch phones get the same scroll-scrubbed story in a readable single column. */
-@media (max-width: 53rem) and (min-height: 38rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 53rem) and (min-height: 30rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference),
+  (max-width: 62rem) and (min-height: 20rem) and (orientation: landscape) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   #about:has(.about-interest-morph) {
     padding: 0;
     min-block-size: calc(100svh - var(--header-h) + var(--about-interest-runway, 0px));
@@ -69,7 +70,7 @@
   #about:has(.about-interest-morph) .about__interests .subhead { margin-block: 0 0.45rem; }
   #about:has(.about-interest-morph) .about__interests .tags { justify-content: center; gap: 0.33rem; }
   #about:has(.about-interest-morph) .interest-chip { gap: 0.27rem; padding-inline: 0.48rem; }
-  #about:has(.about-interest-morph) .interest-panel { margin: 0.65rem auto 0; }
+  #about:has(.about-interest-morph) .interest-panel { margin: 1rem auto 0; }
   #about:has(.about-interest-morph) .interest-panel dl { gap: 0.55rem; }
   #about:has(.about-interest-morph) .interest-panel dd { margin-top: 0.13rem; font-size: 1.03rem; }
 
@@ -121,4 +122,45 @@
   @media (max-width: 22rem) {
     #about:has(.about-interest-morph) .about__interests { min-block-size: 22.5rem; }
   }
+}
+
+@media (max-width: 53rem) and (max-height: 38rem) and (orientation: portrait) and (pointer: coarse) and (prefers-reduced-motion: no-preference),
+  (max-width: 62rem) and (max-height: 38rem) and (orientation: landscape) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  #about:has(.about-interest-morph) .section__layout { gap: 0.55rem; padding-block: 0.65rem; }
+  #about:has(.about-interest-morph) .section__title { min-block-size: 4.6rem; }
+  #about:has(.about-interest-morph) .about-interest-morph svg { width: 7.3rem; }
+  #about:has(.about-interest-morph) .about__interests { min-block-size: 19rem; }
+  #about:has(.about-interest-morph) .about__interests .tags {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 24rem);
+    margin-inline: auto;
+  }
+  #about:has(.about-interest-morph) .about__interests .tags .interest-chip {
+    inline-size: 100%;
+    min-block-size: 44px;
+    justify-content: center;
+    font-size: 0.78rem;
+    line-height: 1.2;
+  }
+  #about:has(.about-interest-morph) .interest-panel dl { gap: 0.38rem 0.8rem; }
+  #about:has(.about-interest-morph) .interest-panel dd { font-size: 1rem; }
+}
+
+@media (max-width: 62rem) and (max-height: 38rem) and (orientation: landscape) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  #about:has(.about-interest-morph) .section__layout {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: 0.9rem;
+    align-items: center;
+  }
+  #about:has(.about-interest-morph) .section__body { grid-column: 2; }
+  #about:has(.about-interest-morph) .about__interests { min-block-size: 13.75rem; }
+  #about:has(.about-interest-morph) .about__interests .tags { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #about:has(.about-interest-morph) .about__interests .subhead { margin-block-end: 0.35rem; }
+  #about:has(.about-interest-morph) .interest-panel dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-height: 32rem) and (orientation: portrait) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  #about:has(.about-interest-morph) .section__layout { gap: 0.35rem; padding-block: 0.4rem; }
+  #about:has(.about-interest-morph) .section__title { min-block-size: 4.3rem; }
 }

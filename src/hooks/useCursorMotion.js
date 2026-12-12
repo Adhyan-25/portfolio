@@ -1,15 +1,18 @@
 import { useEffect } from 'react';
 
-const cards = '.hero-projects, .work-card, .work-story__stage, .project-archive a, .feature, .interest-panel, .project-page__cover, .arch, .demo';
+const cards = '.work-card, .work-story__stage, .project-archive a, .feature, .interest-panel, .project-page__cover, .arch, .demo';
 const headings = 'main h1, main h2:not(.section__title, #projects-title), .work-card h3';
 
 export function useCursorMotion() {
   useEffect(() => {
-    const media = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const media = window.matchMedia('(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
     let card;
     let heading;
     let pointer;
     let frame = 0;
+    const light = Object.assign(document.createElement('span'), { className: 'sword-cursor-light', hidden: true });
+    light.setAttribute('aria-hidden', 'true');
+    const editor = 'textarea, input:not([type]), input:is([type="text"], [type="email"], [type="search"], [type="password"], [type="tel"], [type="url"], [type="number"]), [contenteditable]:not([contenteditable="false"])';
 
     function moveSpot(previous, next, kind) {
       if (previous !== next) previous?.removeAttribute(kind);
@@ -22,6 +25,8 @@ export function useCursorMotion() {
 
     function update() {
       frame = 0;
+      light.hidden = Boolean(pointer.target.closest(editor) || pointer.target.closest('iframe'));
+      light.style.transform = `translate3d(${pointer.clientX}px, ${pointer.clientY}px, 0)`;
       const nextCard = pointer.target.closest(cards);
       const nextHeading = pointer.target.closest(headings);
       const rect = nextHeading?.getBoundingClientRect();
@@ -34,7 +39,7 @@ export function useCursorMotion() {
     }
 
     function track(event) {
-      if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+      if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) { reset(); return; }
       pointer = event;
       if (!frame) frame = requestAnimationFrame(update);
     }
@@ -45,13 +50,18 @@ export function useCursorMotion() {
       card?.removeAttribute('data-cursor-card');
       heading?.removeAttribute('data-cursor-heading');
       card = heading = null;
+      light.hidden = true;
     }
 
     function sync() {
-      if (media.matches) document.addEventListener('pointermove', track, { passive: true });
+      if (media.matches) {
+        document.body.append(light);
+        document.addEventListener('pointermove', track, { passive: true });
+      }
       else {
         document.removeEventListener('pointermove', track);
         reset();
+        light.remove();
       }
     }
 
@@ -63,6 +73,7 @@ export function useCursorMotion() {
 
     return () => {
       reset();
+      light.remove();
       media.removeEventListener('change', sync);
       document.removeEventListener('pointermove', track);
       document.documentElement.removeEventListener('pointerleave', reset);

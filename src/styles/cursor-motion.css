@@ -1,3 +1,50 @@
+/* Static liquid-light cursor works with reduced motion; retain the native caret and forced colors. */
+@media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
+  :root { --sword-cursor: url('/images/pixel-sword-cursor.png?v=pale-arrow') 2 2, url('/images/pixel-sword-cursor.svg?v=pale-arrow') 2 2; }
+  body { cursor: var(--sword-cursor), auto; }
+  /* Override component cursor rules, including on the hit target inside a link or button. */
+  :is(a[href], button, summary, select, [role='button'], [role='tab'], [role='link'], input:is([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio'])):not(:disabled),
+  :is(a[href], button, summary, [role='button'], [role='tab'], [role='link']):not(:disabled) :where(*) {
+    cursor: var(--sword-cursor), pointer !important;
+  }
+  :is(input:not([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']), textarea, [contenteditable]:not([contenteditable='false'])),
+  [contenteditable]:not([contenteditable='false']) :where(*) { cursor: text !important; }
+}
+
+.sword-cursor-light { display: none; }
+@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .sword-cursor-light:not([hidden]) {
+    display: block;
+    position: fixed;
+    z-index: 100;
+    pointer-events: none;
+    top: 0;
+    left: 0;
+    inline-size: 0;
+    block-size: 0;
+    --cursor-spill-core: #fffef0a3;
+    --cursor-spill-gold: #ffe8a84d;
+    --cursor-spill-cool: #9bd8e72b;
+    will-change: transform;
+  }
+  .sword-cursor-light::before {
+    content: '';
+    position: absolute;
+    /* Follow the arrow's tip-to-tail diagonal; strongest light stays under its ink. */
+    inset: 11px auto auto 8px;
+    inline-size: 41px;
+    block-size: 17px;
+    transform: translate(-50%, -50%) rotate(52deg);
+    background: radial-gradient(ellipse closest-side, var(--cursor-spill-core) 6%, var(--cursor-spill-gold) 46%, var(--cursor-spill-cool) 70%, transparent 100%);
+    filter: blur(2px);
+  }
+  [data-theme='dark'] .sword-cursor-light:not([hidden]) {
+    --cursor-spill-core: #fff6d68c;
+    --cursor-spill-gold: #ffe2a049;
+    --cursor-spill-cool: #82c9dd29;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :where(.hero-projects__picker button, .header-tool, .tag--button, .chip, .btn):active { scale: 0.96; }
   .project-archive a svg, .work-card__links svg, .btn svg {
@@ -11,11 +58,11 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :is(.work-card, .hero-projects, .feature, .interest-panel, .project-archive a, .project-page__cover, .arch, .demo) {
+  :is(.work-card, .feature, .interest-panel, .project-archive a, .project-page__cover, .arch, .demo) {
     position: relative;
     isolation: isolate;
   }
-  :is(.work-story__stage, .work-card, .hero-projects, .feature, .interest-panel, .project-archive a, .project-page__cover, .arch, .demo)::after {
+  :is(.work-story__stage, .work-card, .feature, .interest-panel, .project-archive a, .project-page__cover, .arch, .demo)::after {
     content: '';
     position: absolute;
     z-index: 2;
@@ -25,6 +72,11 @@
     opacity: 0;
     background: radial-gradient(circle 8rem at var(--spot-x, 50%) var(--spot-y, 50%),
       color-mix(in srgb, var(--accent) 16%, transparent), transparent 94%);
+    /* A card can clip media, but its light should fade out before that edge. */
+    mask-image:
+      linear-gradient(to right, transparent, #000 min(1.25rem, 15%), #000 max(85%, calc(100% - 1.25rem)), transparent),
+      linear-gradient(to bottom, transparent, #000 min(1.25rem, 15%), #000 max(85%, calc(100% - 1.25rem)), transparent);
+    mask-composite: intersect;
     transition: opacity 200ms ease;
   }
   [data-theme='dark'] [data-cursor-card] { --spot-cursor-tint: #edc36f; }
@@ -51,11 +103,11 @@
 
 /* Grow homepage text without shifting layout or overriding scroll motion. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :where(main:has(.hero)) :is(h2:not(:where(.section__title, #projects-title)), h3, p, dt, .story-card__skills li, .tag, .hero__foot > span):not(.hero-projects__caption :is(h2, p)) {
+  :where(main:has(.hero)) :is(h2:not(:where(.section__title, #projects-title)), h3, p, dt, .story-card__skills li, .tag, .hero__foot > span) {
     transform-origin: center;
     transition: scale 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background-size 230ms cubic-bezier(0.16, 1, 0.3, 1);
   }
-  :where(main:has(.hero)) :is(h2:not(:where(.section__title, #projects-title)), h3, p, dt, .story-card__skills li, .tag, .hero__foot > span):not(.hero-projects__caption :is(h2, p)):is(:hover, :focus-within) {
+  :where(main:has(.hero)) :is(h2:not(:where(.section__title, #projects-title)), h3, p, dt, .story-card__skills li, .tag, .hero__foot > span):is(:hover, :focus-within) {
     scale: 1.08;
   }
   .home-story .hero__role { transform-origin: left center; }
