@@ -1,0 +1,87 @@
+/* Fixed terminal, static bitmap paths: scrolling changes opacity only. */
+@media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry 0% entry 100%)) {
+    /* The real Skills title is the default, including before JS and on a direct link. */
+    #skills .section__title--symbol { animation: none; }
+
+    #skills .section__title--symbol::after,
+    #skills .section__title--symbol .section-title-text,
+    #skills .section__title--symbol .pixel-heading-word {
+      animation: none;
+    }
+
+    #skills .section__title--symbol::after,
+    #skills .section__title--symbol .section-title-text {
+      opacity: clamp(0, 1 - var(--skills-intro, 0) * 1.85, 1);
+      translate: 0 calc(-0.12em * var(--skills-intro, 0));
+    }
+
+    #skills .section__title--symbol .section-story-symbol,
+    #skills .section__title--symbol .section-story-symbol > span {
+      animation: none;
+    }
+
+    #skills .section__title--symbol .section-story-symbol {
+      opacity: clamp(0, (var(--skills-intro, 0) - 0.26) * 1.3514, 1);
+      translate: 0 calc(0.08em * (1 - var(--skills-intro, 0)));
+    }
+
+    #skills[data-skill-track] .section__title--symbol {
+      top: max(calc(var(--header-h) + 2rem), calc(44svh - 0.74em));
+      /* The symbol is absolute; its unused heading reserve must not pull its bezel up early. */
+      min-block-size: 1.65em;
+    }
+
+    #skills[data-skill-track] .skills-circuit__terminal {
+      display: block;
+      place-self: center;
+      fill: currentColor;
+    }
+
+    #skills[data-skill-track] .skills-circuit__glyph[data-layer='incoming'] .skills-circuit__tiles {
+      opacity: clamp(0, (var(--skills-circuit-progress, 0) - 0.045 - var(--skill-tile-rank, 0) * 0.108) * 5.2, 1);
+    }
+    #skills[data-skill-track] .skills-circuit__glyph[data-layer='outgoing'] .skills-circuit__tiles {
+      opacity: clamp(0, 1 - (var(--skills-circuit-progress, 0) - 0.045 - var(--skill-tile-rank, 0) * 0.108) * 5.2, 1);
+    }
+
+    #skills[data-skill-track] .story-card {
+      position: relative;
+      animation: none;
+      opacity: calc(var(--skill-card-presence, 0) * clamp(0, (var(--skills-intro, 0) - 0.12) * 1.42, 1));
+    }
+    #skills[data-skill-track] .skills-circuit {
+      row-gap: clamp(2.8rem, 6.6svh, 4.2rem);
+      padding-block-start: max(10rem, 18svh);
+    }
+
+    #skills[data-skill-track] .skills-circuit::after {
+      content: '';
+      block-size: 62svh;
+      pointer-events: none;
+    }
+
+    #skills[data-skill-track] .story-card:last-child {
+      position: sticky;
+      inset-block-start: var(--skills-last-top, 30svh);
+    }
+
+    #skills[data-skill-track] .story-card::before {
+      --skill-corner-segment: linear-gradient(var(--accent), var(--accent));
+      content: '';
+      position: absolute;
+      inset: 0.42rem;
+      opacity: calc(var(--skill-corner-progress, 0) * 0.85);
+      pointer-events: none;
+      background:
+        var(--skill-corner-segment) left top / 0.7rem 1px no-repeat,
+        var(--skill-corner-segment) left top / 1px 0.7rem no-repeat,
+        var(--skill-corner-segment) right top / 0.7rem 1px no-repeat,
+        var(--skill-corner-segment) right top / 1px 0.7rem no-repeat,
+        var(--skill-corner-segment) left bottom / 0.7rem 1px no-repeat,
+        var(--skill-corner-segment) left bottom / 1px 0.7rem no-repeat,
+        var(--skill-corner-segment) right bottom / 0.7rem 1px no-repeat,
+        var(--skill-corner-segment) right bottom / 1px 0.7rem no-repeat;
+    }
+  }
+}

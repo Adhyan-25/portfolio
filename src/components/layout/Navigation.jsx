@@ -5,7 +5,7 @@ import { sections } from '../../data/sections.js';
 import { useActiveSection } from '../../hooks/useActiveSection.js';
 import { MOD_KEY } from '../../utils/platform.js';
 
-const NAV_LINKS = ['projects', 'about', 'skills', 'contact'].map((id) => sections.find((section) => section.id === id));
+const NAV_LINKS = ['projects', 'skills', 'about', 'contact'].map((id) => sections.find((section) => section.id === id));
 const SECTION_IDS = NAV_LINKS.map(({ id }) => id);
 
 export default function Navigation({ projectPage, onOpenPalette, onOpenTerminal }) {
@@ -24,11 +24,20 @@ export default function Navigation({ projectPage, onOpenPalette, onOpenTerminal 
     return () => window.removeEventListener('keydown', onEscape);
   }, [open]);
 
+  function visitSection(event, id) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    setOpen(false);
+    const section = document.getElementById(id);
+    if (!section) return;
+    if (!section.hasAttribute('tabindex')) section.setAttribute('tabindex', '-1');
+    section.focus({ preventScroll: true });
+  }
+
   const links = (
     <ul>
       {NAV_LINKS.map(({ id, label }) => (
         <li key={id}>
-          <a href={`#${id}`} onClick={() => setOpen(false)} aria-current={active === id ? 'location' : undefined}>
+          <a href={`#${id}`} onClick={(event) => visitSection(event, id)} aria-current={active === id ? 'location' : undefined}>
             {id === 'projects' ? 'Work' : label}
           </a>
         </li>
@@ -41,7 +50,7 @@ export default function Navigation({ projectPage, onOpenPalette, onOpenTerminal 
       <div className="container wrap site-header__inner">
         <a className="brand" href={projectPage ? '/' : '#top'} onClick={() => setOpen(false)}>
           <span className="brand__mark" aria-hidden="true">
-            <img className="boot-computer-mark" src="/images/pixel-computer.svg" alt="" width="31" height="20" />
+            <img className="boot-computer-mark" src="/images/pixel-computer.svg" alt="" width="31" height="20" draggable={false} />
           </span>
           <span>{profile.name}</span>
         </a>

@@ -48,6 +48,7 @@
   .hero__name-motion { touch-action: pan-y pinch-zoom; }
   .hero__name-motion,
   .hero__name-motion :is(h1, .hero__pixel-word, .hero__name-trigger) {
+    -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;

@@ -218,7 +218,7 @@ export default function Terminal({ theme, active = true, onAction }) {
           </div>
         </div>
         <p className="t-hint dim">
-          Keys: Tab completes, Up and Down browse history, Esc finishes the typing, / jumps here from anywhere.
+          Keys: Tab completes, Up and Down browse history, Esc closes, / opens the terminal.
         </p>
       </div>
     </div>

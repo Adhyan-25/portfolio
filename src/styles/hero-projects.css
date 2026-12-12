@@ -43,7 +43,7 @@
 .hero-projects__picker button[aria-pressed='true'] {
   border-color: var(--border);
   background: var(--surface-2);
-  color: var(--accent);
+  color: var(--text);
 }
 
 .hero-projects :focus-visible { outline-color: var(--focus); outline-offset: -3px; }
@@ -91,9 +91,12 @@
   min-height: max(3.5rem, calc(clamp(1.3rem, 2.1vw, 1.9rem) * 1.15 + 1.55rem));
   align-items: center;
   justify-content: flex-end;
+  justify-self: stretch;
+  visibility: hidden;
   gap: 0.7rem;
   padding: 0.7rem clamp(0.2rem, 0.8vw, 0.55rem) 0.85rem;
 }
+.hero-projects__slide[data-active='true'] .hero-projects__caption { visibility: visible; }
 .hero-projects__caption svg { flex: none; color: var(--accent); }
 
 @media (prefers-reduced-motion: no-preference) {

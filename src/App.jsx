@@ -107,7 +107,7 @@ export default function App() {
     input.forEach((event) => window.addEventListener(event, cancel, { passive: true }));
     if ('ResizeObserver' in window) {
       observer = new ResizeObserver(schedule);
-      for (const id of ['main', 'projects', 'about']) {
+      for (const id of ['main', 'projects', 'skills', 'about', 'education']) {
         const element = document.getElementById(id);
         if (element) observer.observe(element);
       }
@@ -136,8 +136,8 @@ export default function App() {
             <Hero introReady={intro === 'ready' || intro === 'skip'} />
             <HomeStoryNav />
             <FeaturedProjects />
-            <About />
             <Skills />
+            <About />
             <Education />
             <Contact />
           </>

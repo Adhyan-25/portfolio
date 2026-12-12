@@ -1,6 +1,7 @@
 .terminal-dialog {
   width: min(51rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
+  scroll-padding-block-start: 4rem;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -11,6 +12,10 @@
 .terminal-dialog::backdrop { background: rgb(22 17 11 / 68%); }
 
 .terminal-dialog__head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--bg);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -106,6 +111,13 @@
   overflow-y: auto;
   padding: 1rem 0.9rem 0.5rem;
   overscroll-behavior: contain;
+}
+
+@media (max-height: 35rem) {
+  .terminal__log {
+    height: clamp(5rem, 25vh, 11rem);
+    height: clamp(5rem, 25dvh, 11rem);
+  }
 }
 
 .t-entry {

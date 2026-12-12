@@ -29,6 +29,7 @@
   gap: 0.42rem;
 }
 .about__interests .tag svg { flex: none; color: var(--accent); }
+#about .interest-chip[aria-expanded='true'] { color: var(--text); }
 
 .interest-panel {
   max-width: 43rem;
@@ -140,44 +141,80 @@
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry-crossing 0% entry-crossing 100%)) {
-    /* Each step owns its full dot-to-dot distance, including the white space. */
-    .education-timeline { gap: 0; }
-    .education-timeline__step {
-      --education-node-center: calc(var(--education-dot-top) + var(--education-dot-size) / 2);
-      view-timeline: --education-node block 0px calc(35% + var(--education-node-center));
+  @supports (animation-timeline: view()) {
+    /* One readable screen plus a short local reveal and settled dwell. */
+    .home-story #education {
+      min-block-size: calc(100svh - var(--header-h) + clamp(13rem, 46svh, 24rem));
+      padding-block: clamp(1.7rem, 5svh, 3rem);
     }
-    .education-timeline__step:not(:last-child) { padding-block-end: var(--education-gap); }
-    .education-timeline__step:not(:last-child)::after {
-      inset-inline-start: calc((var(--education-dot-size) - 2px) / 2);
-      width: 2px;
-      height: 100%;
-      background: linear-gradient(var(--accent), var(--accent)) top / 100% 0% no-repeat, var(--education-line);
-      animation: education-thread 1s linear both;
-      animation-timeline: --education-node;
-      animation-range: entry-crossing 0% entry-crossing 100%;
-    }
-    .education-timeline__step::before {
-      animation: education-node 1s linear both;
-      animation-timeline: --education-node;
-      animation-range: entry-crossing 0px entry-crossing 0.36rem;
-    }
-    .education-timeline__entry {
-      animation: education-rise 1s cubic-bezier(.22, .66, .33, 1) both;
-      animation-timeline: --education-node;
-      animation-range: entry-crossing 0.36rem entry-crossing 1.75rem;
-    }
+  }
+  .home-story #education[data-education-reveal] .section__title--symbol {
+    position: relative;
+    min-block-size: 1.1em;
+    animation: none;
+  }
+  .home-story #education[data-education-reveal] .section-title-text { animation: none; }
+  .home-story #education[data-education-reveal] .section__title--symbol .pixel-heading-word {
+    opacity: calc(1 - var(--education-title-out, 0));
+    transform: translateY(calc(-0.12em * var(--education-title-out, 0)));
+    animation: none;
+  }
+  .home-story #education[data-education-reveal] .section__title--symbol::after {
+    opacity: calc(1 - var(--education-title-out, 0));
+    animation: none;
+  }
+  .home-story #education[data-education-reveal] .section__title--symbol .section-story-symbol {
+    position: absolute;
+    inset: 0 0 auto;
+    display: grid;
+    justify-items: center;
+    inline-size: min(1.55em, 100%);
+    margin-inline: auto;
+    color: var(--accent);
+    opacity: var(--education-symbol-in, 0);
+    transform: translateY(calc(0.14em * (1 - var(--education-symbol-in, 0)))) scale(calc(0.92 + 0.08 * var(--education-symbol-in, 0)));
+    pointer-events: none;
+    animation: none;
+  }
+  .home-story #education[data-education-reveal] .section-story-symbol svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 1.05em;
+    fill: currentColor;
+  }
+  .home-story #education[data-education-reveal] .section-story-symbol :is(.section-story-symbol__art, .section-story-symbol__half) { animation: none; }
+  .home-story #education[data-education-reveal] .section-story-symbol > span,
+  .home-story #education[data-education-reveal] .section-story-symbol :is(.section-story-symbol__flecks, .section-story-symbol__brush) { display: none; }
+
+  .home-story #education[data-education-reveal] .education-timeline { gap: 0; }
+  #education[data-education-reveal] .education-timeline__step:not(:last-child) { padding-block-end: var(--education-gap); }
+  #education[data-education-reveal] .education-timeline__step:not(:last-child)::after {
+    inset-inline-start: calc((var(--education-dot-size) - 2px) / 2);
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(var(--accent), var(--accent)) top / 100% calc(var(--education-thread, 0) * 100%) no-repeat;
+  }
+  #education[data-education-reveal] .education-timeline__step::before {
+    background: var(--accent);
+    opacity: var(--education-node, 0);
+  }
+  #education[data-education-reveal] .education-timeline__entry {
+    opacity: var(--education-entry, 0);
+    translate: 0 calc(0.48rem * (1 - var(--education-entry, 0)));
   }
 }
 
-@keyframes education-thread { to { background-size: 100% 100%, auto; } }
-@keyframes education-node {
-  from { background-color: var(--surface); }
-  to { background-color: var(--accent); }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .home-story #education[data-education-reveal] .section__layout {
+    position: sticky;
+    top: max(calc(var(--header-h) + 0.65rem), calc((100svh + var(--header-h) - var(--education-reader-size)) / 2));
+  }
 }
-@keyframes education-rise {
-  from { opacity: 0.12; translate: 0 0.65rem; }
-  to { opacity: 1; translate: 0 0; }
+
+@media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* If enhancement is unavailable, keep all Education headings and milestones readable. */
+  .home-story #education:not([data-education-reveal]) .section__title--symbol :is(.pixel-heading-word, .section-story-symbol) { animation: none; }
+  .home-story #education:not([data-education-reveal]) .section-story-symbol { display: none; }
 }
 
 .story-card__heading { display: flex; align-items: flex-start; gap: 0.65rem; }

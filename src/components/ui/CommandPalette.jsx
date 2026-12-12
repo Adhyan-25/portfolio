@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { filterPaletteItems } from '../../utils/palette.js';
 
@@ -8,7 +9,7 @@ export default function CommandPalette({ open, items, onSelect, onClose }) {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const inputRef = useRef(null);
-  const dialogRef = useRef(null);
+  const closeButton = useRef(null);
   const returnFocus = useRef(null);
 
   const results = useMemo(() => filterPaletteItems(items, query), [items, query]);
@@ -50,45 +51,57 @@ export default function CommandPalette({ open, items, onSelect, onClose }) {
     } else if (e.key === 'Enter') {
       e.preventDefault();
       choose(results[active]);
-    } else if (e.key === 'Escape') {
+    }
+  };
+
+  const onDialogKeyDown = (e) => {
+    if (e.key === 'Escape') {
       e.preventDefault();
       onClose();
     } else if (e.key === 'Tab') {
-      e.preventDefault(); // the input is the only stop; options are reached with the arrows
+      e.preventDefault(); // The search field and close button are the only tab stops.
+      const next = document.activeElement === inputRef.current ? closeButton.current : inputRef.current;
+      next?.focus();
     }
   };
 
   return (
     <div className="palette-backdrop" onMouseDown={onClose}>
       <div
-        ref={dialogRef}
         className="palette"
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
         onMouseDown={(e) => e.stopPropagation()}
+        onKeyDown={onDialogKeyDown}
       >
-        <input
-          ref={inputRef}
-          className="palette__input"
-          type="text"
-          role="combobox"
-          aria-expanded="true"
-          aria-controls={`${uid}-list`}
-          aria-autocomplete="list"
-          aria-activedescendant={results.length ? optionId(active) : undefined}
-          aria-label="Search actions"
-          placeholder="Type to search: projects and contact."
-          value={query}
-          maxLength={60}
-          autoComplete="off"
-          spellCheck={false}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setActive(0);
-          }}
-          onKeyDown={onKeyDown}
-        />
+        <div className="palette__search">
+          <input
+            ref={inputRef}
+            className="palette__input"
+            type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={`${uid}-list`}
+            aria-autocomplete="list"
+            aria-activedescendant={results.length ? optionId(active) : undefined}
+            aria-label="Search actions"
+            placeholder="Search the portfolio"
+            value={query}
+            maxLength={60}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActive(0);
+            }}
+            onKeyDown={onKeyDown}
+          />
+          <button type="button" className="palette__close" ref={closeButton}
+            aria-label="Close command palette" onClick={onClose}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
 
         <ul id={`${uid}-list`} className="palette__list" role="listbox" aria-label="Actions">
           {results.map((item, i) => (

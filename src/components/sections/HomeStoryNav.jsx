@@ -4,8 +4,8 @@ import { ChevronDown } from 'lucide-react';
 const chapters = [
   ['top', 'Intro'],
   ['projects', 'Work'],
-  ['about', 'About'],
   ['skills', 'Skills'],
+  ['about', 'About'],
   ['education', 'Education'],
   ['contact', 'Contact'],
 ];

@@ -166,11 +166,11 @@ export default function HeroProjects({ introReady }) {
                   />
                   {coverStatus[index] === 'unavailable' && <span>Preview unavailable</span>}
                 </BrowserPreview>
+                <div className="hero-projects__caption" aria-hidden="true">
+                  <ArrowRight size={22} strokeWidth={1.7} />
+                </div>
               </div>
             ))}
-          </div>
-          <div className="hero-projects__caption">
-            <ArrowRight size={22} strokeWidth={1.7} aria-hidden="true" />
           </div>
         </a>
       </div>

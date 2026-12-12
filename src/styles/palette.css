@@ -20,23 +20,44 @@
   border: 1px solid var(--green);
 }
 
+.palette__search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.palette__search:focus-within { border-color: var(--green-bright); }
+
+.palette__close {
+  display: grid;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  margin-inline: 0.2rem;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+.palette__close:is(:hover, :active) { background: var(--surface-2); }
+.palette__close:focus-visible { outline-offset: -3px; }
+
 .palette__input {
   width: 100%;
   min-height: 3rem;
   padding: 0.6rem 0.9rem;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--border);
   color: var(--text);
   font: inherit;
   font-size: 1rem; /* 16px: stops iOS zooming into the field */
   border-radius: 0;
 }
 
-.palette__input:focus-visible {
-  outline: none;
-  border-bottom-color: var(--green-bright);
-}
+.palette__input::placeholder { color: var(--dim); opacity: 1; }
+.palette__input:focus-visible { outline-offset: -3px; }
 
 .palette__list {
   overflow-y: auto;
@@ -51,7 +72,9 @@
 
 .palette__option {
   display: flex;
+  min-height: 2.75rem;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 0 1rem;
   padding: 0.5rem 0.9rem;
@@ -61,7 +84,7 @@
 
 .palette__option.is-active {
   background: var(--green);
-  color: var(--bg);
+  color: var(--accent-ink);
 }
 
 .palette__hint {
@@ -70,7 +93,7 @@
 }
 
 .palette__option.is-active .palette__hint {
-  color: var(--bg);
+  color: var(--accent-ink);
 }
 
 .palette__empty {

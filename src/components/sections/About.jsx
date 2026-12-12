@@ -1,18 +1,17 @@
 import { ArrowRight } from 'lucide-react';
-import { profile } from '../../data/profile.js';
 import Interests from './Interests.jsx';
 import Section from './Section.jsx';
 
 export default function About() {
   return (
-    <Section id="about" title="About">
+    <Section id="about" title="Outside work" tabIndex={-1}>
       <div className="about">
         <div className="prose">
-          {profile.about.map((p) => <p key={p}>{p}</p>)}
+          <p>Away from my computer, I like to run, lift, and read philosophy and classic novels. When I put on music, Jagjit Singh is a favorite.</p>
         </div>
       </div>
       <Interests />
-      <a className="about-story-next" href="#skills">Next: Skills <ArrowRight size={15} aria-hidden="true" /></a>
+      <a className="about-story-next" href="#education">Next: Education <ArrowRight size={15} aria-hidden="true" /></a>
     </Section>
   );
 }

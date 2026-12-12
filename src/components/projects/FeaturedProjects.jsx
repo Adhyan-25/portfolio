@@ -1,5 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { projects } from '../../data/projects.js';
 import ProjectCover from './ProjectCover.jsx';
 import BrowserPreview from './BrowserPreview.jsx';
@@ -12,6 +12,7 @@ import GuideStitch from './notebookEmbroidery/GuideStitch.jsx';
 const featured = projects.filter((project) => project.featured && project.coverAlt);
 const archive = projects.filter((project) => !featured.includes(project));
 const archiveDesktopQuery = '(min-width: 53rem) and (hover: hover) and (pointer: fine)';
+const mobileNotebookQuery = '(max-width: 53rem) and (prefers-reduced-motion: no-preference), (max-width: 62rem) and (orientation: landscape) and (pointer: coarse) and (prefers-reduced-motion: no-preference)';
 const tallestPreviewAspect = 1280 / Math.max(800, ...featured.map((project) => project.coverHeight ?? 800));
 
 function projectUrl(project) {
@@ -312,12 +313,127 @@ const ProjectArchive = memo(function ProjectArchive() {
   );
 });
 
+function MobileNotebook() {
+  const [{ page, from }, setPages] = useState({ page: -1, from: null });
+  const start = useRef(null);
+  const title = useRef(null);
+  const focusFirstPage = useRef(false);
+  const project = featured[page];
+
+  useLayoutEffect(() => {
+    if (!focusFirstPage.current || !project) return;
+    focusFirstPage.current = false;
+    title.current?.focus({ preventScroll: true });
+  }, [project]);
+
+  function advance(step) {
+    setPages((current) => {
+      const next = Math.max(-1, Math.min(featured.length - 1, current.page + step));
+      return next === current.page ? current : { page: next, from: current.page };
+    });
+  }
+
+  return (
+    <div className="mobile-notebook" role="group" aria-label="Highlighted projects notebook">
+      <div id="mobile-notebook-page" className="mobile-notebook__page" data-page={project ? 'project' : 'cover'}
+        data-project={project?.slug}
+        onTouchStart={(event) => {
+          const touch = event.touches.length === 1 ? event.touches[0] : null;
+          start.current = touch ? [touch.clientX, touch.clientY] : null;
+        }}
+        onTouchCancel={() => { start.current = null; }}
+        onTouchEnd={(event) => {
+          const origin = start.current;
+          start.current = null;
+          if (!origin || event.changedTouches.length !== 1) return;
+          const { clientX, clientY } = event.changedTouches[0];
+          const dx = clientX - origin[0];
+          if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.35 * Math.abs(clientY - origin[1])) {
+            advance(dx < 0 ? 1 : -1);
+          }
+        }}>
+        {project ? (
+          <div key={project.slug} className="mobile-notebook__leaf">
+            <h3 ref={title} tabIndex={-1} className="mobile-notebook__title"><PixelHeadingText text={project.title} /></h3>
+            <div className="mobile-notebook__preview">
+              <BrowserPreview project={project}>
+                <ProjectCover project={project} loading="eager" sizes="(max-width: 53rem) 86vw, 40rem" />
+              </BrowserPreview>
+            </div>
+            <ul className="mobile-notebook__actions">
+              <li><a href={projectUrl(project)} aria-label={`Read more about ${project.title}`}>
+                Read more <ArrowUpRight size={16} aria-hidden="true" />
+              </a></li>
+              {project.links?.demo && (
+                <li><a href={project.links.demo} target="_blank" rel="noopener noreferrer"
+                  aria-label={`Open ${project.title} live demo in a new tab`}>
+                  Live demo <ArrowUpRight size={16} aria-hidden="true" />
+                </a></li>
+              )}
+            </ul>
+          </div>
+        ) : (
+          <div className="mobile-notebook__cover">
+            <div className="mobile-notebook__embroidery" aria-hidden="true">
+              <span className="mobile-notebook__stitch" data-motif="halo"><HaloStitch /></span>
+              <span className="mobile-notebook__stitch" data-motif="guide"><GuideStitch /></span>
+              <span className="mobile-notebook__stitch" data-motif="knight"><KnightStitch /></span>
+              <span className="mobile-notebook__stitch" data-motif="market"><MarketStitch /></span>
+            </div>
+            <h3 className="mobile-notebook__title"><PixelHeadingText text="Highlighted Projects" /></h3>
+          </div>
+        )}
+        {from !== null && (
+          <span key={`${from}:${page}`} className="mobile-notebook__turning-leaf"
+            data-leaf={from < 0 ? 'cover' : 'project'} data-direction={page > from ? 'forward' : 'backward'}
+            aria-hidden="true" />
+        )}
+      </div>
+      <div className="mobile-notebook__controls">
+        <button type="button" aria-controls="mobile-notebook-page" aria-disabled={page < 0}
+          aria-label="Previous page" onClick={() => advance(-1)}>
+          <ArrowLeft size={16} aria-hidden="true" /> Previous
+        </button>
+        <p className="mobile-notebook__status" role="status">
+          <span className="sr-only">{project ? `Page ${page + 1} of ${featured.length}: ${project.title}` : 'Notebook cover'}</span>
+          {project && (
+            <span className="mobile-notebook__dots" aria-hidden="true">
+              {featured.map((item, index) => <i key={item.slug} className="mobile-notebook__dot" data-current={index === page} />)}
+            </span>
+          )}
+        </p>
+        <button type="button" aria-controls="mobile-notebook-page" aria-disabled={page === featured.length - 1}
+          aria-label={project ? 'Next page' : undefined} onClick={(event) => {
+            if (!project && event.detail === 0) focusFirstPage.current = true;
+            advance(1);
+          }}>
+          {project ? 'Next' : 'Open notebook'} <ArrowRight size={16} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function FeaturedProjects() {
   const chapters = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [wideStory, setWideStory] = useState(false);
+  const [mobileNotebook, setMobileNotebook] = useState(() => window.matchMedia(mobileNotebookQuery).matches);
 
   useEffect(() => {
+    const media = window.matchMedia(mobileNotebookQuery);
+    const update = () => setMobileNotebook(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+
+  useEffect(() => {
+    if (mobileNotebook) {
+      setWideStory(false);
+      setActiveIndex(0);
+      return undefined;
+    }
     const layout = window.matchMedia('(min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
     let observer;
 
@@ -342,7 +458,7 @@ export default function FeaturedProjects() {
       window.removeEventListener('resize', syncLayout);
       observer?.disconnect();
     };
-  }, []);
+  }, [mobileNotebook]);
 
   return (
     <section id="projects" className="home-projects" aria-labelledby="projects-title">
@@ -351,38 +467,40 @@ export default function FeaturedProjects() {
           <h2 id="projects-title"><PixelHeadingText text="Highlights" className="section-title-text" /></h2>
         </div>
 
-        <div className="work-story" data-sticky={wideStory}>
-          <div className="work-story__left">
-            {wideStory && <HighlightNotebook activeIndex={activeIndex} chapters={chapters} />}
-            <div className="home-projects__grid" ref={chapters}>
-              {wideStory && <div className="work-story__intro-runway" aria-hidden="true" />}
-              {featured.map((project, index) => (
-                <article className="work-card" key={project.slug} data-project={project.slug}
-                  data-chapter={index} data-current={index === activeIndex}>
-                  {!wideStory && (
-                    <div className="work-card__visual">
-                      <BrowserPreview project={project} className="work-preview-window">
-                        <ProjectCover project={project} sizes="(max-width: 46rem) 76vw, 51vw" />
-                      </BrowserPreview>
+        {mobileNotebook ? <MobileNotebook /> : (
+          <div className="work-story" data-sticky={wideStory}>
+            <div className="work-story__left">
+              {wideStory && <HighlightNotebook activeIndex={activeIndex} chapters={chapters} />}
+              <div className="home-projects__grid" ref={chapters}>
+                {wideStory && <div className="work-story__intro-runway" aria-hidden="true" />}
+                {featured.map((project, index) => (
+                  <article className="work-card" key={project.slug} data-project={project.slug}
+                    data-chapter={index} data-current={index === activeIndex}>
+                    {!wideStory && (
+                      <div className="work-card__visual">
+                        <BrowserPreview project={project} className="work-preview-window">
+                          <ProjectCover project={project} sizes="(max-width: 46rem) 76vw, 51vw" />
+                        </BrowserPreview>
+                      </div>
+                    )}
+                    <div className={wideStory ? "work-card__body work-card__body--fallback" : "work-card__body"}>
+                      <h3><a className="work-card__case" href={projectUrl(project)} aria-label={`Read more about ${project.title}`}><span>{project.title}</span></a></h3>
+                      <ul className="work-card__links">
+                        <li aria-hidden="true"><span className="work-card__label">Read more <ArrowUpRight size={16} aria-hidden="true" /></span></li>
+                        {project.links?.demo && (
+                          <li><a href={project.links.demo} target="_blank" rel="noopener noreferrer"
+                            aria-label={`Open ${project.title} live demo in a new tab`}>Live demo <ArrowUpRight size={16} aria-hidden="true" /></a></li>
+                        )}
+                      </ul>
                     </div>
-                  )}
-                  <div className={wideStory ? "work-card__body work-card__body--fallback" : "work-card__body"}>
-                    <h3><a className="work-card__case" href={projectUrl(project)} aria-label={`Read more about ${project.title}`}><span>{project.title}</span></a></h3>
-                    <ul className="work-card__links">
-                      <li aria-hidden="true"><span className="work-card__label">Read more <ArrowUpRight size={16} aria-hidden="true" /></span></li>
-                      {project.links?.demo && (
-                        <li><a href={project.links.demo} target="_blank" rel="noopener noreferrer"
-                          aria-label={`Open ${project.title} live demo in a new tab`}>Live demo <ArrowUpRight size={16} aria-hidden="true" /></a></li>
-                      )}
-                    </ul>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                ))}
+              </div>
             </div>
-          </div>
 
-          {wideStory && featured.length > 0 && <StoryPreview activeIndex={activeIndex} />}
-        </div>
+            {wideStory && featured.length > 0 && <StoryPreview activeIndex={activeIndex} />}
+          </div>
+        )}
 
         {archive.length > 0 && <ProjectArchive />}
       </div>

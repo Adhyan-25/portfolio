@@ -12,9 +12,16 @@
   overflow-wrap: anywhere;
 }
 
+/* Size against the text column so a split preview cannot orphan a title letter. */
+.project-page__lead--visual > div { container-type: inline-size; }
+.project-page__lead--visual h1 {
+  font-size: clamp(2.8rem, min(8vw, 16cqi), 6rem);
+  text-wrap: balance;
+}
+
 .project-page__subtitle {
   margin-top: 0.85rem;
-  color: var(--accent);
+  color: var(--text);
   font-size: clamp(1rem, 2.2vw, 1.45rem);
   font-weight: 750;
 }

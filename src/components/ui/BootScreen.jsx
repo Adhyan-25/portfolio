@@ -113,8 +113,10 @@ function getGrid() {
 }
 
 export function shouldSkipBoot() {
-  const isRefresh = performance.getEntriesByType('navigation')[0]?.type === 'reload';
-  return (!isRefresh && (window.location.pathname !== '/' || Boolean(window.location.hash)))
+  const navigation = performance.getEntriesByType('navigation')[0]?.type;
+  // A history traversal should return to the reading position, not replay the intro.
+  return navigation === 'back_forward'
+    || (navigation !== 'reload' && (window.location.pathname !== '/' || Boolean(window.location.hash)))
     || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 

@@ -1,10 +1,130 @@
+import { useEffect, useRef } from 'react';
 import { profile } from '../../data/profile.js';
 import Section from './Section.jsx';
 
+const motionQuery = '(prefers-reduced-motion: no-preference)';
+const clamp = (value) => Math.min(1, Math.max(0, value));
+
+function useEducationTrace(list) {
+  useEffect(() => {
+    const timeline = list.current;
+    const section = timeline?.closest('#education');
+    const reader = timeline?.closest('.section__layout');
+    if (!section || !reader || !window.IntersectionObserver || !window.ResizeObserver
+        || !window.CSS?.supports('animation-timeline: view()')) return undefined;
+
+    const motion = window.matchMedia(motionQuery);
+    const steps = [...timeline.children];
+    if (steps.length < 2) return undefined;
+    const last = steps.length - 1;
+    const root = document.documentElement;
+    let frame = 0;
+    let active = false;
+    let geometry;
+    let lastScroll = -1;
+
+    const measure = () => {
+      // Near the footer there may be less scrolling left than the trace is tall.
+      // Preserve the dot-to-dot proportions while fitting the whole path before the end.
+      const inset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+      const anchor = section.getBoundingClientRect().top + window.scrollY - inset - margin;
+      const visibleHeight = root.clientHeight;
+      const max = root.scrollHeight - visibleHeight;
+      const readerSize = reader.offsetHeight;
+      section.style.setProperty('--education-reader-size', String(readerSize) + 'px');
+      const header = document.querySelector('.site-header')?.offsetHeight ?? 0;
+      const stickyTop = Math.max(header + 10.4, (visibleHeight + header - readerSize) / 2);
+      const bottomPadding = parseFloat(getComputedStyle(section).paddingBottom) || 0;
+      const release = anchor + inset + margin + section.offsetHeight - bottomPadding - readerSize - stickyTop;
+      const dwell = Math.min(156, visibleHeight * .2);
+      const offsets = steps.map((step) => step.getBoundingClientRect().top);
+      const length = offsets[last] - offsets[0];
+      const end = Math.min(max - 1, release - dwell, anchor + 110 + length * 1.55);
+      const available = end - anchor;
+      if (available < 96 || length <= 0) {
+        geometry = undefined;
+        delete section.dataset.educationReveal;
+        return;
+      }
+      const lead = Math.min(106, available * .39);
+      const start = anchor + lead;
+      const fade = Math.min(16, (end - start) / 5);
+      geometry = { anchor, lead, start, fade, end, nodes: offsets.map((offset) =>
+        start + (offset - offsets[0]) / length * (end - start - fade)) };
+      lastScroll = -1;
+    };
+    const update = () => {
+      frame = 0;
+      if (!active || !geometry || window.scrollY === lastScroll) return;
+      const position = window.scrollY;
+      lastScroll = position;
+      const { anchor, lead, nodes, fade, end } = geometry;
+      // Transformed content elsewhere can move the document's scroll end by a few pixels.
+      const atBottom = position >= end - 24 && position >= root.scrollHeight - root.clientHeight - 2;
+      const y = atBottom ? Math.max(position, end) : position;
+      const title = clamp((y - anchor - lead * .12) / (lead * .47));
+      const symbol = clamp((y - anchor - lead * .38) / (lead * .42));
+      section.style.setProperty('--education-title-out', title);
+      section.style.setProperty('--education-symbol-in', symbol);
+      steps.forEach((step, index) => {
+        const node = nodes[index];
+        step.style.setProperty('--education-node', y >= node ? 1 : 0);
+        step.style.setProperty('--education-entry', clamp((y - node) / fade));
+        if (index < last) {
+          step.style.setProperty('--education-thread', clamp((y - node) / (nodes[index + 1] - node)));
+        }
+      });
+      section.dataset.educationReveal = 'true';
+    };
+    const scroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const resize = () => { measure(); scroll(); };
+    const resizeObserver = new ResizeObserver(resize);
+    const setActive = (enabled) => {
+      if (active === enabled) return;
+      active = enabled;
+      if (active) {
+        measure();
+        update();
+        window.addEventListener('scroll', scroll, { passive: true });
+        resizeObserver.observe(document.body);
+        resizeObserver.observe(timeline);
+      } else {
+        window.removeEventListener('scroll', scroll);
+        resizeObserver.disconnect();
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+    let nearby = false;
+    const intersection = new IntersectionObserver(([entry]) => {
+      nearby = entry.isIntersecting;
+      setActive(nearby && motion.matches);
+    }, { rootMargin: '25% 0px' });
+    const syncMotion = () => {
+      setActive(nearby && motion.matches);
+      if (!motion.matches) delete section.dataset.educationReveal;
+    };
+    intersection.observe(section);
+    motion.addEventListener('change', syncMotion);
+    return () => {
+      intersection.disconnect();
+      motion.removeEventListener('change', syncMotion);
+      setActive(false);
+      delete section.dataset.educationReveal;
+    };
+  }, [list]);
+}
+
 export default function Education() {
+  const timeline = useRef(null);
+  useEducationTrace(timeline);
+
   return (
     <Section id="education" title="Education" tone="alt" story storySymbol="education">
-      <ol className="story-stack education-timeline" role="list" aria-label="Education, most recent first">
+      <ol ref={timeline} className="story-stack education-timeline" role="list" aria-label="Education, most recent first">
         {profile.education.map(({ degree, institution, university }) => {
           return (
             <li key={degree} className="education-timeline__step">
