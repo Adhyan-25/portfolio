@@ -43,6 +43,16 @@
   background: transparent;
   touch-action: pan-y pinch-zoom;
 }
+/* Keep the name usable as a touch surface without disabling page selection. */
+@media (pointer: coarse) {
+  .hero__name-motion { touch-action: pan-y pinch-zoom; }
+  .hero__name-motion,
+  .hero__name-motion :is(h1, .hero__pixel-word, .hero__name-trigger) {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
 .hero__word-layer { position: relative; inline-size: fit-content; max-inline-size: 100%; }
 .hero__name-mask { display: block; }
 .hero__stream-flecks {

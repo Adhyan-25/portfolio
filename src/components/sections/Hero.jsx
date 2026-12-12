@@ -36,6 +36,7 @@ export default function Hero({ introReady }) {
   const { heading, clear, pointerEvents } = usePixelMotion(profile.name);
   const hero = useRef(null);
   const nameMotion = useRef(null);
+  const lastNameTouch = useRef(-Infinity);
 
   useEffect(() => {
     if (!introReady || !hero.current || !nameMotion.current || !('IntersectionObserver' in window)) return undefined;
@@ -87,7 +88,17 @@ export default function Hero({ introReady }) {
     <section ref={hero} id="top" className="hero" aria-labelledby="hero-title" data-enter>
       <div className="container wrap hero__layout">
         <div className="hero__copy">
-          <div ref={nameMotion} className="hero__name-motion" {...pointerEvents}>
+          <div ref={nameMotion} className="hero__name-motion" {...pointerEvents}
+            onTouchStart={() => { lastNameTouch.current = performance.now(); }}
+            onContextMenu={(event) => {
+              const { pointerType, sourceCapabilities } = event.nativeEvent;
+              const touchMenu = pointerType === 'touch' || sourceCapabilities?.firesTouchEvents;
+              // Older Safari sends a MouseEvent without input metadata on long press.
+              const legacyTouchMenu = !pointerType && !sourceCapabilities
+                && performance.now() - lastNameTouch.current < 2000
+                && window.matchMedia('(pointer: coarse)').matches;
+              if (touchMenu || legacyTouchMenu) event.preventDefault();
+            }}>
             <h1 ref={heading} id="hero-title" aria-label={profile.name}>
               <NameWord word={firstName} last={restOfName.length === 0} />
               {restOfName.length > 0 && <NameWord word={restOfName.join(' ')} accent last />}

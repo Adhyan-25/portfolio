@@ -30,6 +30,19 @@ html[data-intro='boot'] #root > :not(.boot) { visibility: hidden; }
   --boot-pixel-deep: #f0c96f;
 }
 
+.boot__cells {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  pointer-events: none;
+}
+.boot__cell {
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--bg);
+  animation: boot-cell-out 360ms steps(3, end) both;
+}
+
 .boot__centre {
   position: absolute;
   inset: 0;
@@ -44,24 +57,18 @@ html[data-intro='boot'] #root > :not(.boot) { visibility: hidden; }
 }
 
 .boot__art { position: relative; width: min(372px, calc(100vw - 3rem)); aspect-ratio: 31 / 20; }
-.boot__sprite {
-  display: block;
-  width: 100%;
-  height: 100%;
-  animation: boot-strip-reveal 900ms steps(7, end) 180ms both;
-}
-.boot__art::after {
-  content: '';
+.boot__pixel {
   position: absolute;
-  left: 15%;
-  top: 28%;
-  width: 0.65%;
+  left: var(--pixel-x);
+  top: var(--pixel-y);
+  width: calc(100% / 31);
   aspect-ratio: 1;
-  background: var(--boot-pixel-bright);
-  box-shadow: 1.55rem -0.45rem var(--boot-pixel-mid), -0.72rem 0.58rem var(--boot-pixel-gold), 0.55rem 0.32rem var(--boot-pixel-mid);
-  animation: boot-flecks 650ms steps(6, end) 220ms both;
-  pointer-events: none;
+  background: var(--pixel-color);
+  animation: boot-pixel-in 750ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--pixel-delay) both;
 }
+.boot__pixel--blink { animation: boot-pixel-in 750ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--pixel-delay), boot-blink 1s steps(1) 2.6s infinite; }
+.boot__pixel--steam { animation: boot-pixel-in 750ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--pixel-delay), boot-steam 1.6s steps(4) 2.6s infinite; }
+
 .boot__readout { display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .boot__bar {
   display: flex;
@@ -79,19 +86,19 @@ html[data-intro='boot'] #root > :not(.boot) { visibility: hidden; }
 .boot__skip { position: absolute; z-index: 30; right: clamp(1rem, 3vw, 2rem); bottom: 1rem; min-height: 2.75rem; padding: 0.4rem 0.8rem; border: 2px solid var(--text); background: var(--surface); color: var(--text); font-size: 0.78rem; font-weight: 800; cursor: pointer; }
 .boot__skip:hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--accent); }
 .boot__skip:active { transform: translate(1px, 1px); box-shadow: none; }
-.boot--exiting::before {
+.boot--exiting::before, .boot--exiting .boot__cells {
   animation: boot-backdrop-out var(--boot-exit) ease both;
 }
 .boot--exiting .boot__readout, .boot--exiting .boot__skip {
   animation: boot-chrome-out var(--boot-exit) ease both;
 }
-.boot--exiting .boot__sprite { animation: none; }
-.boot--exiting .boot__art::after { display: none; }
+.boot--exiting .boot__pixel { animation: none; }
 .boot--exiting .boot__art { animation: boot-chrome-out var(--boot-exit) ease both; }
 .boot--morphing .boot__art {
   animation: boot-logo-handoff var(--boot-exit) cubic-bezier(0.2, 0.75, 0.26, 1) both;
 }
 
+@keyframes boot-cell-out { to { opacity: 0; } }
 @keyframes boot-backdrop-out { 64%, 100% { opacity: 0; } }
 @keyframes boot-chrome-out { 37%, 100% { opacity: 0; } }
 @keyframes boot-logo-handoff {
@@ -99,15 +106,9 @@ html[data-intro='boot'] #root > :not(.boot) { visibility: hidden; }
   76% { transform: translate(var(--boot-dx), var(--boot-dy)) scale(var(--boot-scale)); opacity: 1; animation-timing-function: linear; }
   98%, 100% { transform: translate(var(--boot-dx), var(--boot-dy)) scale(var(--boot-scale)); opacity: 0; }
 }
-@keyframes boot-strip-reveal {
-  from { clip-path: inset(0 0 100% 0); }
-  to { clip-path: inset(0); }
-}
-@keyframes boot-flecks {
-  from { opacity: 0; transform: translate(-1.15rem, -0.45rem); }
-  34% { opacity: 0.8; }
-  to { opacity: 0; transform: translate(2.4rem, 1rem); }
-}
+@keyframes boot-pixel-in { from { transform: translate(var(--pixel-dx), var(--pixel-dy)) scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes boot-blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
+@keyframes boot-steam { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-24px); opacity: 0; } }
 @keyframes boot-typing { to { width: 22ch; } }
 @keyframes boot-caret { 0%,49% { border-right-color: var(--text); } 50%,100% { border-right-color: transparent; } }
 
@@ -123,7 +124,5 @@ html[data-intro='boot'] #root > :not(.boot) { visibility: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .boot__sprite, .boot__art::after { animation: none; }
-  .boot__art::after { display: none; }
-  .boot__type { animation-duration: 0.01ms; animation-delay: 0s; }
+  .boot__cell, .boot__centre, .boot__pixel, .boot__type { animation-duration: 0.01ms; animation-delay: 0s; }
 }

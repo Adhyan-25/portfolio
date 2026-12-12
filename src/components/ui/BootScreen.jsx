@@ -3,20 +3,67 @@ import { config } from '../../config.js';
 
 const { showMs, exitMs, skipMs } = config.boot;
 
-// These filled paths are the same 31 × 20 sprite as the navigation mark.
-function ComputerSprite() {
-  return (
-    <svg className="boot__sprite" viewBox="0 0 31 20" shapeRendering="crispEdges" focusable="false">
-      <path fill="var(--boot-pixel-ink)" d="M2 0h20v14H2z M10 14h4v2h-4z M7 16h10v2H7z M3 18h17v2H3z M24 12h5v6h-5z M29 13h1v1h-1z M30 14h1v2h-1z M29 16h1v1h-1z M23 18h7v1h-7z" />
-      <path fill="var(--boot-pixel-gold)" d="M3 1h18v12H3z M8 16h8v1H8z M25 13h3v1h-3z M25 10h1v1h-1z M26 9h1v1h-1z M27 10h1v1h-1z" />
-      <path fill="var(--boot-pixel-screen)" d="M4 2h16v9H4z M18 12h1v1h-1z" />
-      <path fill="var(--boot-pixel-deep)" d="M6 3h1v1H6z M7 4h1v1H7z M8 5h1v1H8z M7 6h1v1H7z M6 7h1v1H6z" />
-      <path fill="var(--boot-pixel-bright)" d="M11 3h6v1h-6z M16 5h2v1h-2z M15 7h3v1h-3z" />
-      <path fill="var(--boot-pixel-mid)" d="M11 5h4v1h-4z M11 7h3v1h-3z M25 14h1v3h-1z M4 18h1v1H4z M6 18h1v1H6z M8 18h1v1H8z M10 18h1v1h-1z M12 18h1v1h-1z M14 18h1v1h-1z M16 18h1v1h-1z M18 18h1v1h-1z" />
-      <path fill="var(--boot-pixel-ink)" d="M6 9h2v1H6z" />
-    </svg>
-  );
+const palette = {
+  K: 'var(--boot-pixel-ink)', G: 'var(--boot-pixel-gold)', L: 'var(--boot-pixel-bright)', C: 'var(--bg)',
+  S: 'var(--boot-pixel-mid)', W: 'var(--boot-pixel-screen)', D: 'var(--boot-pixel-deep)', B: 'var(--boot-pixel-ink)', T: 'var(--boot-pixel-gold)',
+};
+
+function randomAt(index, salt) {
+  const value = Math.sin((index + 1) * 12.9898 + salt * 78.233) * 43758.5453;
+  return value - Math.floor(value);
 }
+
+function createPixelArt() {
+  const width = 31;
+  const height = 20;
+  const grid = Array.from({ length: height }, () => Array(width).fill('.'));
+  const pixel = (x, y, color) => {
+    if (x >= 0 && x < width && y >= 0 && y < height) grid[y][x] = color;
+  };
+  const rect = (x, y, w, h, color) => {
+    for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) pixel(x + dx, y + dy, color);
+  };
+
+  // A small pixel computer and coffee cup, drawn from the reference's 31 × 20 sprite.
+  rect(2, 0, 20, 14, 'K'); rect(3, 1, 18, 12, 'G'); rect(4, 2, 16, 9, 'W');
+  pixel(6, 3, 'D'); pixel(7, 4, 'D'); pixel(8, 5, 'D'); pixel(7, 6, 'D'); pixel(6, 7, 'D');
+  rect(11, 3, 6, 1, 'L'); rect(11, 5, 4, 1, 'S'); rect(16, 5, 2, 1, 'L');
+  rect(11, 7, 3, 1, 'S'); rect(15, 7, 3, 1, 'L'); rect(6, 9, 2, 1, 'B'); pixel(18, 12, 'W');
+  rect(10, 14, 4, 2, 'K'); rect(7, 16, 10, 2, 'K'); rect(8, 16, 8, 1, 'G');
+  rect(3, 18, 17, 2, 'K');
+  for (let x = 4; x < 19; x += 2) pixel(x, 18, 'S');
+  rect(24, 12, 5, 6, 'K'); rect(25, 13, 3, 1, 'G'); rect(25, 14, 1, 3, 'S');
+  pixel(29, 13, 'K'); pixel(30, 14, 'K'); pixel(30, 15, 'K'); pixel(29, 16, 'K'); rect(23, 18, 7, 1, 'K');
+  pixel(25, 10, 'T'); pixel(26, 9, 'T'); pixel(27, 10, 'T');
+
+  const art = [];
+  let index = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const color = grid[y][x];
+      if (color === '.') continue;
+      const angle = randomAt(index, 1) * Math.PI * 2;
+      const distance = 520 + randomAt(index, 2) * 420;
+      const delay = (0.2 + randomAt(index, 3) * 1.9).toFixed(2);
+      const steam = color === 'T';
+      const blink = color === 'B';
+      art.push({
+        key: index,
+        color: palette[color],
+        left: `${(x / width) * 100}%`,
+        top: `${(y / height) * 100}%`,
+        delay: steam || blink ? `${delay}s, 2.6s` : `${delay}s`,
+        className: `boot__pixel${steam ? ' boot__pixel--steam' : ''}${blink ? ' boot__pixel--blink' : ''}`,
+        dx: `${Math.round(Math.cos(angle) * distance)}px`,
+        dy: `${Math.round(Math.sin(angle) * distance)}px`,
+      });
+      index++;
+    }
+  }
+  return art;
+}
+
+const pixelArt = createPixelArt();
 const blockCount = 24;
 const barBlocks = Array.from({ length: blockCount }, (_, index) => index);
 
@@ -59,6 +106,12 @@ function BootProgress({ exit, onComplete }) {
   );
 }
 
+function getGrid() {
+  const columns = Math.max(4, Math.round(window.innerWidth / 90));
+  const rows = Math.max(4, Math.round(window.innerHeight / (window.innerWidth / columns)));
+  return { columns, rows };
+}
+
 export function shouldSkipBoot() {
   const isRefresh = performance.getEntriesByType('navigation')[0]?.type === 'reload';
   return (!isRefresh && (window.location.pathname !== '/' || Boolean(window.location.hash)))
@@ -67,6 +120,7 @@ export function shouldSkipBoot() {
 
 export default function BootScreen({ onReveal, onDone }) {
   const [exit, setExit] = useState(null);
+  const [grid, setGrid] = useState(getGrid);
   const art = useRef(null);
   const doneRef = useRef(false);
 
@@ -116,18 +170,40 @@ export default function BootScreen({ onReveal, onDone }) {
   }, [exit, onDone]);
 
   useEffect(() => {
+    const updateGrid = () => setGrid(getGrid());
+    window.addEventListener('resize', updateGrid, { passive: true });
     const skip = () => finish(true);
     window.addEventListener('keydown', skip);
     return () => {
+      window.removeEventListener('resize', updateGrid);
       window.removeEventListener('keydown', skip);
     };
   }, [finish]);
 
+  const cells = Array.from({ length: grid.columns * grid.rows }, (_, index) => {
+    const delay = ((0.77 + randomAt(index, 5) * 0.18) * showMs / 1000).toFixed(2);
+    return <span className="boot__cell" key={index} style={{ animationDelay: `${delay}s` }} />;
+  });
+
   return (
     <div className={`boot${exit ? ' boot--exiting' : ''}${exit?.mark ? ' boot--morphing' : ''}`} style={exit?.style} role="status" aria-label="Loading portfolio">
+      <div
+        className="boot__cells"
+        aria-hidden="true"
+        style={{ gridTemplateColumns: `repeat(${grid.columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))` }}
+      >
+        {cells}
+      </div>
+
       <div className="boot__centre">
         <div className="boot__art" ref={art} aria-hidden="true">
-          <ComputerSprite />
+          {pixelArt.map((point) => (
+            <span
+              className={point.className}
+              key={point.key}
+              style={{ '--pixel-color': point.color, '--pixel-x': point.left, '--pixel-y': point.top, '--pixel-delay': point.delay, '--pixel-dx': point.dx, '--pixel-dy': point.dy }}
+            />
+          ))}
         </div>
         <BootProgress exit={exit} onComplete={finish} />
       </div>
