@@ -29,9 +29,7 @@ export function useEditorialRevealFallback(route) {
       if (title) targets.set(phone ? title : section, title);
     });
     const hero = document.querySelector('.home-story .hero__layout');
-    const footer = document.querySelector('.site-footer__inner');
     if (hero) targets.set(hero, hero);
-    if (footer) targets.set(footer, footer);
     const isProject = route !== 'home';
     let observers = [];
     let additions;
@@ -69,15 +67,14 @@ export function useEditorialRevealFallback(route) {
       const titleObserver = new IntersectionObserver(update, { rootMargin: [-(header + 1.5 * rem), 0, -titleInset, 0].map((value) => value + 'px').join(' ') });
       const proseInset = Math.min(12 * rem, Math.max(5 * rem, window.innerHeight * 0.23));
       const proseObserver = new IntersectionObserver(update, { rootMargin: [-(header + 2 * rem), 0, -proseInset, 0].map((value) => value + 'px').join(' ') });
-      const footerObserver = new IntersectionObserver(update);
-      observers = [mainObserver, titleObserver, proseObserver, footerObserver];
+      observers = [mainObserver, titleObserver, proseObserver];
       targets.forEach((reveal, target) => {
         reveal.dataset.editorialReveal = '';
         if (reveal.matches(sectionText)) reveal.dataset.editorialText = '';
         const isTitle = reveal.matches(chapterTitle);
         if (isTitle) reveal.dataset.editorialTitle = '';
         if (isProject && reveal.matches(projectLead + ', ' + projectEditorial)) reveal.dataset.editorialCinematic = '';
-        (target === footer ? footerObserver : isTitle ? titleObserver : reveal.matches('#about .prose') ? proseObserver : mainObserver).observe(target);
+        (isTitle ? titleObserver : reveal.matches('#about .prose') ? proseObserver : mainObserver).observe(target);
       });
       if (isProject) {
         const observeProject = () => {

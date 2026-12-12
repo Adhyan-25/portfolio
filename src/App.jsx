@@ -65,7 +65,7 @@ export default function App() {
     }
   }, []);
   const closeTerminal = useCallback(() => terminalDialog.current?.close(), []);
-  const performAction = useSiteActions({ openTerminal, closeTerminal });
+  const performAction = useSiteActions(closeTerminal);
   useGlobalShortcuts(openTerminal);
   useCursorMotion();
   useEditorialRevealFallback(projectSlug ?? 'home');

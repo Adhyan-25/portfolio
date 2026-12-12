@@ -111,13 +111,13 @@
     scale: 1.08;
   }
   .home-story .hero__role { transform-origin: left center; }
-  :where(body:has(.hero)) :is(.brand > span:last-child, .header-tool--terminal > span, .nav-desktop a, .mobile-menu a, .site-footer a,
+  :where(body:has(.hero)) :is(.brand > span:last-child, .header-tool--terminal > span, .nav-desktop a, .mobile-menu a,
     .hero__actions .btn, .hero-projects__picker button, .contact__email, .contact__social a) {
     transform-origin: center;
     transition: scale 160ms cubic-bezier(0.2, 0.8, 0.2, 1), color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   }
   :where(body:has(.hero)) :is(.brand, .header-tool--terminal):is(:hover, :focus-visible) > span:last-child,
-  :where(body:has(.hero)) :is(.nav-desktop a, .mobile-menu a, .site-footer a, .hero__actions .btn,
+  :where(body:has(.hero)) :is(.nav-desktop a, .mobile-menu a, .hero__actions .btn,
     .hero-projects__picker button, .contact__email, .contact__social a):is(:hover, :focus-visible):not(:active) {
     scale: 1.08;
   }

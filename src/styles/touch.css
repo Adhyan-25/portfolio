@@ -17,8 +17,7 @@
     min-height: 2.75rem;
   }
 
-  .t-hint,
-  .site-footer__hint {
+  .t-hint {
     display: none;
   }
 }
