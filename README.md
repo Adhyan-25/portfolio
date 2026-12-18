@@ -55,7 +55,7 @@ In `src/data/skills.js`, add an item to a skill group or add a new group. Intere
 
 ## Social share card
 
-The live share card is the 1200×630 green JPEG at `public/social-preview-green-v12.jpg`. Open Graph and X use the same asset. Use a new filename when updating the design so old image caches cannot reuse the replacement URL. The retired pixel-card generator outputs to a temporary file by default.
+The live share card is the 1200×630 illustrated PNG at `public/social-preview-projects-v13.png`. Open Graph and X use the same asset. Use a new filename when updating the design so old image caches cannot reuse the replacement URL. The retired pixel-card generator outputs to a temporary file by default.
 
 ## Terminal commands
 

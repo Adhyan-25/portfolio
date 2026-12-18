@@ -1,7 +1,15 @@
 {
   "routes": [
-    { "src": "^/(?:social-preview\\.png|social-preview-textured\\.jpg)$", "status": 410 },
-    { "handle": "filesystem" },
-    { "src": "^/(.*)$", "dest": "/" }
+    {
+      "src": "^/(?:social-preview\\.png|social-preview-textured\\.jpg|social-preview-green-v12\\.jpg)$",
+      "status": 410
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "^/(.*)$",
+      "dest": "/"
+    }
   ]
 }
