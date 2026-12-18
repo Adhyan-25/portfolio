@@ -2,8 +2,7 @@
 param([string]$OutputPath)
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path $PSScriptRoot -Parent
-if (!$OutputPath) { $OutputPath = Join-Path $root 'public/social-preview.png' }
+if (!$OutputPath) { $OutputPath = Join-Path ([IO.Path]::GetTempPath()) 'portfolio-pixel-preview.png' }
 $edge = Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Microsoft/Edge/Application/msedge.exe'
 if (!(Test-Path -LiteralPath $edge -PathType Leaf)) { throw 'Microsoft Edge is required to render the social card.' }
 $page = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'social-preview.html')).ProviderPath

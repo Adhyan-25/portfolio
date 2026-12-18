@@ -55,11 +55,7 @@ In `src/data/skills.js`, add an item to a skill group or add a new group. Intere
 
 ## Social share card
 
-The checked-in `public/social-preview.png` is the 1200×630 share image. Its template is `scripts/social-preview.html`; the artwork lives in `scripts/social-projects-background.webp`. On Windows with Microsoft Edge installed, regenerate the image from the repository root:
-
-```powershell
-pwsh -File scripts/generate-social-preview.ps1
-```
+The live share card is the 1200×630 green JPEG at `public/social-preview-green-v12.jpg`. Open Graph and X use the same asset. Use a new filename when updating the design so old image caches cannot reuse the replacement URL. The retired pixel-card generator outputs to a temporary file by default.
 
 ## Terminal commands
 

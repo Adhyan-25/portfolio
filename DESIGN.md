@@ -117,7 +117,7 @@ The hero and Selected Work use standalone Mac-style windows with no surrounding 
 ### Asset sources
 
 - The WebP covers capture the deployed interfaces for [Halo](https://halo-adhyan-25.vercel.app), [APIGuard](https://apiguard-adhyan-25.vercel.app/?theme=light), [MagicMarket](https://magicmarket-app.vercel.app), and [GuideHub](https://guidehub-app.vercel.app). The demo links and cover descriptions are also recorded in [the project data](src/data/projects.js).
-- The 1200 × 630 [social preview](public/social-preview.png) uses the light-theme homepage and the GuideHub screenshot.
+- The 1200 × 630 [social preview](public/social-preview-green-v12.jpg) uses the minimal green design with the name and Software Developer title.
 - Manrope is [self-hosted](public/fonts/manrope.woff2) under the [SIL Open Font License](public/fonts/OFL-Manrope.txt).
 
 ## Colors
