@@ -132,10 +132,12 @@
 
   :is(html[data-intro='reveal'], html[data-intro='ready']) .hero__role { animation: hero-role-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 380ms both; }
   :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects { animation: hero-role-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 510ms both; }
-  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button:nth-child(1) { animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both; }
-  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button:nth-child(2) { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms both; }
-  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button:nth-child(3) { animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 290ms both; }
-  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button:nth-child(4) { animation: inB 950ms cubic-bezier(0.2, 0.8, 0.2, 1) 360ms both; }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button {
+    animation: inT 950ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(150ms + 70ms * var(--preview-index)) both;
+  }
+  :is(html[data-intro='reveal'], html[data-intro='ready']) .hero-projects__picker button:nth-child(even) {
+    animation-name: inB;
+  }
 }
 /* Avoid moving the offscreen brand label sideways on touch widths. */
 @media (max-width: 53rem) and (prefers-reduced-motion: no-preference) {

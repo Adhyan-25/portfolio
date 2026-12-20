@@ -4,12 +4,13 @@ The portfolio of Adhyan Negi, Software Developer, built with React 18, Vite 5, C
 
 ## Install and run
 
-Requires Node.js 18 or newer.
+Use Node.js 20 or newer with npm.
 
 ```bash
-npm install
+npm ci
 npm run dev
-npm run build    # build the production site into dist/
+npm test         # validate project content and run the regression tests
+npm run build    # run the checks and build the production site into dist/
 npm run preview  # serve the production build locally
 ```
 
@@ -20,15 +21,18 @@ Open the URL Vite prints (usually http://localhost:5173).
 | To change | Edit |
 | --- | --- |
 | Name, role, About, education, or contact details | `src/data/profile.js` |
-| Projects, skills, or interests | `src/data/projects.js`, `src/data/skills.js`, or `src/data/interests.js` |
-| Section links and the homepage chapter rail | `src/data/sections.js` and `src/components/sections/HomeStoryNav.jsx` |
+| One project’s description, cover, links or features | `src/data/projects/<slug>.js` |
+| Project order | `src/data/projects.js` |
+| Skills or interests | `src/data/skills.js` or `src/data/interests.js` |
+| Section links and header navigation | `src/data/sections.js` and `src/components/layout/Navigation.jsx` |
 | Terminal typing speed | `src/config.js` |
-| Terminal actions | `src/utils/commands.js`; shared actions go in `src/hooks/useSiteActions.js` |
+| Terminal help, shortcuts and command output | `src/utils/terminal/catalog.js` and `src/utils/terminal/responses.js` |
+| Terminal dispatch and navigation | `src/utils/commands.js` and `src/hooks/useSiteActions.js` |
 | Styles and colors | `src/styles/index.css` and `src/styles/tokens.css` |
 
 ### Add or replace a project
 
-Edit the `projects` array in `src/data/projects.js`. You don't need to add a route or edit a carousel component for an ordinary project.
+For an existing project, edit its file in [src/data/projects](src/data/projects). To add a project, copy [halodive.js](src/data/projects/halodive.js), rename it to match the new slug, then import it in [projects.js](src/data/projects.js) and place it in the `projects` array. The homepage, case study route and terminal all read this list.
 
 1. **Add an entry or update the existing one.** Include a unique lowercase, hyphenated `slug`, `title`, `description`, and a `technologies` array. A `subtitle`, `status`, and `categories` can add context. Keep the existing slug when refreshing the same project: it is part of its public `/projects/<slug>` URL and terminal command. Renaming a slug changes the URL; the old case URL is not redirected automatically.
 2. **Set placement.** `featured: true` with non-empty `coverAlt` puts the entry in both the hero previews and the Highlights notebook. Other entries appear under More projects. Array order controls the sequence within each group. If replacing a featured slot, update the old entry in place or demote it and put the new entry in the intended position. Set `initialPreview: true` on at most one featured entry to choose the opening hero slide; if none is marked, it opens on the first featured cover. Optional `notebookMotif` selects existing embroidery (`halo`, `knight`, `market`, or `guide`). Leave it out when there is no matching artwork.
@@ -39,7 +43,16 @@ Edit the `projects` array in `src/data/projects.js`. You don't need to add a rou
 
 **Design exceptions:** The available notebook motifs, project-specific preview tints, and social share image are existing artwork, not automatically regenerated from project data. Change these only when the design needs to change; normal additions still use the shared layout.
 
-Before publishing, run `node scripts/check-projects.mjs` to validate project data and locate missing cover files. Then run `npm run build` and check the homepage, More projects, and the direct case URL locally. Check the title and cover at phone and desktop widths; if you provided demo or repo links, verify the actual destination and that any stated preview limitations are accurate.
+Run `npm run build` to check project data, local covers and tests. Run `npm run preview` to check the homepage, More projects and the direct case URL at phone and desktop widths. The checks validate URL syntax. Open external links to verify their destinations.
+
+### Where the UI lives
+
+- [App.jsx](src/App.jsx) chooses the homepage or a project page. [urls.js](src/utils/urls.js) builds and parses project paths.
+- [FeaturedProjects.jsx](src/components/projects/FeaturedProjects.jsx) chooses a layout. The [highlights folder](src/components/projects/highlights) separates the desktop and mobile notebooks, page turns, artwork, preview window and archive. Their styles are in [styles/highlights](src/styles/highlights) and [project-story.css](src/styles/project-story.css).
+- [ProjectPage.jsx](src/components/projects/ProjectPage.jsx) lays out the case study. [ProjectDetail.jsx](src/components/projects/ProjectDetail.jsx) renders its features and optional sections.
+- [Skills animation](src/components/sections/skills) starts in `useSkillsCircuit.js`. It measures the layout on resize, computes visible cards in `circuitFrame.js` and updates CSS properties in `paintCircuit.js`.
+- [BootScreen.jsx](src/components/ui/BootScreen.jsx) handles intro timing and skipping. Its [boot folder](src/components/ui/boot) contains the progress bar and pixel artwork.
+- [Tests](tests) use Node’s built-in test runner. Run a single file with `node --test tests/projects.test.js`.
 
 ### Add skills or interests
 
@@ -49,7 +62,7 @@ In `src/data/skills.js`, add an item to a skill group or add a new group. Intere
 
 - The hero combines a pixel-lettered name with a project slideshow. Mac-style windows show the full screenshots, and choosing a named project pins it instead of continuing automatic playback.
 - Selected Work pairs its chapters with a sticky preview on larger screens and inline windows on smaller screens or with reduced motion. Skills and Education use cards that reveal as you scroll.
-- The six-chapter reading rail highlights the current section. The header menu provides navigation on phones.
+- The header highlights the current section and opens a menu on phones.
 - The terminal is a separate dialog: use the header Terminal button or press `/` when not typing in a field.
 - The pixel-computer intro plays on a fresh homepage visit and on a true reload. Refreshing the homepage or a case study returns to the top of the homepage. Use **Skip intro** to bypass the animation. Reduced motion skips the intro and disables slideshow autoplay.
 

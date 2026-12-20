@@ -1,0 +1,106 @@
+/* The symbol is a static shape, revealed as a group on the existing chapter timeline. */
+.section-story-symbol { display: none; }
+
+@media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry 0% entry 100%)) {
+    .section--story .section__title--symbol {
+      min-block-size: 2.1em;
+    }
+    .home-story .section__title--symbol::after,
+    .section__title--symbol .pixel-heading-word {
+      animation: story-pixel-word-out 1s linear both;
+      animation-timeline: --story-chapter;
+      animation-range: entry 43% entry 66%;
+    }
+    .section__title--symbol .section-story-symbol {
+      position: absolute;
+      inset: 0 auto auto 0;
+      display: grid;
+      justify-items: center;
+      inline-size: min(2.2em, 100%);
+      gap: 0.5rem;
+      color: var(--accent);
+      pointer-events: none;
+      animation: story-pixel-symbol-in 1s linear both;
+      animation-timeline: --story-chapter;
+      animation-range: entry 43% entry 66%;
+    }
+    .section-story-symbol svg {
+      inline-size: 100%;
+      block-size: 1.48em;
+      overflow: visible;
+      display: block;
+      fill: currentColor;
+
+    }
+    .section-story-symbol > span {
+      color: var(--accent);
+      font-size: clamp(0.9rem, 1.45vw, 1.15rem);
+      font-weight: 800;
+      letter-spacing: normal;
+      line-height: 1.35;
+      text-align: center;
+    }
+    .section-story-symbol__art {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: story-pixel-icon-in 1s linear both;
+      animation-timeline: --story-chapter;
+      animation-range: entry 43% entry 66%;
+    }
+    .section-story-symbol > span {
+      animation: story-pixel-icon-in 1s linear both;
+      animation-timeline: --story-chapter;
+      animation-range: entry 43% entry 66%;
+    }
+    .section-story-symbol__half {
+      animation: story-pixel-half-in 1s linear both;
+      animation-timeline: --story-chapter;
+      animation-range: entry 43% entry 66%;
+    }
+    .section-story-symbol__half--top { --symbol-half-offset: -2px; }
+    .section-story-symbol__half--bottom { --symbol-half-offset: 2px; }
+    .section-story-symbol__brush {
+      pointer-events: visible;
+      visibility: hidden;
+      animation: story-pixel-brush-ready 1s steps(1, end) both;
+      animation-timeline: --story-chapter;
+      animation-range: entry 43% entry 66%;
+    }
+    .section-story-symbol__flecks {
+      opacity: 0;
+      transform-box: view-box;
+      transform-origin: center;
+      animation: story-pixel-flecks 1s linear both;
+      animation-timeline: --story-chapter;
+      animation-range: entry 43% entry 66%;
+    }
+  }
+}
+
+@keyframes story-pixel-word-out {
+  0%, 14% { opacity: 1; translate: 0 0; }
+  48%, 100% { opacity: 0; translate: 0 -0.08em; }
+}
+@keyframes story-pixel-symbol-in {
+  0%, 12% { opacity: 0; }
+  42%, 100% { opacity: 1; }
+}
+@keyframes story-pixel-icon-in {
+  0%, 40% { opacity: 0; transform: translateY(0.12em) scale(0.9); }
+  84%, 100% { opacity: 1; transform: none; }
+}
+@keyframes story-pixel-flecks {
+  0%, 100% { opacity: 0; transform: scale(1.05); }
+  38% { opacity: 0.65; transform: scale(1.12); }
+  72% { opacity: 0.15; transform: scale(0.97); }
+}
+
+@keyframes story-pixel-half-in {
+  0%, 36% { translate: 0 var(--symbol-half-offset); }
+  90%, 100% { translate: 0 0; }
+}
+@keyframes story-pixel-brush-ready {
+  0%, 99% { visibility: hidden; }
+  100% { visibility: visible; }
+}

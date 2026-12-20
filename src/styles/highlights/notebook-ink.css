@@ -1,0 +1,30 @@
+/* Draw on the actual visible face, including while it turns. */
+.work-story__notebook-ink { display: none; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .work-story:not([data-scene-offstage='true']) .work-story__notebook :is(
+    .work-story__notebook-cover-front, .work-story__notebook-cover-back,
+    .work-story__notebook-front, .work-story__notebook-back
+  ) {
+    pointer-events: auto;
+    --notebook-hover-ink: #75522f;
+  }
+  .work-story__notebook :is(.work-story__notebook-cover-front, .work-story__notebook-cover-back) { position: relative; }
+  .work-story__notebook :is(
+    .work-story__notebook-cover-front, .work-story__notebook-cover-back,
+    .work-story__notebook-front, .work-story__notebook-back
+  ) > * { pointer-events: none; }
+  :root[data-theme='dark'] .work-story__notebook {
+    --notebook-dark-hover-ink: #e8c99e;
+  }
+  .work-story__notebook-ink {
+    display: block;
+    position: absolute;
+    inset: 1px;
+    inline-size: calc(100% - 2px);
+    block-size: calc(100% - 2px);
+    border-radius: 0.2rem 0.65rem 0.5rem 0.2rem;
+    z-index: 4;
+    pointer-events: none;
+  }
+}

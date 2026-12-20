@@ -1,0 +1,107 @@
+/* On desktop, one closed cover introduces the same pinned work scene. */
+@media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .work-story__intro-runway { block-size: 115svh; }
+
+  .work-story[data-sticky='true'] .work-story__reel {
+    translate: var(--notebook-intro-shift, 0px) 0;
+  }
+  .work-story[data-intro-phase] .work-story__stage {
+    opacity: var(--notebook-preview-arrival, 0);
+  }
+  .work-story[data-scene-offstage='true'] :is(.work-story__reel, .work-story__stage) {
+    visibility: hidden;
+  }
+  .work-story[data-scene-offstage='true'] :is(.work-story__reel-links a, .work-story__link) {
+    pointer-events: none;
+  }
+  .work-story[data-intro-phase='closed'] .work-story__stage,
+  .work-story[data-intro-phase='closed'] .work-story__reel-links {
+    visibility: hidden;
+  }
+  .work-story[data-intro-phase='opening'] :is(.work-story__reel-links a, .work-story__link) {
+    pointer-events: none;
+  }
+  .work-story[data-intro-phase='opening'] .work-story__reel-links {
+    opacity: var(--notebook-preview-arrival, 0);
+  }
+
+  .work-story__notebook-cover {
+    --notebook-cover-ink: #34271b;
+    --notebook-cover-board: #c5a978;
+    --notebook-cover-edge: #806239;
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: 3;
+    display: grid;
+    transform: rotateY(var(--notebook-intro-angle, 0deg));
+    transform-origin: left center;
+    transform-style: preserve-3d;
+  }
+  :root[data-theme='dark'] .work-story__notebook-cover {
+    --notebook-cover-ink: var(--dark-notebook-stitch);
+    --notebook-cover-board: var(--dark-notebook-cover);
+    --notebook-cover-edge: var(--dark-notebook-edge);
+  }
+  .work-story[data-intro-phase='open'] .work-story__notebook-cover { visibility: hidden; }
+
+  .work-story__notebook :is(.work-story__notebook-cover-front, .work-story__notebook-cover-back) {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    border: 1px solid var(--notebook-cover-edge);
+    border-radius: 0.23rem 0.74rem 0.58rem 0.23rem;
+    background:
+      linear-gradient(to right, rgb(49 31 16 / 24%), transparent 8% calc(100% - 1px), rgb(255 244 210 / 30%)),
+      repeating-linear-gradient(0deg, transparent 0 3px, rgb(52 35 20 / 4%) 3px 4px),
+      var(--notebook-cover-board);
+    backface-visibility: hidden;
+  }
+  .work-story__notebook-cover-front {
+    color: var(--notebook-cover-ink);
+    padding: clamp(1.2rem, 4vw, 2.2rem);
+    padding-inline-start: clamp(1.8rem, 4.8vw, 2.8rem);
+  }
+  .work-story__notebook-cover-front::before {
+    content: '';
+    position: absolute;
+    inset: 0.67rem 0.63rem 0.67rem 0.94rem;
+    border: 1px solid color-mix(in srgb, var(--notebook-cover-edge) 62%, transparent);
+    border-radius: 0.13rem 0.43rem 0.37rem 0.13rem;
+    pointer-events: none;
+  }
+  .work-story__notebook-cover-back { transform: rotateY(180deg); }
+
+  .work-story__notebook-embroidery {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .work-story__notebook-stitch {
+    position: absolute;
+    display: block;
+    inline-size: min(25%, 8rem);
+    color: color-mix(in srgb, var(--notebook-cover-ink) 67%, var(--notebook-cover-board));
+    filter:
+      drop-shadow(0 0.65px 0 color-mix(in srgb, var(--notebook-cover-ink) 42%, transparent))
+      drop-shadow(0 -0.55px 0 color-mix(in srgb, var(--notebook-cover-board) 72%, #fff));
+  }
+  .work-story__notebook-stitch > svg { display: block; inline-size: 100%; block-size: auto; }
+  .work-story__notebook-stitch--halo,
+  .work-story__notebook-stitch--guide { inset-block-start: 9%; }
+  .work-story__notebook-stitch--knight,
+  .work-story__notebook-stitch--market { inset-block-end: 9%; }
+  .work-story__notebook-stitch--halo,
+  .work-story__notebook-stitch--knight { inset-inline-start: 10%; }
+  .work-story__notebook-stitch--guide,
+  .work-story__notebook-stitch--market { inset-inline-end: 8%; }
+
+  .work-story__notebook-cover-front .work-story__notebook-cover-title {
+    justify-content: center;
+    row-gap: 0.2em;
+    max-width: 100%;
+    font-size: clamp(1.6rem, 2.85vw, 2.6rem);
+    line-height: 1;
+    text-align: center;
+  }
+}

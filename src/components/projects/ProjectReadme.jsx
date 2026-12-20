@@ -22,7 +22,7 @@ function readmeCaptions() {
         const [open, caption, close] = children.slice(index, index + 3);
         if (open.type === 'html' && open.value.trim() === '<sub>' && caption.type === 'text'
           && close.type === 'html' && close.value.trim() === '</sub>') {
-          // Render only exact, plain-text captions; leave all other HTML escaped.
+          // Preserve plain-text captions before raw GitHub HTML is skipped.
           children.splice(index, 3, {
             type: 'emphasis',
             data: { hName: 'small', hProperties: { className: ['project-readme__caption'] } },
@@ -122,7 +122,7 @@ export default function ProjectReadme({ project }) {
         )}
         {readme.status === 'missing' && <p className="dim">This project does not have a linked repository README.</p>}
         {readme.status === 'ready' && (
-          <ReactMarkdown remarkPlugins={[remarkGfm, readmeCaptions]} components={markdownComponents(project.links?.repo)}>
+          <ReactMarkdown skipHtml remarkPlugins={[remarkGfm, readmeCaptions]} components={markdownComponents(project.links?.repo)}>
             {readme.content}
           </ReactMarkdown>
         )}

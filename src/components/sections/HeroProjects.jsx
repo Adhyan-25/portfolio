@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { featuredPreviewProjects as previews, initialPreviewProject } from '../../data/projects.js';
 import BrowserPreview from '../projects/BrowserPreview.jsx';
 import ProjectCover from '../projects/ProjectCover.jsx';
+import { projectUrl } from '../../utils/urls.js';
 
 const intervalMs = 1500;
 const hoverIntentMs = 380;
@@ -119,6 +120,7 @@ export default function HeroProjects({ introReady }) {
           {previews.map((item, index) => (
             <button
               key={item.slug}
+              style={{ '--preview-index': index }}
               type="button"
               aria-pressed={selected === index}
               aria-controls="hero-project-preview"
@@ -137,7 +139,7 @@ export default function HeroProjects({ introReady }) {
       <div id="hero-project-preview" aria-live="off">
         <a
           className="hero-projects__link"
-          href={`/projects/${project.slug}`}
+          href={projectUrl(project.slug)}
           aria-label={`Explore ${project.title}`}
         >
           <div className="hero-projects__stage" data-project={project.slug} data-transition={previous !== null}>

@@ -7,6 +7,7 @@ import { useEditorialRevealFallback } from './hooks/useEditorialRevealFallback.j
 import { useSiteActions } from './hooks/useSiteActions.js';
 import { cleanSectionHash, clearPendingSection, portfolioSection, readInitialSection, scrollToPortfolioSection, visitHomeSection } from './utils/sectionNavigation.js';
 import { projects } from './data/projects.js';
+import { projectSlugFromPath } from './utils/urls.js';
 import { profile } from './data/profile.js';
 
 import Navigation from './components/layout/Navigation.jsx';
@@ -27,16 +28,6 @@ function isTerminalBackdrop(event) {
   if (event.target !== event.currentTarget) return false;
   const { left, top, right, bottom } = event.currentTarget.getBoundingClientRect();
   return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
-}
-
-function projectSlugFromPath(pathname) {
-  const match = pathname.match(/^\/projects\/([^/]+)\/?$/);
-  if (!match) return null;
-  try {
-    return decodeURIComponent(match[1]);
-  } catch {
-    return match[1];
-  }
 }
 
 export default function App() {

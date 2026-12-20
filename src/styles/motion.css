@@ -13,7 +13,6 @@
 .home-story .section:not(.section--story) .section__title { align-self: start; }
 
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
   ::view-transition-old(root) { animation: page-out 340ms ease both; }
   ::view-transition-new(root) { animation: page-in 430ms cubic-bezier(0.22, 0.75, 0.28, 1) both; mix-blend-mode: normal; }
   ::view-transition { pointer-events: none; }
@@ -135,96 +134,6 @@
     }
   }
 }
-
-@keyframes page-out { to { opacity: 0.38; translate: 0 -0.45rem; } }
-@keyframes page-in {
-  from { clip-path: inset(0 0 100%); }
-  to { clip-path: inset(0); }
-}
-@keyframes surface-in {
-  from { opacity: 0.5; transform: translateY(0.48rem); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes backdrop-in { from { opacity: 0; } }
-@keyframes work-reveal {
-  from { clip-path: inset(0 0 13% 0); opacity: 0.56; }
-  to { clip-path: inset(0); opacity: 1; }
-}
-@keyframes cover-drift {
-  from { translate: 0 0.5rem; }
-  to { translate: 0 -0.5rem; }
-}
-@keyframes editorial-reveal {
-  0% { opacity: var(--editorial-edge-opacity, 0.12); translate: 0 1.5rem; }
-  22%, 78% { opacity: 1; translate: 0 0; }
-  100% { opacity: var(--editorial-edge-opacity, 0.12); translate: 0 -1.5rem; }
-}
-/* Keep a full-opacity reading plateau instead of fading while the text is read. */
-@keyframes editorial-text-reveal {
-  0% {
-    opacity: var(--section-reveal-edge, 0.04);
-    translate: 0 var(--section-reveal-lift, 2.75rem);
-    animation-timing-function: cubic-bezier(0.21, 0.73, 0.29, 1);
-  }
-  14% { opacity: 1; translate: 0 0; }
-  86% { opacity: 1; translate: 0 0; animation-timing-function: cubic-bezier(0.7, 0, 0.79, 0.27); }
-  100% {
-    opacity: var(--section-reveal-edge, 0.04);
-    translate: 0 calc(-1 * var(--section-reveal-lift, 2.75rem));
-  }
-}
-@keyframes home-intro-departure {
-  from { opacity: 1; translate: 0 0; }
-  to { opacity: var(--editorial-edge-opacity, 0.18); translate: 0 -1.25rem; }
-}
-@keyframes chapter-title-reveal {
-  0% { opacity: 0; translate: 0 var(--chapter-title-lift, 4rem); animation-timing-function: cubic-bezier(0.32, 0.1, 0.32, 1); }
-  24% { opacity: 1; translate: 0 0; }
-  82% { opacity: 1; translate: 0 0; animation-timing-function: cubic-bezier(0.62, 0, 0.78, 0.6); }
-  100% { opacity: 0; translate: 0 calc(-1 * var(--chapter-title-lift, 4rem)); }
-}
-/* The new layer settles into the reading plane, then moves away at departure. */
-@keyframes chapter-title-depth {
-  0% { scale: var(--chapter-zoom, 1.16); animation-timing-function: cubic-bezier(0.32, 0.1, 0.32, 1); }
-  24%, 82% { scale: 1; }
-  100% { scale: 0.88; }
-}
-@keyframes story-title-depth {
-  0% { scale: 1.06; }
-  9%, 91% { scale: 1; }
-  100% { scale: 0.88; }
-}
-@keyframes chapter-scene-depth {
-  0% { background-size: 120% 120%; }
-  50% { background-size: 110% 110%; }
-  100% { background-size: 100% 100%; }
-}
-@keyframes story-heading-reveal {
-  0% {
-    opacity: 0;
-    translate: 0 var(--chapter-title-lift, 4rem);
-    animation-timing-function: cubic-bezier(0.21, 0.73, 0.29, 1);
-  }
-  9%, 91% { opacity: 1; translate: 0 0; }
-  100% {
-    opacity: 0;
-    translate: 0 calc(-1 * var(--chapter-title-lift, 4rem));
-  }
-}
-@keyframes cinematic-lead-exit {
-  from { opacity: 1; translate: 0 0; scale: 1; }
-  to { opacity: 0.06; translate: 0 -2rem; scale: 0.94; }
-}
-@keyframes cinematic-reading-beat {
-  0% { opacity: 0.08; translate: 0 2rem; transform: scale(var(--cinematic-beat-zoom, 1.035)); animation-timing-function: ease-out; }
-  21%, 83% { opacity: 1; translate: 0 0; transform: scale(1); }
-  100% { opacity: 0.08; translate: 0 -2rem; transform: scale(0.94); }
-}
-@keyframes home-contact-arrival {
-  from { opacity: var(--section-reveal-edge, 0.04); translate: 0 var(--section-reveal-lift, 2.75rem); }
-  to { opacity: 1; translate: 0 0; }
-}
-@keyframes line-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 @media (min-width: 53.01rem) {
   .home-story .section--story .section-title-text { --chapter-zoom: 1.06; }

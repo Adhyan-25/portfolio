@@ -1,0 +1,81 @@
+/* autocomplete demo */
+.demo {
+  margin-top: 2rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+}
+
+.demo__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.7rem;
+}
+
+.demo__title {
+  font-size: 1.05rem;
+}
+
+.demo__label {
+  display: block;
+  margin: 1rem 0 0.35rem;
+  font-size: 0.85rem;
+  color: var(--green-bright);
+}
+
+.demo__box {
+  position: relative;
+  max-width: 28rem;
+}
+
+.demo__input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.7rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  border-radius: 0;
+}
+
+.demo__list {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  margin-top: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--green);
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.demo__option {
+  padding: 0.5rem 0.7rem;
+  cursor: pointer;
+}
+
+.demo__option.is-active,
+.demo__option:hover {
+  background: var(--border);
+}
+
+.demo__option mark {
+  background: transparent;
+  color: var(--green-bright);
+  font-weight: 700;
+}
+
+.demo__empty {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px dashed var(--warn);
+  color: var(--text);
+}
+
+.demo__chosen {
+  margin-top: 0.9rem;
+}

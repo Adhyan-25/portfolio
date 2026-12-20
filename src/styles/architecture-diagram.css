@@ -1,0 +1,87 @@
+/* architecture diagram */
+.arch {
+  margin-top: 2rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.arch__title {
+  font-size: 1.05rem;
+}
+
+.arch__flow {
+  display: grid;
+  gap: 0.25rem;
+  margin: 1.1rem 0 0.9rem;
+}
+
+.arch__via {
+  margin: 0.25rem 0;
+  color: var(--green);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.arch__nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.arch__node {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 11rem;
+  min-width: 0;
+  max-width: 20rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--green);
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+
+.arch__node span {
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+
+.arch__layer--async .arch__node,
+.arch__layer--async .arch__via {
+  border-style: dashed;
+}
+
+.arch__layer--async .arch__via {
+  border: 0;
+}
+
+.arch__note {
+  padding: 0.5rem 0.8rem;
+  border-left: 2px solid var(--warn);
+}
+
+.arch__legend {
+  font-size: 0.8rem;
+  margin-bottom: 0.6rem;
+}
+
+.arch__sub {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.95rem;
+  color: var(--green-bright);
+}
+
+.arch__components {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.arch__components dt {
+  font-weight: 600;
+}
+
+.arch__components dd {
+  color: var(--dim);
+  max-width: 70ch;
+}

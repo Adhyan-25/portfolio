@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { visitHomeSection } from '../utils/sectionNavigation.js';
+import { projectUrl } from '../utils/urls.js';
 
 export function useSiteActions(closeTerminal) {
   return useCallback((action) => {
@@ -11,7 +12,7 @@ export function useSiteActions(closeTerminal) {
       }
       case 'open-project':
         closeTerminal();
-        window.location.href = `/projects/${encodeURIComponent(action.slug)}`;
+        window.location.href = projectUrl(action.slug);
         break;
       case 'link':
         if (action.external) window.open(action.href, '_blank', 'noopener,noreferrer');
