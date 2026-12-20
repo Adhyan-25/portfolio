@@ -38,8 +38,8 @@ export function useSkillsCircuit() {
     let sectionTop;
 
     function measure() {
-      layout = measureCircuit({ section, list, cards, header, touch: touch.matches });
       sectionTop = section.getBoundingClientRect().top + window.scrollY;
+      layout = measureCircuit({ section, list, cards, header, touch: touch.matches });
     }
 
     function update() {
@@ -85,9 +85,12 @@ export function useSkillsCircuit() {
       measure();
       update();
       window.addEventListener('scroll', request, { passive: true });
-      window.addEventListener('resize', resize, { passive: true });
+      // The touch runway uses the small viewport height. Toolbar-only resizes
+      // don't move its cards, and the observer catches actual size changes.
+      if (!touch.matches || !sectionResize) window.addEventListener('resize', resize, { passive: true });
       sectionResize?.observe(section);
       if (home) sectionResize?.observe(home);
+      if (header) sectionResize?.observe(header);
       if (touch.matches) cards.forEach((card) => sectionResize?.observe(card));
     };
     const proximity = new IntersectionObserver(([entry]) => {

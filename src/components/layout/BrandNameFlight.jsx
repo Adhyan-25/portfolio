@@ -147,9 +147,14 @@ export default function BrandNameFlight({ name, target }) {
     reduce.addEventListener('change', measure);
     document.fonts?.ready.then(measure);
     draw();
+    // Prepare the packets between intro frames instead of on the first swipe.
+    const idle = !reduce.matches && !stream && window.requestIdleCallback?.(() => {
+      if (!reduce.matches) stream ??= makeStream(words, art);
+    });
 
     return () => {
       alive = false;
+      if (idle) window.cancelIdleCallback(idle);
       cancelAnimationFrame(frame);
       resize?.disconnect();
       window.removeEventListener('scroll', request);

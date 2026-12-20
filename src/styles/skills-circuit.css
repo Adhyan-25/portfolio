@@ -1,6 +1,10 @@
 /* A card's progress changes on scroll. Its labels don't need to inherit it. */
 @property --skills-circuit-progress { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --skill-card-presence { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --skill-phone-turn { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --skill-phone-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --skill-phone-arc { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --skill-reel-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --skill-reel-radius { syntax: '<length>'; inherits: false; initial-value: 112px; }
 
 /* Unboxed skill groups sit directly on the section background. */
 #skills .skills-circuit .story-card,
@@ -109,7 +113,7 @@
     #skills[data-skill-track] .story-card {
       position: relative;
       animation: none;
-      opacity: calc(var(--skill-card-presence, 0) * clamp(0, (var(--skills-intro, 0) - 0.12) * 1.42, 1));
+      opacity: 0;
     }
     #skills[data-skill-track] .skills-circuit {
       row-gap: clamp(2.8rem, 6.6svh, 4.2rem);
@@ -136,6 +140,10 @@
     /* Reserve the stage + intro (28), first hold (24), six beats (6 x 72), and last hold (68) before it enters view. */
     min-block-size: calc(652svh - var(--header-h));
     padding-block: 0;
+    /* The runway already reserves the full scroll distance, so offscreen
+       cards can skip painting without shifting later chapter anchors. */
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 0px;
   }
 
   #skills[data-skill-track='touch'] .section__layout {
@@ -194,7 +202,7 @@
   #skills[data-skill-track='touch'] .skills-circuit .story-card {
     position: absolute;
     inset: 0 0 auto;
-    opacity: calc(var(--skill-card-presence, 0) * clamp(0, (var(--skills-intro, 0) - 0.55) * 2.223, 1));
+    opacity: 0;
     transition-property: none;
   }
 
@@ -272,7 +280,6 @@
 
   @supports (transform: translateY(calc(sin(30deg) * 1px))) {
     #skills[data-skill-track=''] [data-skill-reel] {
-      --skill-reel-radius: var(--skills-reel-radius, 7rem);
       transform: perspective(65rem)
         translate3d(0,
           calc(-1 * sin(var(--skill-reel-angle)) * var(--skill-reel-radius)),

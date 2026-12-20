@@ -1,4 +1,8 @@
 /* The original title and right-hand details share the existing About scrub. */
+@property --about-interests-alpha { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --about-interest-hit { syntax: 'none | auto'; inherits: false; initial-value: none; }
+@property --about-reel-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
 .about-interest-face:not([data-current]) { display: none; }
 
 #about:has(.about-interest-morph) .section-title-text,

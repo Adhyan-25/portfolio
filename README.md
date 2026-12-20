@@ -66,6 +66,8 @@ playwright-cli close
 
 The script skips the intro and scrolls through 185 positions in Chrome. It compares a 390 px touch viewport at 4× CPU slowdown with a 1440 px desktop viewport at normal speed. Run several passes on the same machine with similar background load. Lower frame intervals and fewer frames over 50 ms indicate smoother scrolling. Treat these as local comparisons. For real touch latency, test on a phone.
 
+Use `worstFrame.scrollY` to locate a hitch. The trace counts paint events and elements restyled across all frames, including repeat visits to the same element. A large `largestRestyle` after changing an icon can point to a selector that affects its ancestors. Compare `longestGpuMs` on a fresh browser launch and a second run in the same browser. New tabs share the GPU process, and tracing itself adds overhead.
+
 The pixel headings use a single SVG path per word until pointer interaction needs separate tiles. The intro uses a canvas for the computer sprite. The notebook and skills hooks update moving elements directly during a scroll. Keep layout reads in their measurement functions.
 
 ### Add skills or interests

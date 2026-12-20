@@ -24,32 +24,19 @@ export function measureCircuit({ section, list, cards, header, touch }) {
     const beat = viewport * .72;
     const touchStage = { height, heights, gap, slot, top, titleHeight, bodyGap };
     const centres = cards.map((_, i) => i * beat);
-    section.style.setProperty('--skills-touch-title-top', top + 'px');
     // At the landing position, center the real title in the space below the navigation.
     const titleOffset = entranceTitle
       ? entranceTitle.offsetTop + entranceTitle.offsetHeight / 2
       : titleHeight / 2;
     const centerY = (viewport + (header?.offsetHeight ?? 0)) / 2;
-    section.style.setProperty('--skills-touch-title-travel', Math.round(centerY - anchorLine - top - titleOffset) + 'px');
+    entranceHeading.style.setProperty('--skills-touch-title-top', top + 'px');
+    entranceHeading.style.setProperty('--skills-touch-title-travel', Math.round(centerY - anchorLine - top - titleOffset) + 'px');
     return { anchorLine, centres, touchStage, firstHold: viewport * .24, introDistance: viewport * .28 };
   }
 
   const line = Math.round(window.innerHeight * .44);
   const introDistance = Math.round(Math.max(128, Math.min(204, window.innerHeight * .20)));
   const firstHold = window.innerHeight * .24;
-  if (entranceTitle && entranceHeading && layout) {
-    const headingBounds = entranceHeading.getBoundingClientRect();
-    const layoutInset = layout.getBoundingClientRect().top - section.getBoundingClientRect().top;
-    const headingTop = Math.max(anchorLine + layoutInset, parseFloat(getComputedStyle(entranceHeading).top) || 0);
-    const centerX = document.documentElement.clientWidth / 2;
-    const centerY = (window.innerHeight + (header?.offsetHeight ?? 0)) / 2;
-    const titleX = headingBounds.left + entranceTitle.offsetLeft + entranceTitle.offsetWidth / 2;
-    const titleY = headingTop + entranceTitle.offsetTop + entranceTitle.offsetHeight / 2;
-    const ruleWidth = parseFloat(getComputedStyle(entranceHeading, '::after').width) || 0;
-    section.style.setProperty('--skills-entry-x', Math.round(centerX - titleX) + 'px');
-    section.style.setProperty('--skills-entry-y', Math.round(centerY - titleY) + 'px');
-    section.style.setProperty('--skills-entry-rule-x', Math.round(centerX - headingBounds.left - ruleWidth / 2) + 'px');
-  }
   const desktopStage = {
     middle: (window.innerHeight + (header?.offsetHeight ?? 0)) / 2,
     end: layout ? pageTop(layout) - pageTop(section) + layout.offsetHeight : section.offsetHeight,
@@ -67,6 +54,19 @@ export function measureCircuit({ section, list, cards, header, touch }) {
     ? pageTop(prior) - firstTop + prior.offsetHeight + gap + tailHeight / 2
     : pageTop(card) - firstTop + card.offsetHeight / 2);
   const introCatchup = Math.max(1, centres[Math.min(3, centres.length - 1)] - centres[0]);
-  section.style.setProperty('--skills-last-top', Math.round(Math.max(anchorLine + 24, line - tailHeight / 2)) + 'px');
+  if (entranceTitle && entranceHeading && layout) {
+    const headingBounds = entranceHeading.getBoundingClientRect();
+    const layoutInset = layout.getBoundingClientRect().top - section.getBoundingClientRect().top;
+    const headingTop = Math.max(anchorLine + layoutInset, parseFloat(getComputedStyle(entranceHeading).top) || 0);
+    const centerX = document.documentElement.clientWidth / 2;
+    const centerY = desktopStage.middle;
+    const titleX = headingBounds.left + entranceTitle.offsetLeft + entranceTitle.offsetWidth / 2;
+    const titleY = headingTop + entranceTitle.offsetTop + entranceTitle.offsetHeight / 2;
+    const ruleWidth = parseFloat(getComputedStyle(entranceHeading, '::after').width) || 0;
+    entranceHeading.style.setProperty('--skills-entry-x', Math.round(centerX - titleX) + 'px');
+    entranceHeading.style.setProperty('--skills-entry-y', Math.round(centerY - titleY) + 'px');
+    entranceHeading.style.setProperty('--skills-entry-rule-x', Math.round(centerX - headingBounds.left - ruleWidth / 2) + 'px');
+  }
+  last.style.setProperty('--skills-last-top', Math.round(Math.max(anchorLine + 24, line - tailHeight / 2)) + 'px');
   return { anchorLine, centres, desktopStage, firstHold, introDistance, start, line, introCatchup };
 }

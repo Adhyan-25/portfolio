@@ -78,6 +78,13 @@ export default function App() {
     document.documentElement.dataset.intro = intro;
   }, [intro]);
 
+  // Route-level styles stay stable as the scroll stories swap SVG children.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.toggleAttribute('data-home', !projectSlug);
+    return () => root.removeAttribute('data-home');
+  }, [projectSlug]);
+
   // Preserve real links for keyboard navigation and copying; use the same
   // destinations without changing the address on ordinary site clicks.
   useLayoutEffect(() => {

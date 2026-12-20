@@ -152,7 +152,8 @@ export function usePixelMotion(contentKey) {
     interactive,
     clear: settle,
     pointerEvents: {
-      onPointerEnter: movePixelPointer,
+      // Scrolling underneath a stationary mouse also fires pointerenter. Only
+      // expand the bitmap for a moving pointer or an actual touch/pen press.
       onPointerMove: movePixelPointer,
       onPointerDown: pressPixelPointer,
       onPointerUp: releasePixelPointer,

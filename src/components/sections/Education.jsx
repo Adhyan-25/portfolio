@@ -15,7 +15,8 @@ function useEducationTrace(list) {
     const section = timeline?.closest('#education');
     const reader = timeline?.closest('.section__layout');
     const opening = reader?.querySelector('.section-title-text');
-    if (!section || !reader || !opening || !window.IntersectionObserver || !window.ResizeObserver
+    const heading = opening?.closest('.section__title--symbol');
+    if (!section || !reader || !heading || !window.IntersectionObserver || !window.ResizeObserver
         || !window.CSS?.supports('animation-timeline: view()')) return undefined;
 
     const motion = window.matchMedia(motionQuery);
@@ -56,20 +57,22 @@ function useEducationTrace(list) {
       const openingBounds = opening.getBoundingClientRect();
       // Layout reads include the previous offset if the viewport resized mid-story.
       const [shiftX = 0, shiftY = 0] = getComputedStyle(opening).translate.split(' ').map((value) => parseFloat(value) || 0);
-      section.style.setProperty('--education-reader-size', String(readerSize) + 'px');
-      section.style.setProperty('--education-title-x', (readerBounds.left + readerBounds.width / 2 - openingBounds.left - openingBounds.width / 2 + shiftX) + 'px');
-      section.style.setProperty('--education-title-y', (readerBounds.top + readerBounds.height / 2 - openingBounds.top - openingBounds.height / 2 + shiftY) + 'px');
-      if (fixed) {
-        section.style.setProperty('--education-opening-x', (readerBounds.left + readerBounds.width / 2) + 'px');
-        section.style.setProperty('--education-opening-width', opening.offsetWidth + 'px');
-        section.setAttribute(fixedOpening, '');
-      }
+      const openingWidth = fixed ? opening.offsetWidth : 0;
       const header = document.querySelector('.site-header')?.offsetHeight ?? 0;
       const stickyTop = Math.max(header + 10.4, (visibleHeight + header - readerSize) / 2);
       const bottomPadding = parseFloat(getComputedStyle(section).paddingBottom) || 0;
       const release = anchor + inset + margin + section.offsetHeight - bottomPadding - readerSize - stickyTop;
       const dwell = Math.min(200, visibleHeight * .24);
       const offsets = steps.map((step) => step.getBoundingClientRect().top);
+      // Finish reading all step offsets before changing sticky layout or type.
+      reader.style.setProperty('--education-reader-size', readerSize + 'px');
+      opening.style.setProperty('--education-title-x', (readerBounds.left + readerBounds.width / 2 - openingBounds.left - openingBounds.width / 2 + shiftX) + 'px');
+      opening.style.setProperty('--education-title-y', (readerBounds.top + readerBounds.height / 2 - openingBounds.top - openingBounds.height / 2 + shiftY) + 'px');
+      if (fixed) {
+        opening.style.setProperty('--education-opening-x', (readerBounds.left + readerBounds.width / 2) + 'px');
+        opening.style.setProperty('--education-opening-width', openingWidth + 'px');
+        section.setAttribute(fixedOpening, '');
+      }
       const length = offsets[last] - offsets[0];
       const touchPace = window.matchMedia(touchPaceQuery).matches;
       const duration = (touchPace ? 134 + length * 2.62 : 124 + length * 2.16) * journeyPace;
@@ -83,7 +86,7 @@ function useEducationTrace(list) {
       const lead = Math.min(126 * journeyPace, available * .39);
       const start = anchor + lead;
       const fade = Math.min((touchPace ? 20 : 16) * journeyPace, (end - start) / 5);
-      geometry = { anchor, lead, start, fade, end, nodes: offsets.map((offset) =>
+      geometry = { anchor, margin, lead, start, fade, end, nodes: offsets.map((offset) =>
         start + (offset - offsets[0]) / length * (end - start - fade)) };
       lastScroll = -1;
     };
@@ -98,8 +101,8 @@ function useEducationTrace(list) {
       const y = atBottom ? Math.max(position, end) : position;
       const title = clamp((y - anchor - lead * .12) / (lead * .47));
       const symbol = clamp((y - anchor - lead * .38) / (lead * .42));
-      section.style.setProperty('--education-title-out', title);
-      section.style.setProperty('--education-symbol-in', symbol);
+      heading.style.setProperty('--education-title-out', title);
+      heading.style.setProperty('--education-symbol-in', symbol);
       section.toggleAttribute('data-education-cap-ready', symbol === 1);
       steps.forEach((step, index) => {
         const node = nodes[index];
@@ -112,10 +115,8 @@ function useEducationTrace(list) {
         }
       });
       if (section.dataset.educationReveal !== 'true') section.dataset.educationReveal = 'true';
-      if (section.hasAttribute(openingPending)) {
-        const inset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
-        const anchorTop = section.getBoundingClientRect().top;
-        if (Math.abs(anchorTop - inset) < 3) section.removeAttribute(openingPending);
+      if (section.hasAttribute(openingPending) && Math.abs(anchor + geometry.margin - position) < 3) {
+        section.removeAttribute(openingPending);
       }
     };
     const scroll = () => {

@@ -5,6 +5,10 @@
     padding: 0;
     min-block-size: calc(100svh - var(--header-h) + var(--about-interest-runway, 0px));
     background-image: none;
+    animation: none;
+    /* Keep the measured runway while the sticky reel is far off screen. */
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 0px;
   }
 
   #about:has(.about-interest-morph) .section__layout {

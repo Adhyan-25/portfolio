@@ -103,23 +103,25 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
     const header = document.querySelector('.site-header');
     if (!host || !stage || !anchor || !section) return undefined;
     const icons = new Map([...stage.querySelectorAll('[data-symbol]')].map((node) => [node.dataset.symbol, node]));
-    const sectionStyles = ['--about-interest-runway', '--about-intro-alpha', '--about-interests-alpha', '--about-interest-hit'];
+    const prose = section.querySelector('.section__body > .about');
     const phone = window.matchMedia(phoneInterestMorphMedia);
     const reader = section.querySelector('.section__layout');
     const title = host.querySelector('.section-title-text');
     const faces = new Map([...anchor.querySelectorAll('[data-about-interest]')]
       .map((node) => [node.dataset.aboutInterest, node]));
     const reel = anchor.querySelector('.interest-panel');
-    sectionStyles.push('--about-title-x', '--about-title-y', '--about-title-center');
+    const headingStyles = ['--about-title-x', '--about-title-y', '--about-title-center', '--about-intro-alpha'];
     const titleCenter = () => {
       if (!reader || !title) return;
-      section.style.setProperty('--about-title-center', '0');
       const stageRect = reader.getBoundingClientRect();
       const titleRect = title.getBoundingClientRect();
-      section.style.setProperty('--about-title-x',
-        (stageRect.left + (stageRect.width - titleRect.width) / 2 - titleRect.left).toFixed(2) + 'px');
-      section.style.setProperty('--about-title-y',
-        (stageRect.top + (stageRect.height - titleRect.height) / 2 - titleRect.top).toFixed(2) + 'px');
+      // Recover the unshifted title without resetting it and forcing another
+      // layout on each resize as the browser toolbar moves.
+      const [shiftX = 0, shiftY = 0] = getComputedStyle(title).translate.split(' ').map(value => parseFloat(value) || 0);
+      host.style.setProperty('--about-title-x',
+        (stageRect.left + (stageRect.width - titleRect.width) / 2 - titleRect.left + shiftX).toFixed(2) + 'px');
+      host.style.setProperty('--about-title-y',
+        (stageRect.top + (stageRect.height - titleRect.height) / 2 - titleRect.top + shiftY).toFixed(2) + 'px');
     };
     let compact = phone.matches;
     let headerInset = header?.offsetHeight ?? 72;
@@ -189,10 +191,11 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
         previousIntro = intro;
         const reveal = compact ? phoneCrossfade(intro) : smooth(clamp((intro - 0.43) / 0.44));
         const word = 1 - (compact ? phoneCrossfade(intro) : smooth(clamp((intro - 0.02) / 0.46)));
-        section.style.setProperty('--about-title-center', word.toFixed(3));
-        section.style.setProperty('--about-intro-alpha', word.toFixed(3));
-        section.style.setProperty('--about-interests-alpha', reveal.toFixed(3));
-        section.style.setProperty('--about-interest-hit', reveal > 0.6 ? 'auto' : 'none');
+        host.style.setProperty('--about-title-center', word.toFixed(3));
+        host.style.setProperty('--about-intro-alpha', word.toFixed(3));
+        prose?.style.setProperty('--about-intro-alpha', word.toFixed(3));
+        anchor.style.setProperty('--about-interests-alpha', reveal.toFixed(3));
+        anchor.style.setProperty('--about-interest-hit', reveal > 0.6 ? 'auto' : 'none');
         stage.dataset.morphing = String(intro > 0);
       }
 
@@ -251,7 +254,11 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(frame);
-      sectionStyles.forEach((property) => section.style.removeProperty(property));
+      section.style.removeProperty('--about-interest-runway');
+      headingStyles.forEach((property) => host.style.removeProperty(property));
+      prose?.style.removeProperty('--about-intro-alpha');
+      anchor.style.removeProperty('--about-interests-alpha');
+      anchor.style.removeProperty('--about-interest-hit');
       reel?.style.removeProperty('--about-reel-progress');
       faces.forEach((face) => delete face.dataset.aboutReel);
       repaint.current = null;

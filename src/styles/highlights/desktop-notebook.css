@@ -1,5 +1,6 @@
 @property --notebook-intro-progress { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --notebook-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --notebook-curl { syntax: '<number>'; inherits: false; initial-value: 0; }
 
 /* The left notebook follows scroll geometry, never a timed animation. */
 .work-story__reel { display: none; }
@@ -106,6 +107,8 @@ html:has(#more-projects:target) { scroll-behavior: auto; }
   }
 
   .work-story__notebook :is(.work-story__notebook-front, .work-story__notebook-back) {
+    /* Pass the curl only to the shading layer, skipping the text and ink. */
+    --notebook-curl: inherit;
     position: absolute;
     inset: 0;
     display: grid;
@@ -133,6 +136,7 @@ html:has(#more-projects:target) { scroll-behavior: auto; }
     pointer-events: none;
   }
   .work-story__notebook-page[data-page='turning'] :is(.work-story__notebook-front, .work-story__notebook-back)::after {
+    --notebook-curl: inherit;
     background: linear-gradient(to right, rgb(72 44 18 / 29%), transparent 32%, rgb(255 255 255 / 18%));
     opacity: var(--notebook-curl, 0);
   }
