@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts.js';
 import { useCursorMotion } from './hooks/useCursorMotion.js';
@@ -7,35 +7,13 @@ import { useEditorialRevealFallback } from './hooks/useEditorialRevealFallback.j
 import { useSiteActions } from './hooks/useSiteActions.js';
 import { cleanSectionHash, clearPendingSection, portfolioSection, readInitialSection, scrollToPortfolioSection, visitHomeSection } from './utils/sectionNavigation.js';
 import { projects } from './data/projects.js';
-import { projectSlugFromPath } from './utils/urls.js';
 import { profile } from './data/profile.js';
 
 import Navigation from './components/layout/Navigation.jsx';
-import FeaturedProjects from './components/projects/FeaturedProjects.jsx';
-import About from './components/sections/About.jsx';
-import Contact from './components/sections/Contact.jsx';
-import Education from './components/sections/Education.jsx';
-import Hero from './components/sections/Hero.jsx';
-import Skills from './components/sections/Skills.jsx';
 import ScrollProgress from './components/ui/ScrollProgress.jsx';
-import RouteLoading from './components/ui/RouteLoading.jsx';
 import BootScreen, { shouldSkipBoot } from './components/ui/BootScreen.jsx';
 
-const ProjectPage = lazy(() => import('./components/projects/ProjectPage.jsx'));
 const Terminal = lazy(() => import('./components/terminal/Terminal.jsx'));
-
-// Boot progress and dialog state do not change the chapters below the hero.
-const HomeChapters = memo(function HomeChapters() {
-  return (
-    <>
-      <FeaturedProjects />
-      <Skills />
-      <About />
-      <Education />
-      <Contact />
-    </>
-  );
-});
 
 function isTerminalBackdrop(event) {
   if (event.target !== event.currentTarget) return false;
@@ -43,16 +21,17 @@ function isTerminalBackdrop(event) {
   return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
 }
 
-export default function App() {
+export default function App({ Page, projectSlug, prerendered }) {
   const { theme, setTheme } = useTheme();
-  const [initialSection] = useState(readInitialSection);
-  const [intro, setIntro] = useState(() => initialSection || shouldSkipBoot() ? 'skip' : 'boot');
+  const [mounted, setMounted] = useState(!prerendered);
+  const [initialSection] = useState(() => import.meta.env.SSR ? null : readInitialSection());
+  const [intro, setIntro] = useState(() => import.meta.env.SSR || initialSection || shouldSkipBoot() ? 'skip' : 'boot');
+  useLayoutEffect(() => { setMounted(true); }, []);
   const revealIntro = useCallback(() => setIntro('reveal'), []);
   const completeIntro = useCallback(() => setIntro('ready'), []);
   const [terminalUsed, setTerminalUsed] = useState(false);
   const terminalDialog = useRef(null);
   const backdropPress = useRef(false);
-  const projectSlug = projectSlugFromPath(window.location.pathname);
   const project = projects.find((item) => item.slug === projectSlug);
   const openTerminal = useCallback(() => {
     const dialog = terminalDialog.current;
@@ -72,7 +51,7 @@ export default function App() {
   const performAction = useSiteActions(closeTerminal);
   useGlobalShortcuts(openTerminal);
   useCursorMotion();
-  useEditorialRevealFallback(projectSlug ?? 'home');
+  useEditorialRevealFallback(mounted ? (projectSlug ?? 'home') : null);
 
   useLayoutEffect(() => {
     document.documentElement.dataset.intro = intro;
@@ -121,6 +100,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!mounted) return undefined;
     document.title = projectSlug
       ? `${project?.title ?? 'Project not found'} | ${profile.name}`
       : `${profile.name} | ${profile.role}`;
@@ -166,7 +146,7 @@ export default function App() {
     schedule();
     deadline = window.setTimeout(cancel, 2800);
     return cancel;
-  }, [projectSlug, project, initialSection]);
+  }, [mounted, projectSlug, project, initialSection]);
 
   return (
     <>
@@ -174,21 +154,13 @@ export default function App() {
       <a className="skip-link" href="#main">Skip to content</a>
       <Navigation
         projectPage={Boolean(projectSlug)}
-        theme={theme}
+        theme={mounted ? theme : 'light'}
+        mounted={mounted}
         onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         onOpenTerminal={openTerminal}
       />
       <main id="main" className={projectSlug ? undefined : 'home-story'} tabIndex={-1}>
-        {projectSlug ? (
-          <Suspense fallback={<RouteLoading />}>
-            <ProjectPage project={project} />
-          </Suspense>
-        ) : (
-          <>
-            <Hero introReady={intro === 'ready' || intro === 'skip'} />
-            <HomeChapters />
-          </>
-        )}
+        <Page project={project} mounted={mounted} introReady={intro === 'ready' || intro === 'skip'} />
       </main>
       <dialog className="terminal-dialog" ref={terminalDialog} aria-labelledby="terminal-title"
         onPointerDown={(event) => { backdropPress.current = isTerminalBackdrop(event); }}
@@ -210,7 +182,7 @@ export default function App() {
           </Suspense>
         )}
       </dialog>
-      {(intro === 'boot' || intro === 'reveal') && <BootScreen onReveal={revealIntro} onDone={completeIntro} />}
+      {mounted && (intro === 'boot' || intro === 'reveal') && <BootScreen onReveal={revealIntro} onDone={completeIntro} />}
     </>
   );
 }

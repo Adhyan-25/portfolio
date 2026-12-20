@@ -79,7 +79,6 @@
   box-shadow: -0.075em 0.12em, 0.04em 0.22em, -0.045em 0.36em, 0.015em 0.48em;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero__name-pixel { transition: translate 150ms cubic-bezier(0.2, 0.72, 0.27, 1); }
   .hero__word-layer { --name-sweep-delay: 30ms; }
   .hero__word-layer + .hero__word-layer { --name-sweep-delay: 125ms; }
   .hero__name-motion[data-name-armed='true'] .hero__name-mask { clip-path: inset(-0.25em 100% -0.25em -0.25em); }

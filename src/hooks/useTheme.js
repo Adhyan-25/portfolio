@@ -10,6 +10,7 @@ const isValid = (id) => themes.some((t) => t.id === id);
 export function useTheme() {
   const pending = useRef(null);
   const [theme, setThemeState] = useState(() => {
+    if (import.meta.env.SSR) return DEFAULT_THEME;
     const saved = readStorage(STORAGE_KEYS.theme);
     return isValid(saved) ? saved : DEFAULT_THEME;
   });

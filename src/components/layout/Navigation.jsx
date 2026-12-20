@@ -9,11 +9,11 @@ import BrandNameFlight from './BrandNameFlight.jsx';
 const NAV_LINKS = ['projects', 'skills', 'about', 'contact'].map((id) => sections.find((section) => section.id === id));
 const SECTION_IDS = NAV_LINKS.map(({ id }) => id);
 
-export default function Navigation({ projectPage, theme, onToggleTheme, onOpenTerminal }) {
+export default function Navigation({ projectPage, theme, onToggleTheme, onOpenTerminal, mounted }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef(null);
   const brandName = useRef(null);
-  const active = useActiveSection(SECTION_IDS);
+  const active = useActiveSection(mounted && !projectPage ? SECTION_IDS : null);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -80,7 +80,7 @@ export default function Navigation({ projectPage, theme, onToggleTheme, onOpenTe
       {!projectPage && <nav id="mobile-menu" className="mobile-menu" aria-label="Mobile primary" hidden={!open}>
         <div className="container wrap">{links}</div>
       </nav>}
-      {!projectPage && <BrandNameFlight name={profile.name} target={brandName} />}
+      {mounted && !projectPage && <BrandNameFlight name={profile.name} target={brandName} />}
     </header>
   );
 }

@@ -49,7 +49,7 @@ export function useSkillsCircuit() {
       painter.paint(layout, state);
       const { from, to, progress } = state;
 
-      // React only needs to render when the pair changes. Animate within it via CSS.
+      // Render only when the pair changes. Animate within it via CSS.
       const fromId = cards[from].dataset.skillGroup;
       const toId = to < 0 ? null : cards[to].dataset.skillGroup;
       if (previous.from !== fromId || previous.to !== toId) {

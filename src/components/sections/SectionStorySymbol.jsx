@@ -1,5 +1,5 @@
 import education from './educationStorySymbol.js';
-import { usePixelMotion } from './PixelTitle.jsx';
+import { usePixelMotion } from './usePixelMotion.js';
 import SkillsCircuit from './skills/SkillsCircuit.jsx';
 import { PixelTiles } from './PixelTiles.jsx';
 
@@ -13,7 +13,7 @@ const symbols = Object.fromEntries(Object.entries(bitmaps).map(([name, rows]) =>
 ]));
 
 function StaticStorySymbol({ name, title }) {
-  const { heading, pointerEvents, interactive } = usePixelMotion(name);
+  const { heading, pointerEvents } = usePixelMotion(name);
   const symbol = symbols[name];
   if (!symbol) return null;
   const split = Math.ceil(symbol.height / 2);
@@ -23,7 +23,7 @@ function StaticStorySymbol({ name, title }) {
         <g className="section-story-symbol__art">
           {['top', 'bottom'].map((half) => (
             <g key={half} className={'section-story-symbol__half section-story-symbol__half--' + half}>
-              <PixelTiles interactive={interactive} points={symbol.tiles
+              <PixelTiles points={symbol.tiles
                 .filter(({ y }) => half === 'top' ? y < split : y >= split)
                 .map(({ x, y }) => [x + 0.1, y + 0.1])} />
             </g>

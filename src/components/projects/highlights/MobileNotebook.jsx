@@ -22,7 +22,7 @@ export default function MobileNotebook() {
           </div>
           {featured.map((item) => (
             <div key={item.slug} className="mobile-notebook__face mobile-notebook__leaf"
-              data-face="hidden" data-project={item.slug} inert="">
+              data-face="hidden" data-project={item.slug} inert>
               <h3 className="mobile-notebook__title">
                 <PixelHeadingText text={item.title} />
               </h3>

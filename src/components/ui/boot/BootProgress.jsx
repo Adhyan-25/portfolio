@@ -115,22 +115,19 @@ export default function BootProgress({ exit, onComplete }) {
   useLayoutEffect(() => {
     if (exit) return undefined;
     const start = performance.now();
-    let previous = 0;
-    let frame = requestAnimationFrame(function tick(now) {
-      const elapsed = Math.max(0, now - start);
-      if (elapsed >= showMs) {
-        onComplete();
-        return;
-      }
-      const next = Math.floor(elapsed / showMs * blockCount);
-      if (next !== previous) {
-        previous = next;
-        setSteps(next);
-      }
-      frame = requestAnimationFrame(tick);
-    });
-
-    return () => cancelAnimationFrame(frame);
+    const interval = showMs / blockCount;
+    let timer;
+    function tick() {
+      // Schedule only changes to the 24 blocks. Derive each deadline from the
+      // original start so late callbacks never stretch the intro.
+      const elapsed = performance.now() - start;
+      if (elapsed >= showMs) return onComplete();
+      const next = Math.floor(elapsed / interval);
+      setSteps(next);
+      timer = setTimeout(tick, Math.ceil((next + 1) * interval - elapsed));
+    }
+    timer = setTimeout(tick, interval);
+    return () => clearTimeout(timer);
   }, [exit, onComplete]);
 
   // The last block and 100% appear only in the same render that starts the flight.

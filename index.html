@@ -19,6 +19,12 @@
           document.documentElement.dataset.theme = 'dark';
         }
       } catch { /* Light is the fallback when storage is unavailable. */ }
+      // Keep the prerendered hero behind the original intro until it starts.
+      if ((location.pathname === '/' && !location.hash || performance.getEntriesByType('navigation')[0]?.type === 'reload')
+          && !matchMedia('(prefers-reduced-motion: reduce)').matches
+          && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+        document.documentElement.dataset.intro = 'boot';
+      }
     </script>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Adhyan Negi | Portfolio" />
@@ -51,7 +57,7 @@
         const previousAnchor = rootStyle.overflowAnchor;
         rootStyle.overflowAnchor = 'none';
 
-        // Both URLs serve this SPA shell; normalize before React reads the route.
+        // Normalize before the client decides which page to mount.
         if (projectPage) history.replaceState(history.state, '', '/');
         else if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
 
@@ -77,6 +83,7 @@
     <style>
       .site-startup { position: fixed; inset: 0; display: grid; align-content: center; justify-items: center; gap: 1rem; background: #f0e8d6; color: #24241d; font: 600 0.875rem/1.4 system-ui, sans-serif; }
       #root:not(:empty) + .site-startup { display: none; }
+      html[data-intro="boot"] #root[data-route] + .site-startup { display: grid; }
       .site-startup__mark { display: block; width: 3.2rem; height: auto; aspect-ratio: 31 / 20; image-rendering: pixelated; }
       .site-startup__track { overflow: hidden; display: block; width: 6rem; height: 3px; border-radius: 2px; background: color-mix(in srgb, currentColor 20%, transparent); }
       .site-startup__track::before { content: ''; display: block; width: 55%; height: 100%; background: #86651f; }
@@ -97,10 +104,7 @@
       <span class="site-startup__track" aria-hidden="true"></span>
       Loading portfolio…
     </div>
-    <noscript>
-      <style>.site-startup { display: none; }</style>
-      <p>Enable JavaScript to view the portfolio.</p>
-    </noscript>
+    <noscript><style>.site-startup { display: none; }</style></noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -6,7 +6,7 @@ export function useActiveSection(ids) {
   const [active, setActive] = useState('');
 
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return undefined;
+    if (!ids || typeof IntersectionObserver === 'undefined') return undefined;
     const live = new Set();
     const observer = new IntersectionObserver(
       (entries) => {

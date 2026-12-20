@@ -1,5 +1,5 @@
 import { skillCircuitGlyphs } from '../skillCircuitGlyphs.js';
-import { usePixelMotion } from '../PixelTitle.jsx';
+import { usePixelMotion } from '../usePixelMotion.js';
 import { PixelTiles } from '../PixelTiles.jsx';
 import { useSkillsCircuit } from './useSkillsCircuit.js';
 
@@ -17,7 +17,7 @@ const tileDrift = [[0, 0], [1, -1.1], [-1.6, 0.7], [1.7, 1.2], [-2, -1.6], [2.65
 
 export default function SkillsCircuit({ title }) {
   const { symbol, screen, pair } = useSkillsCircuit();
-  const { heading: brush, pointerEvents, interactive } = usePixelMotion(pair.to ? pair.from + ':' + pair.to : pair.from);
+  const { heading: brush, pointerEvents } = usePixelMotion(pair.to ? pair.from + ':' + pair.to : pair.from);
 
   const layers = pair.to ? [[pair.from, 'outgoing'], [pair.to, 'incoming']] : [[pair.from, 'single']];
   return (
@@ -28,13 +28,13 @@ export default function SkillsCircuit({ title }) {
         </defs>
         <rect className="skills-circuit__hit-area" width="23" height="20" fill="transparent" />
         <g className="skills-circuit__bezel">
-          <PixelTiles points={bezel} size={.87} interactive={interactive} />
+          <PixelTiles points={bezel} size={.87} />
         </g>
         <g ref={screen} className="skills-circuit__screen" transform="translate(4 2)" clipPath="url(#skills-glyph-screen)">
           {layers.map(([name, layer]) => (
             <g key={name} className="skills-circuit__glyph" data-glyph={name} data-layer={layer}>
               {layer === 'single' ? (
-                <PixelTiles points={settledTiles[name] ?? []} size={.84} offsetX={4} offsetY={2} interactive={interactive} />
+                <PixelTiles points={settledTiles[name] ?? []} size={.84} offsetX={4} offsetY={2} />
               ) : skillCircuitGlyphs[name]?.map((path, rank) => path && (
                 <path key={rank} className="skills-circuit__tiles" d={path} style={{
                   '--skill-tile-rank': rank,

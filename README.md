@@ -1,6 +1,6 @@
 # Adhyan Negi portfolio
 
-The portfolio of Adhyan Negi, Software Developer, built with React 18, Vite 5, CSS, and Lucide. Selected Work links to case studies, source code, demos, and documentation.
+The portfolio of Adhyan Negi, Software Developer, built with Preact, Vite, CSS, and Lucide. Selected Work links to case studies, source code, demos, and documentation.
 
 ## Install and run
 
@@ -47,7 +47,7 @@ Run `npm run build` to check project data, local covers and tests. Run `npm run 
 
 ### Where the UI lives
 
-- [App.jsx](src/App.jsx) chooses the homepage or a project page. [urls.js](src/utils/urls.js) builds and parses project paths.
+- [main.jsx](src/main.jsx) loads the route, [App.jsx](src/App.jsx) owns the shared navigation and terminal, and [Home.jsx](src/Home.jsx) arranges the homepage. [urls.js](src/utils/urls.js) builds and parses project paths.
 - [FeaturedProjects.jsx](src/components/projects/FeaturedProjects.jsx) chooses a layout. The [highlights folder](src/components/projects/highlights) separates the desktop and mobile notebooks, page turns, artwork, preview window and archive. Their styles are in [styles/highlights](src/styles/highlights) and [project-story.css](src/styles/project-story.css).
 - [ProjectPage.jsx](src/components/projects/ProjectPage.jsx) lays out the case study. [ProjectDetail.jsx](src/components/projects/ProjectDetail.jsx) renders its features and optional sections.
 - [Skills animation](src/components/sections/skills) starts in `useSkillsCircuit.js`. It measures the layout on resize, computes visible cards in `circuitFrame.js` and updates CSS properties in `paintCircuit.js`.
@@ -68,7 +68,7 @@ The script skips the intro and scrolls through 185 positions in Chrome. It compa
 
 Use `worstFrame.scrollY` to locate a hitch. The trace counts paint events and elements restyled across all frames, including repeat visits to the same element. A large `largestRestyle` after changing an icon can point to a selector that affects its ancestors. Compare `longestGpuMs` on a fresh browser launch and a second run in the same browser. New tabs share the GPU process, and tracing itself adds overhead.
 
-The pixel headings use a single SVG path per word until pointer interaction needs separate tiles. The intro uses a canvas for the computer sprite. The notebook and skills hooks update moving elements directly during a scroll. Keep layout reads in their measurement functions.
+The pixel headings use a single SVG path per word. [pixelBrush.js](src/components/sections/pixelBrush.js) adjusts the squares in that path during interaction. The intro uses a canvas for the computer sprite. The notebook and skills hooks update moving elements directly during a scroll. Keep layout reads in their measurement functions.
 
 ### Add skills or interests
 
@@ -94,6 +94,8 @@ The terminal simulates a shell. Inputs only match an explicit allowlist; nothing
 
 ## Deploy
 
-On Vercel, build with `npm run build` and publish `dist/`. `vercel.json` routes direct case-study links to the React app. Other static hosts need the same root base (`/`) and SPA fallback.
+Build with `npm run build` and publish `dist/`. Vite maps React imports to Preact's compatibility layer. [prerender.mjs](scripts/prerender.mjs) renders the first screen and each case study at build time with the same components the browser uses. Browser-only features such as the notebook layout start after hydration. Project READMEs still load from GitHub so documentation can change independently.
+
+Vercel maps `/projects/<slug>` to `dist/projects/<slug>.html`. Other static hosts need the same extensionless HTML lookup, root base (`/`) and homepage fallback for unknown routes.
 
 Clipboard access may require HTTPS or localhost.

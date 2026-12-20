@@ -1,18 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { pixelArt } from './pixelArt.js';
-
-// Sample the original CSS timing curves once, then look up each tile's progress.
-function timingCurve(x1, y1, x2, y2) {
-  const bezier = (a, b, t) => 3 * (1 - t) * t * ((1 - t) * a + t * b) + t ** 3;
-  const samples = new Float32Array(1001);
-  let index = 0;
-  for (let i = 0; i <= 2000; i++) {
-    const t = i / 2000;
-    const x = Math.round(bezier(x1, x2, t) * 1000);
-    while (index <= x) samples[index++] = bezier(y1, y2, t);
-  }
-  return (progress) => progress >= 1 ? 1 : samples[Math.max(0, Math.round(progress * 1000))];
-}
+import { timingCurve } from '../../../utils/timingCurve.js';
 
 const assemble = timingCurve(.2, .8, .2, 1);
 const easeOut = timingCurve(0, 0, .58, 1);
@@ -61,8 +49,10 @@ export default function BootPixels({ exiting }) {
       ratio = window.devicePixelRatio || 1;
       const width = document.documentElement.clientWidth;
       const height = window.innerHeight;
-      surface.width = Math.round(width * ratio);
-      surface.height = Math.round(height * ratio);
+      const pixelWidth = Math.round(width * ratio);
+      const pixelHeight = Math.round(height * ratio);
+      if (surface.width !== pixelWidth) surface.width = pixelWidth;
+      if (surface.height !== pixelHeight) surface.height = pixelHeight;
       Object.assign(surface.style, {
         left: -bounds.left + 'px', top: -bounds.top + 'px', width: width + 'px', height: height + 'px',
       });
@@ -99,6 +89,7 @@ export default function BootPixels({ exiting }) {
         const half = step * (.3 + .7 * progress) / 2;
         const left = Math.round((x - half) * ratio);
         const top = Math.round((y - half) * ratio);
+        if (left >= surface.width || top >= surface.height || left + step * ratio < 0 || top + step * ratio < 0) continue;
         context.fillStyle = tile.ink;
         context.globalAlpha = progress * (1 - steam);
         context.fillRect(left, top, Math.round((x + half) * ratio) - left, Math.round((y + half) * ratio) - top);

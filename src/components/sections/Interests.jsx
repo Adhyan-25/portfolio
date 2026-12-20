@@ -114,7 +114,7 @@ export default function Interests() {
       <div ref={panel} id="interest-panel" className="interest-panel" role="region" aria-label={open ? `${open.name} details` : undefined} hidden={!open}>
         {interests.filter((item) => item.details?.length).map((item) => (
           <div key={item.id} className="about-interest-face" data-about-interest={item.id}
-            data-current={open?.id === item.id || undefined} inert={open?.id !== item.id ? '' : undefined}>
+            data-current={open?.id === item.id || undefined} inert={open?.id !== item.id}>
             <dl>
               {item.details.map((d) => (
                 <div key={d.label}>

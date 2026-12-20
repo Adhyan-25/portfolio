@@ -8,23 +8,34 @@ const intervalMs = 1500;
 const hoverIntentMs = 380;
 const initialProject = Math.max(0, previews.indexOf(initialPreviewProject));
 
-export default function HeroProjects({ introReady }) {
+export default function HeroProjects({ introReady, mounted }) {
   const [{ selected, previous }, setPresentation] = useState({ selected: initialProject, previous: null });
   const [requested, setRequested] = useState(initialProject);
   const [coverStatus, setCoverStatus] = useState({});
+  const [loadGallery, setLoadGallery] = useState(false);
   const carousel = useRef(null);
   const hoverTimer = useRef(0);
-  const [inView, setInView] = useState(() => !('IntersectionObserver' in window));
-  const [motionOK, setMotionOK] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [inView, setInView] = useState(() => !import.meta.env.SSR && !('IntersectionObserver' in window));
+  const [motionOK, setMotionOK] = useState(() => !import.meta.env.SSR && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [pinned, setPinned] = useState(false);
   const [hoverPreview, setHoverPreview] = useState(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [visible, setVisible] = useState(() => document.visibilityState === 'visible');
+  const [visible, setVisible] = useState(() => !import.meta.env.SSR && document.visibilityState === 'visible');
   const [announcement, setAnnouncement] = useState('');
   const project = previews[selected];
   const previewIndex = hoverPreview ?? requested;
   const playing = requested === selected && introReady && inView && motionOK && !pinned && !hovered && !focused && visible && previews.length > 1;
+
+  useEffect(() => {
+    // The first cover can finish before hydration attaches its load listener.
+    // Let scripts and the first image start before fetching the other slides.
+    const first = carousel.current.querySelectorAll('.hero-projects__slide')[initialProject]?.querySelector('img');
+    if (first?.complete) {
+      setCoverStatus(status => ({ ...status, [initialProject]: first.naturalWidth ? 'ready' : 'unavailable' }));
+    }
+    setLoadGallery(true);
+  }, []);
 
   useEffect(() => {
     if (!carousel.current || !('IntersectionObserver' in window)) return undefined;
@@ -122,6 +133,7 @@ export default function HeroProjects({ introReady }) {
               key={item.slug}
               style={{ '--preview-index': index }}
               type="button"
+              disabled={!mounted}
               aria-pressed={selected === index}
               aria-controls="hero-project-preview"
               onPointerEnter={(event) => previewOnHover(event, index)}
@@ -153,7 +165,7 @@ export default function HeroProjects({ introReady }) {
                 aria-hidden={index !== selected}
               >
                 <BrowserPreview project={item} className="hero-projects__image">
-                  <ProjectCover
+                  {(index === initialProject || loadGallery || index === previewIndex) && <ProjectCover
                     project={item}
                     loading={index === initialProject || index === previewIndex ? 'eager' : 'lazy'}
                     sizes="(max-width: 53rem) 80vw, 42vw"
@@ -163,7 +175,7 @@ export default function HeroProjects({ introReady }) {
                       else markReady();
                     }}
                     onError={() => setCoverStatus((status) => ({ ...status, [index]: 'unavailable' }))}
-                  />
+                  />}
                   {coverStatus[index] === 'unavailable' && <span>Preview unavailable</span>}
                 </BrowserPreview>
               </div>

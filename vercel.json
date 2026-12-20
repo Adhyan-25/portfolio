@@ -8,6 +8,11 @@
       "handle": "filesystem"
     },
     {
+      "src": "^/projects/([a-z0-9-]+)/?$",
+      "dest": "/projects/$1.html",
+      "check": true
+    },
+    {
       "src": "^/(.*)$",
       "dest": "/"
     }

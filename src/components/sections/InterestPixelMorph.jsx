@@ -1,7 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { pixelFont } from './pixelFont.js';
-import { usePixelMotion } from './PixelTitle.jsx';
+import { usePixelMotion } from './usePixelMotion.js';
 import { PixelTiles } from './PixelTiles.jsx';
 import { interests } from '../../data/interests.js';
 
@@ -57,12 +57,12 @@ const finalReadingHold = 1.7;
 const phoneFinalReadingHold = 0.92;
 const trackDistance = introReadingHold + (sequence.length - 1) * beatDistance + switchDistance + finalReadingHold;
 
-const PixelIcons = memo(function PixelIcons({ interactive }) {
+const PixelIcons = memo(function PixelIcons() {
   return (
     <svg viewBox={'0 0 ' + wordWidth + ' 11'} width={wordWidth} height="11" focusable="false" data-pixel-word="">
       {silhouettes.map(({ id, pixels }) => (
         <g key={id} data-symbol={id}>
-          <PixelTiles points={pixels} interactive={interactive} className="about-interest-morph__tile" />
+          <PixelTiles points={pixels} />
         </g>
       ))}
       <rect className="about-interest-morph__brush" x={(wordWidth - 16) / 2} width="16" height="11" fill="transparent" />
@@ -73,7 +73,7 @@ const PixelIcons = memo(function PixelIcons({ interactive }) {
 
 export default function InterestPixelMorph({ trigger, interest, auto, onScrollInterest }) {
   const [host, setHost] = useState(null);
-  const { heading: figure, pointerEvents, clear, interactive } = usePixelMotion('about-interests');
+  const { heading: figure, pointerEvents, clear } = usePixelMotion('about-interests');
   const clearBrush = useRef(clear);
   useLayoutEffect(() => { clearBrush.current = clear; });
   const selection = useRef({ id: interest?.id, auto });
@@ -268,7 +268,7 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
   if (!host) return null;
   return createPortal(
     <span ref={figure} className="about-interest-morph" aria-hidden="true" {...pointerEvents}>
-      <PixelIcons interactive={interactive} />
+      <PixelIcons />
       <span className="about-interest-morph__caption">{interest?.name}</span>
     </span>,
     host,
