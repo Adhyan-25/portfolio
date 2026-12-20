@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 
 function readmeUrl(repository) {
@@ -8,7 +8,8 @@ function readmeUrl(repository) {
 }
 
 export default function ProjectReadme({ project }) {
-  const source = readmeUrl(project.links?.repo);
+  const source = project.links?.repo ? readmeUrl(project.links.repo) : null;
+  const section = useRef(null);
   const [readme, setReadme] = useState({ status: 'loading', content: '' });
   const ReadmeMarkdown = readme.renderer;
 
@@ -20,25 +21,44 @@ export default function ProjectReadme({ project }) {
 
     const controller = new AbortController();
     setReadme({ status: 'loading', content: '' });
-    const markdown = fetch(source, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error('README unavailable');
-        return response.text();
-      });
-    Promise.all([markdown, import('./ReadmeMarkdown.jsx')])
-      .then(([content, renderer]) => {
-        if (controller.signal.aborted) return;
-        setReadme({ status: 'ready', content, renderer: renderer.default });
-      })
-      .catch((error) => {
-        if (error.name !== 'AbortError') setReadme({ status: 'error', content: '' });
-      });
+    let started = false;
+    let observer;
+    function loadReadme() {
+      if (started || controller.signal.aborted) return;
+      started = true;
+      observer?.disconnect();
+      const markdown = fetch(source, { signal: controller.signal })
+        .then((response) => {
+          if (!response.ok) throw new Error('README unavailable');
+          return response.text();
+        });
+      Promise.all([markdown, import('./ReadmeMarkdown.jsx')])
+        .then(([content, renderer]) => {
+          if (controller.signal.aborted) return;
+          setReadme({ status: 'ready', content, renderer: renderer.default });
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setReadme({ status: 'error', content: '' });
+        });
+    }
 
-    return () => controller.abort();
+    const restoring = performance.getEntriesByType?.('navigation')[0]?.type === 'back_forward';
+    if (section.current && !restoring && typeof IntersectionObserver === 'function') {
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) loadReadme();
+      }, { rootMargin: '640px 0px' });
+      observer.observe(section.current);
+    } else {
+      loadReadme();
+    }
+    return () => {
+      observer?.disconnect();
+      controller.abort();
+    };
   }, [source]);
 
   return (
-    <section className="project-readme" aria-labelledby="project-readme-title">
+    <section ref={section} className="project-readme" aria-labelledby="project-readme-title">
       <div className="project-readme__heading">
         <div>
           <h2 id="project-readme-title">README</h2>

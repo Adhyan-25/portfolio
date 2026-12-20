@@ -2,7 +2,8 @@
 @media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .work-story__intro-runway { block-size: 115svh; }
 
-  .work-story[data-scene-offstage='true'] :is(.work-story__reel, .work-story__stage) {
+  /* Let the browser raster the closed cover as it approaches the viewport. */
+  .work-story[data-scene-offstage='true'] :is(.work-story__stage, .work-story__reel-links) {
     visibility: hidden;
   }
   .work-story[data-scene-offstage='true'] :is(.work-story__reel-links a, .work-story__link) {
@@ -42,8 +43,9 @@
     border: 1px solid var(--notebook-cover-edge);
     border-radius: 0.23rem 0.74rem 0.58rem 0.23rem;
     background:
-      linear-gradient(to right, rgb(49 31 16 / 24%), transparent 8% calc(100% - 1px), rgb(255 244 210 / 30%)),
-      repeating-linear-gradient(0deg, transparent 0 3px, rgb(52 35 20 / 4%) 3px 4px),
+      url('./textures/cover-spine.png') left top / 8% 100% no-repeat,
+      url('./textures/cover-rim.png') right top / 1px 100% no-repeat,
+      url('./textures/cover-grain.png') left bottom / 100% 4px repeat-y,
       var(--notebook-cover-board);
     backface-visibility: hidden;
   }

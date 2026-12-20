@@ -25,6 +25,7 @@
   aspect-ratio: var(--story-preview-aspect);
   overflow: hidden;
   isolation: isolate;
+  will-change: transform;
   background: var(--story-image-backdrop, var(--surface));
 }
 .work-story__slide[data-status="ready"]:is([data-active="true"], [data-previous="true"]) .browser-preview__surface::before {
