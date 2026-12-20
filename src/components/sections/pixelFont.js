@@ -1,4 +1,24 @@
 // Seven-row bitmap alphabet shared by the hero name and chapter headings.
+export function wordPixels(word) {
+  const points = [];
+  let left = 0;
+  for (const letter of word.toUpperCase()) {
+    if (letter === ' ') {
+      left += 3;
+      continue;
+    }
+    if (!pixelFont[letter]) return null;
+    const rows = pixelFont[letter].split('/');
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] === '1') points.push([left + x + 0.1, y + 0.1]);
+      }
+    });
+    left += rows[0].length + 1;
+  }
+  return { points, width: left - 1 };
+}
+
 export const pixelFont = {
   A: '01110/11011/11011/11111/11011/11011/11011',
   B: '11110/11011/11011/11110/11011/11011/11110',

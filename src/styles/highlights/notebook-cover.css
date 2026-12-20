@@ -2,12 +2,6 @@
 @media (min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .work-story__intro-runway { block-size: 115svh; }
 
-  .work-story[data-sticky='true'] .work-story__reel {
-    translate: var(--notebook-intro-shift, 0px) 0;
-  }
-  .work-story[data-intro-phase] .work-story__stage {
-    opacity: var(--notebook-preview-arrival, 0);
-  }
   .work-story[data-scene-offstage='true'] :is(.work-story__reel, .work-story__stage) {
     visibility: hidden;
   }
@@ -21,9 +15,6 @@
   .work-story[data-intro-phase='opening'] :is(.work-story__reel-links a, .work-story__link) {
     pointer-events: none;
   }
-  .work-story[data-intro-phase='opening'] .work-story__reel-links {
-    opacity: var(--notebook-preview-arrival, 0);
-  }
 
   .work-story__notebook-cover {
     --notebook-cover-ink: #34271b;
@@ -33,7 +24,6 @@
     position: relative;
     z-index: 3;
     display: grid;
-    transform: rotateY(var(--notebook-intro-angle, 0deg));
     transform-origin: left center;
     transform-style: preserve-3d;
   }

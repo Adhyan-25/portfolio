@@ -1,31 +1,23 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { featuredPreviewProjects as featured } from '../../../data/projects.js';
-
-function paintMobileNotebookTurn(book, turn) {
-  book.style.setProperty('--mobile-turn-angle', (-178 * Number(turn)).toFixed(2) + 'deg');
-  book.style.setProperty('--mobile-fold-shadow', (Math.sin(Number(turn) * Math.PI) * 0.24).toFixed(3));
-}
+import { useLayoutEffect, useRef } from 'react';
 
 export function useMobileNotebook() {
-  const [scene, setScene] = useState({ front: 0, back: -1, page: 0, turn: '0.000' });
   const runway = useRef(null);
   const stage = useRef(null);
   const track = useRef(null);
-  const committedScene = useRef(scene);
-  const latestTurn = useRef(null);
-
-  useLayoutEffect(() => {
-    committedScene.current = scene;
-    const latest = latestTurn.current;
-    paintMobileNotebookTurn(stage.current, latest?.scene === scene ? latest.turn : scene.turn);
-  }, [scene]);
 
   useLayoutEffect(() => {
     const book = stage.current;
     const rail = track.current;
     let frame = 0;
     let layout;
-    let nextScene = committedScene.current;
+    const spread = book.querySelector('.mobile-notebook__page');
+    const faces = [...spread.children];
+    const shadows = faces.map(face => face.querySelector('.mobile-notebook__shadow'));
+    const last = faces.length - 1;
+    let active = 0;
+    let front = 0;
+    let back = -1;
+    let previousOffset = -1;
 
     function measure() {
       const height = book.offsetHeight + 'px';
@@ -41,7 +33,7 @@ export function useMobileNotebook() {
       // A Work jump must show the unturned cover even when the book is already centered.
       return {
         origin: Math.max(stickyStart, sectionStart),
-        step: rail.offsetHeight / (featured.length + 0.55),
+        step: rail.offsetHeight / (last + 0.55),
       };
     }
 
@@ -49,25 +41,43 @@ export function useMobileNotebook() {
       frame = 0;
       const { origin, step } = (layout ??= measure());
       if (!step) return;
-      const offset = Math.max(0, Math.min(featured.length, (window.scrollY - origin) / step));
+      const offset = Math.max(0, Math.min(last, (window.scrollY - origin) / step));
+      if (offset === previousOffset) return;
+      previousOffset = offset;
       const index = Math.floor(offset);
-      const phase = index === featured.length ? 0 : Math.min(1, Math.max(0, (offset - index - 0.22) / 0.46));
-      const front = phase === 1 ? index + 1 : index;
-      const back = phase > 0 && phase < 1 ? index + 1 : -1;
+      const phase = index === last ? 0 : Math.min(1, Math.max(0, (offset - index - 0.22) / 0.46));
+      const nextFront = phase === 1 ? index + 1 : index;
+      const nextBack = phase > 0 && phase < 1 ? index + 1 : -1;
       const page = phase >= 0.57 ? index + 1 : index;
-      const turn = (back < 0 ? 0 : phase).toFixed(3);
-      if (nextScene.front !== front || nextScene.back !== back || nextScene.page !== page) {
-        nextScene = { front, back, page, turn };
-        // The angle must land with the new face attributes, before the browser paints.
-        latestTurn.current = { scene: nextScene, turn };
-        setScene(nextScene);
-      } else if (latestTurn.current?.turn !== turn) {
-        latestTurn.current = { scene: nextScene, turn };
-        if (committedScene.current === nextScene) paintMobileNotebookTurn(book, turn);
+      if (active !== page) {
+        faces[active].setAttribute('inert', '');
+        faces[page].removeAttribute('inert');
+        spread.dataset.page = page ? 'project' : 'cover';
+        if (page) spread.dataset.project = faces[page].dataset.project;
+        else delete spread.dataset.project;
+        active = page;
+      }
+      if (front !== nextFront || back !== nextBack) {
+        faces[front].style.removeProperty('transform');
+        faces[front].dataset.face = 'hidden';
+        if (back >= 0) {
+          faces[back].dataset.face = 'hidden';
+          shadows[back].style.removeProperty('opacity');
+        }
+        front = nextFront;
+        back = nextBack;
+        faces[front].dataset.face = back < 0 ? 'rest' : 'turning';
+        if (back >= 0) faces[back].dataset.face = 'underneath';
+      }
+      // Touch only the turning sheet and its shadow, never the whole book.
+      if (back >= 0) {
+        faces[front].style.transform = 'rotateY(' + (-178 * phase).toFixed(2) + 'deg)';
+        shadows[back].style.opacity = (Math.sin(phase * Math.PI) * 0.24).toFixed(3);
       }
     }
 
     function queue() {
+      if (layout && previousOffset === last && window.scrollY >= layout.origin + last * layout.step) return;
       if (!frame) frame = window.requestAnimationFrame(paint);
     }
     function invalidate() {
@@ -91,5 +101,5 @@ export function useMobileNotebook() {
     };
   }, []);
 
-  return { scene, runway, stage, track };
+  return { runway, stage, track };
 }

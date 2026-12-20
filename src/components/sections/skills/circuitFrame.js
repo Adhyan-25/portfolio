@@ -27,7 +27,7 @@ export function circuitFrame(layout, top) {
       progress = 0;
     } else if (!progress) to = -1;
   }
-  return { top, intro, shift, from, to, progress, raw };
+  return { top, intro, from, to, progress, raw };
 }
 
 export function visibleCards(cards, { from, to, progress, raw }) {

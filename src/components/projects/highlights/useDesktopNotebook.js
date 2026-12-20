@@ -10,12 +10,14 @@ export function useDesktopNotebook(chapters) {
     const markers = [...(chapters.current?.querySelectorAll('[data-chapter]') ?? [])];
     const pages = [...(root?.querySelectorAll('.work-story__notebook-page') ?? [])];
     if (!root || !story || !intro || !markers.length || pages.length !== markers.length) return undefined;
+    const cover = root.querySelector('.work-story__notebook-cover');
+    const links = root.querySelector('.work-story__reel-links');
+    const preview = story.querySelector('.work-story__stage');
     let frame = 0;
     let landmarks;
     let disposed = false;
     let previousIntroPhase;
     let previousPosition = '';
-    let previousProgress = -1;
     let previousIntro = '';
     let previousOffstage;
     const clamp = (value) => Math.min(1, Math.max(0, value));
@@ -82,10 +84,11 @@ export function useDesktopNotebook(chapters) {
           story.dataset.introPhase = phase;
           previousIntroPhase = phase;
         }
-        story.style.setProperty('--notebook-intro-progress', introProgress.toFixed(4));
-        story.style.setProperty('--notebook-intro-angle', (-180 * introProgress).toFixed(2) + 'deg');
-        story.style.setProperty('--notebook-intro-shift', introShift.toFixed(2) + 'px');
-        story.style.setProperty('--notebook-preview-arrival', arrival.toFixed(4));
+        // Keep the moving cover independent of the screenshots and other sheets.
+        root.style.setProperty('--notebook-intro-progress', introProgress.toFixed(4));
+        root.style.translate = introShift.toFixed(2) + 'px 0';
+        cover.style.transform = 'rotateY(' + (-180 * introProgress).toFixed(2) + 'deg)';
+        preview.style.opacity = links.style.opacity = arrival.toFixed(4);
         previousIntro = introPosition;
       }
 
@@ -94,18 +97,17 @@ export function useDesktopNotebook(chapters) {
         pages.forEach((page, index) => {
           page.dataset.page = index === basePage ? 'base' : index === turningPage ? 'turning' : 'hidden';
         });
-        root.dataset.notebookPhase = turningPage < 0 ? 'rest' : 'turn';
         previousPosition = position;
       }
-      if (progress !== previousProgress) {
-        root.style.setProperty('--notebook-progress', progress.toFixed(4));
-        root.style.setProperty('--notebook-angle', (-180 * progress).toFixed(2) + 'deg');
-        root.style.setProperty('--notebook-curl', Math.sin(progress * Math.PI).toFixed(4));
-        previousProgress = progress;
+      if (turningPage >= 0) {
+        const sheet = pages[turningPage];
+        sheet.style.setProperty('--notebook-angle', (-180 * progress).toFixed(2) + 'deg');
+        sheet.style.setProperty('--notebook-curl', Math.sin(progress * Math.PI).toFixed(4));
       }
     }
 
     function queuePaint() {
+      if (landmarks && previousOffstage && (window.scrollY <= landmarks.sceneStart || window.scrollY >= landmarks.sceneEnd)) return;
       if (!frame) frame = window.requestAnimationFrame(paintPage);
     }
 
@@ -134,8 +136,7 @@ export function useDesktopNotebook(chapters) {
       if (frame) window.cancelAnimationFrame(frame);
       delete story.dataset.introPhase;
       delete story.dataset.sceneOffstage;
-      ['--notebook-intro-progress', '--notebook-intro-angle', '--notebook-intro-shift', '--notebook-preview-arrival']
-        .forEach((property) => story.style.removeProperty(property));
+      preview.style.removeProperty('opacity');
     };
   }, [chapters]);
 

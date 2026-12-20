@@ -111,7 +111,7 @@ function useEducationTrace(list) {
           step.style.setProperty('--education-thread', clamp((y - node) / (nodes[index + 1] - node)));
         }
       });
-      section.dataset.educationReveal = 'true';
+      if (section.dataset.educationReveal !== 'true') section.dataset.educationReveal = 'true';
       if (section.hasAttribute(openingPending)) {
         const inset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
         const anchorTop = section.getBoundingClientRect().top;

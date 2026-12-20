@@ -1,0 +1,26 @@
+.terminal-dialog {
+  width: min(51rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  scroll-padding-block-start: 4rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.terminal-dialog::backdrop { background: rgb(22 17 11 / 68%); }
+:root[data-theme='dark'] .terminal-dialog::backdrop { background: transparent; }
+
+.terminal-dialog__head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.75rem 0.4rem 1rem;
+}
+
+.terminal-dialog__head h2 { font-size: 1.05rem; }

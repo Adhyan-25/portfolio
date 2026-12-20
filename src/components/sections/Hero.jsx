@@ -13,11 +13,11 @@ function stopNameReveal(event) {
   delete name.dataset.nameReplay;
 }
 
-function NameWord({ word, accent = false, last = false }) {
+function NameWord({ word, interactive, accent = false, last = false }) {
   return (
     <span className={accent ? 'hero__word-layer hero__name-accent' : 'hero__word-layer'}>
       <span className="hero__name-mask" onAnimationEnd={last ? stopNameReveal : undefined}>
-        <PixelWord word={word} />
+        <PixelWord word={word} interactive={interactive} />
       </span>
       <span className="hero__stream-flecks" aria-hidden="true" />
     </span>
@@ -33,7 +33,7 @@ function playNameReveal(name) {
 
 export default function Hero({ introReady }) {
   const [firstName, ...restOfName] = profile.name.split(' ');
-  const { heading, clear, pointerEvents } = usePixelMotion(profile.name);
+  const { heading, clear, pointerEvents, interactive } = usePixelMotion(profile.name);
   const hero = useRef(null);
   const nameMotion = useRef(null);
   const lastNameTouch = useRef(-Infinity);
@@ -100,8 +100,8 @@ export default function Hero({ introReady }) {
               if (touchMenu || legacyTouchMenu) event.preventDefault();
             }}>
             <h1 ref={heading} id="hero-title" aria-label={profile.name}>
-              <NameWord word={firstName} last={restOfName.length === 0} />
-              {restOfName.length > 0 && <NameWord word={restOfName.join(' ')} accent last />}
+              <NameWord word={firstName} interactive={interactive} last={restOfName.length === 0} />
+              {restOfName.length > 0 && <NameWord word={restOfName.join(' ')} interactive={interactive} accent last />}
             </h1>
             <button type="button" className="hero__name-trigger" aria-label="Replay name animation" onClick={(event) => {
               if (event.detail !== 0 || window.matchMedia(reducedMotion).matches) return;

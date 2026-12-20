@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts.js';
 import { useCursorMotion } from './hooks/useCursorMotion.js';
@@ -17,12 +17,25 @@ import Contact from './components/sections/Contact.jsx';
 import Education from './components/sections/Education.jsx';
 import Hero from './components/sections/Hero.jsx';
 import Skills from './components/sections/Skills.jsx';
-import Terminal from './components/terminal/Terminal.jsx';
 import ScrollProgress from './components/ui/ScrollProgress.jsx';
 import RouteLoading from './components/ui/RouteLoading.jsx';
 import BootScreen, { shouldSkipBoot } from './components/ui/BootScreen.jsx';
 
 const ProjectPage = lazy(() => import('./components/projects/ProjectPage.jsx'));
+const Terminal = lazy(() => import('./components/terminal/Terminal.jsx'));
+
+// Boot progress and dialog state do not change the chapters below the hero.
+const HomeChapters = memo(function HomeChapters() {
+  return (
+    <>
+      <FeaturedProjects />
+      <Skills />
+      <About />
+      <Education />
+      <Contact />
+    </>
+  );
+});
 
 function isTerminalBackdrop(event) {
   if (event.target !== event.currentTarget) return false;
@@ -166,11 +179,7 @@ export default function App() {
         ) : (
           <>
             <Hero introReady={intro === 'ready' || intro === 'skip'} />
-            <FeaturedProjects />
-            <Skills />
-            <About />
-            <Education />
-            <Contact />
+            <HomeChapters />
           </>
         )}
       </main>
@@ -188,7 +197,11 @@ export default function App() {
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-        {terminalUsed && <Terminal theme={theme} onAction={performAction} />}
+        {terminalUsed && (
+          <Suspense fallback={<span role="status">Loading terminal…</span>}>
+            <Terminal theme={theme} onAction={performAction} />
+          </Suspense>
+        )}
       </dialog>
       {(intro === 'boot' || intro === 'reveal') && <BootScreen onReveal={revealIntro} onDone={completeIntro} />}
     </>

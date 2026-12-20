@@ -2,6 +2,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { pixelFont } from './pixelFont.js';
 import { usePixelMotion } from './PixelTitle.jsx';
+import { PixelTiles } from './PixelTiles.jsx';
 import { interests } from '../../data/interests.js';
 
 const desktopInterestMorphMedia = '(min-width: 61rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
@@ -56,13 +57,12 @@ const finalReadingHold = 1.7;
 const phoneFinalReadingHold = 0.92;
 const trackDistance = introReadingHold + (sequence.length - 1) * beatDistance + switchDistance + finalReadingHold;
 
-const PixelIcons = memo(function PixelIcons() {
+const PixelIcons = memo(function PixelIcons({ interactive }) {
   return (
     <svg viewBox={'0 0 ' + wordWidth + ' 11'} width={wordWidth} height="11" focusable="false" data-pixel-word="">
       {silhouettes.map(({ id, pixels }) => (
         <g key={id} data-symbol={id}>
-          {pixels.map(([x, y]) => <rect key={x + ':' + y} className="about-interest-morph__tile" x={x} y={y}
-            width="0.8" height="0.8" data-pixel-x={x + 0.4} data-pixel-y={y + 0.4} />)}
+          <PixelTiles points={pixels} interactive={interactive} className="about-interest-morph__tile" />
         </g>
       ))}
       <rect className="about-interest-morph__brush" x={(wordWidth - 16) / 2} width="16" height="11" fill="transparent" />
@@ -73,7 +73,7 @@ const PixelIcons = memo(function PixelIcons() {
 
 export default function InterestPixelMorph({ trigger, interest, auto, onScrollInterest }) {
   const [host, setHost] = useState(null);
-  const { heading: figure, pointerEvents, clear } = usePixelMotion('about-interests');
+  const { heading: figure, pointerEvents, clear, interactive } = usePixelMotion('about-interests');
   const clearBrush = useRef(clear);
   useLayoutEffect(() => { clearBrush.current = clear; });
   const selection = useRef({ id: interest?.id, auto });
@@ -141,11 +141,14 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
     let previousFrom;
     let previousTo;
     let previousIntro;
+    let sectionTop;
 
     const paint = () => {
       frame = 0;
       const height = compact ? phoneHeight : window.innerHeight;
-      const travel = clamp((headerInset - section.getBoundingClientRect().top) / (height * scale), 0, distance);
+      const scroll = window.scrollY;
+      sectionTop ??= section.getBoundingClientRect().top + scroll;
+      const travel = clamp((headerInset + scroll - sectionTop) / (height * scale), 0, distance);
       const elapsed = Math.max(0, travel - introReadingHold);
       const beat = Math.min(sequence.length - 1, Math.floor(elapsed / beatDistance));
       const local = clamp((elapsed - beat * beatDistance) / switchDistance);
@@ -207,6 +210,7 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
       if (!frame) frame = requestAnimationFrame(paint);
     };
     const resize = () => {
+      sectionTop = undefined;
       headerInset = header?.offsetHeight ?? 72;
       if (compact !== phone.matches) {
         compact = phone.matches;
@@ -224,9 +228,26 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
     };
     repaint.current = queue;
     paint();
-    window.addEventListener('scroll', queue, { passive: true });
+    const observeScroll = (nearby) => {
+      if (nearby) window.addEventListener('scroll', queue, { passive: true });
+      else window.removeEventListener('scroll', queue);
+      sectionTop = undefined;
+      queue();
+    };
+    const proximity = window.IntersectionObserver && new IntersectionObserver(
+      ([entry]) => observeScroll(entry.isIntersecting), { rootMargin: '300px 0px' },
+    );
+    if (proximity) proximity.observe(section);
+    else observeScroll(true);
+    const bounds = window.ResizeObserver && new ResizeObserver(() => {
+      sectionTop = undefined;
+      queue();
+    });
+    bounds?.observe(document.body);
     window.addEventListener('resize', resize);
     return () => {
+      proximity?.disconnect();
+      bounds?.disconnect();
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(frame);
@@ -240,7 +261,7 @@ export default function InterestPixelMorph({ trigger, interest, auto, onScrollIn
   if (!host) return null;
   return createPortal(
     <span ref={figure} className="about-interest-morph" aria-hidden="true" {...pointerEvents}>
-      <PixelIcons />
+      <PixelIcons interactive={interactive} />
       <span className="about-interest-morph__caption">{interest?.name}</span>
     </span>,
     host,

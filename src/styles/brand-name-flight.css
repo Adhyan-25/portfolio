@@ -1,5 +1,3 @@
-.brand__name { opacity: var(--brand-name-ink, 1); }
-.hero__name-motion { opacity: var(--hero-name-ink, 1); }
 .hero__name-motion[data-name-away] .hero__name-trigger { visibility: hidden; }
 
 .brand-name-flight {

@@ -1,3 +1,7 @@
+/* A card's progress changes on scroll. Its labels don't need to inherit it. */
+@property --skills-circuit-progress { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --skill-card-presence { syntax: '<number>'; inherits: false; initial-value: 0; }
+
 /* Unboxed skill groups sit directly on the section background. */
 #skills .skills-circuit .story-card,
 #skills .skills-circuit .story-card:hover {
@@ -189,7 +193,7 @@
 
   #skills[data-skill-track='touch'] .skills-circuit .story-card {
     position: absolute;
-    inset: var(--skill-touch-y, 0px) 0 auto;
+    inset: 0 0 auto;
     opacity: calc(var(--skill-card-presence, 0) * clamp(0, (var(--skills-intro, 0) - 0.55) * 2.223, 1));
     transition-property: none;
   }
@@ -247,7 +251,7 @@
   #skills[data-skill-track=''] .story-card {
     /* Do not ease transform/opacity behind live scrolling or when reversing. */
     transition-property: scale, background-color, box-shadow;
-    translate: 0 var(--skill-reel-center-shift, 0px);
+    translate: 0 0;
   }
 
   #skills[data-skill-track=''] .story-card:last-child { position: relative; inset-block-start: auto; }

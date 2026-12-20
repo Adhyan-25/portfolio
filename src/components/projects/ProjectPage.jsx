@@ -5,6 +5,10 @@ import BrowserPreview from './BrowserPreview.jsx';
 import ProjectDetail from './ProjectDetail.jsx';
 import ProjectReadme from './ProjectReadme.jsx';
 import { PixelHeadingText } from '../sections/PixelTitle.jsx';
+import '../../styles/projects.css';
+import '../../styles/architecture-diagram.css';
+import '../../styles/autocomplete-demo.css';
+import '../../styles/project-page.css';
 
 export default function ProjectPage({ project }) {
   const [previewOpen, setPreviewOpen] = useState(false);

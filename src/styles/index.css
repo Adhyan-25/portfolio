@@ -2,7 +2,7 @@
 @import './base.css';
 @import './components.css';
 @import './header.css';
-@import './terminal.css';
+@import './terminal-dialog.css';
 @import './hero.css';
 @import './preview-window.css';
 @import './hero-projects.css';
@@ -17,10 +17,6 @@
 @import './highlights/notebook-cover.css';
 @import './highlights/mobile-notebook.css';
 @import './highlights/notebook-ink.css';
-@import './projects.css';
-@import './architecture-diagram.css';
-@import './autocomplete-demo.css';
-@import './project-page.css';
 @import './contact.css';
 @import './keyframes.css';
 @import './motion.css';

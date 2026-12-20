@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { wordPixels } from '../sections/pixelFont.js';
 import '../../styles/brand-name-flight.css';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -8,15 +9,14 @@ const clamp = (x) => Math.max(0, Math.min(1, x));
 const smooth = (x) => { const t = clamp(x); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// Reuse the actual heading tiles. Build one static path per small packet once;
-// scrolling transforms those packets, not the individual heading squares.
-function makeStream(originals, art) {
-  const words = originals.map((svg, index) => {
-    const { width, height } = svg.viewBox.baseVal;
+// Use the same bitmap as the name without reading individual DOM tiles.
+function makeStream(labels, art) {
+  const words = labels.map((label, index) => {
+    const { width, points } = wordPixels(label);
     const bins = Array.from({ length: BAND_COUNT }, () => []);
-    svg.querySelectorAll('[data-pixel-x]').forEach((tile) => {
-      const x = Number(tile.dataset.pixelX);
-      const y = Number(tile.dataset.pixelY);
+    points.forEach(([left, top]) => {
+      const x = left + 0.4;
+      const y = top + 0.4;
       const rank = Math.max(0, Math.min(BAND_COUNT - 1, Math.floor((x + (y - 3.5) * .3) / width * BAND_COUNT)));
       bins[rank].push({ x, y });
     });
@@ -32,7 +32,7 @@ function makeStream(originals, art) {
       const center = tiles.reduce((p, tile) => [p[0] + tile.x, p[1] + tile.y], [0, 0]).map((sum) => sum / tiles.length);
       return [{ path, center, rank }];
     });
-    return { group, packets, width, height };
+    return { group, packets, width, height: 7 };
   });
   art.replaceChildren(...words.map(({ group }) => group));
   return words;
@@ -52,7 +52,7 @@ export default function BrandNameFlight({ name, target }) {
     const words = rest.length ? [first, rest.join(' ')] : [first];
     const originals = [...origin.querySelectorAll('[data-pixel-word]')];
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const stream = makeStream(originals, art);
+    let stream;
     const label = nav.firstChild;
     const start = 18;
     let length = 400;
@@ -63,7 +63,7 @@ export default function BrandNameFlight({ name, target }) {
     let alive = true;
 
     function showOrigin(opacity) {
-      origin.style.setProperty('--hero-name-ink', opacity);
+      origin.style.opacity = opacity;
       origin.toggleAttribute('data-name-away', opacity === 0);
     }
 
@@ -95,17 +95,18 @@ export default function BrandNameFlight({ name, target }) {
       if (reduce.matches || !ready) {
         const docked = p >= .55;
         art.style.opacity = '0';
-        nav.style.setProperty('--brand-name-ink', docked ? '1' : '0');
+        nav.style.opacity = docked ? '1' : '0';
         showOrigin(docked ? 0 : 1);
         return;
       }
 
       const leave = smooth((p - .015) / .17);
       const dock = smooth((p - .82) / .18);
-      nav.style.setProperty('--brand-name-ink', dock);
+      nav.style.opacity = dock;
       showOrigin(1 - leave);
       art.style.opacity = leave * (1 - dock);
       if (p === 0 || p === 1) return;
+      stream ??= makeStream(words, art);
 
       const singleLine = geometry.length === 2 && Math.abs(geometry[0].to.y - geometry[1].to.y) < 4;
       const sourceScroll = Math.min(y, start + 140);
@@ -132,7 +133,10 @@ export default function BrandNameFlight({ name, target }) {
       });
     }
 
-    const request = () => { if (!frame) frame = requestAnimationFrame(draw); };
+    const request = () => {
+      if (frame || (!dirty && last === 1 && window.scrollY >= start + length)) return;
+      frame = requestAnimationFrame(draw);
+    };
     const measure = () => { if (alive) { dirty = true; request(); } };
     const resize = 'ResizeObserver' in window ? new ResizeObserver(measure) : null;
     resize?.observe(hero);
@@ -151,8 +155,8 @@ export default function BrandNameFlight({ name, target }) {
       window.removeEventListener('scroll', request);
       window.removeEventListener('resize', measure);
       reduce.removeEventListener('change', measure);
-      nav.style.removeProperty('--brand-name-ink');
-      origin.style.removeProperty('--hero-name-ink');
+      nav.style.removeProperty('opacity');
+      origin.style.removeProperty('opacity');
       origin.removeAttribute('data-name-away');
     };
   }, [name, target]);

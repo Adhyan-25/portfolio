@@ -1,6 +1,6 @@
 const palette = {
-  K: 'var(--boot-pixel-ink)', G: 'var(--boot-pixel-gold)', L: 'var(--boot-pixel-bright)', C: 'var(--bg)',
-  S: 'var(--boot-pixel-mid)', W: 'var(--boot-pixel-screen)', D: 'var(--boot-pixel-deep)', B: 'var(--boot-pixel-ink)', T: 'var(--boot-pixel-gold)',
+  K: '--boot-pixel-ink', G: '--boot-pixel-gold', L: '--boot-pixel-bright', C: '--bg',
+  S: '--boot-pixel-mid', W: '--boot-pixel-screen', D: '--boot-pixel-deep', B: '--boot-pixel-ink', T: '--boot-pixel-gold',
 };
 
 export function randomAt(index, salt) {
@@ -39,20 +39,15 @@ function createPixelArt() {
       if (color === '.') continue;
       const angle = randomAt(index, 1) * Math.PI * 2;
       const distance = 520 + randomAt(index, 2) * 420;
-      const delay = (0.2 + randomAt(index, 3) * 1.9).toFixed(2);
-      const steam = color === 'T';
-      const blink = color === 'B';
       art.push({
-        key: index,
         x: x + 0.5,
         y: y + 0.5,
         color: palette[color],
-        left: `${(x / width) * 100}%`,
-        top: `${(y / height) * 100}%`,
-        delay: steam || blink ? `${delay}s, 2.6s` : `${delay}s`,
-        className: `boot__pixel${steam ? ' boot__pixel--steam' : ''}${blink ? ' boot__pixel--blink' : ''}`,
-        dx: `${Math.round(Math.cos(angle) * distance)}px`,
-        dy: `${Math.round(Math.sin(angle) * distance)}px`,
+        steam: color === 'T',
+        blink: color === 'B',
+        delay: Math.round(20 + randomAt(index, 3) * 190) * 10,
+        dx: Math.round(Math.cos(angle) * distance),
+        dy: Math.round(Math.sin(angle) * distance),
       });
       index++;
     }

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { config } from '../../config.js';
 import BootProgress from './boot/BootProgress.jsx';
-import { pixelArt, randomAt } from './boot/pixelArt.js';
+import BootPixels from './boot/BootPixels.jsx';
+import { randomAt } from './boot/pixelArt.js';
 
 const { showMs, exitMs, skipMs } = config.boot;
 
@@ -25,62 +26,10 @@ export default function BootScreen({ onReveal, onDone }) {
   const overlay = useRef(null);
   const art = useRef(null);
   const doneRef = useRef(false);
-  const pixelBrush = useRef({ frame: 0, point: null, tiles: new Map() });
-
-  const clearBrush = useCallback(() => {
-    const brush = pixelBrush.current;
-    cancelAnimationFrame(brush.frame);
-    brush.frame = 0;
-    brush.point = null;
-    brush.tiles.forEach((_, tile) => tile.style.removeProperty('translate'));
-    brush.tiles.clear();
-  }, []);
-
-  function pushPixels(event) {
-    if (event.pointerType !== 'mouse' || doneRef.current) return;
-    const brush = pixelBrush.current;
-    brush.point = { x: event.clientX, y: event.clientY };
-    if (brush.frame) return;
-    brush.frame = requestAnimationFrame(() => {
-      brush.frame = 0;
-      const sprite = art.current;
-      if (!sprite || !brush.point || doneRef.current) return;
-      const box = sprite.getBoundingClientRect();
-      const step = box.width / 31;
-      if (!step) return;
-      const x = (brush.point.x - box.left) / step;
-      const y = (brush.point.y - box.top) / step;
-      const next = new Map();
-      pixelArt.forEach((point, index) => {
-        const dx = point.x - x;
-        const dy = point.y - y;
-        const distance = Math.hypot(dx, dy);
-        const radius = 5.5;
-        if (distance >= radius) return;
-        const strength = step * 3.2 * (1 - distance / radius);
-        const offset = distance < 0.05 ? `${strength}px 0`
-          : `${(dx / distance * strength).toFixed(2)}px ${(dy / distance * strength).toFixed(2)}px`;
-        next.set(sprite.children[index], offset);
-      });
-      brush.tiles.forEach((_, tile) => { if (!next.has(tile)) tile.style.removeProperty('translate'); });
-      next.forEach((offset, tile) => { if (brush.tiles.get(tile) !== offset) tile.style.translate = offset; });
-      brush.tiles = next;
-    });
-  }
-
-  useEffect(() => {
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    motion.addEventListener('change', clearBrush);
-    return () => {
-      motion.removeEventListener('change', clearBrush);
-      clearBrush();
-    };
-  }, [clearBrush]);
 
   const finish = useCallback((skip = false) => {
     if (doneRef.current) return;
     doneRef.current = true;
-    clearBrush();
     const mark = document.querySelector('.brand__mark');
     const from = art.current?.getBoundingClientRect();
     const target = mark?.querySelector('.boot-computer-mark') ?? mark;
@@ -103,7 +52,7 @@ export default function BootScreen({ onReveal, onDone }) {
       },
     });
     onReveal();
-  }, [clearBrush, onReveal]);
+  }, [onReveal]);
 
   useLayoutEffect(() => {
     if (!exit) return undefined;
@@ -171,15 +120,8 @@ export default function BootScreen({ onReveal, onDone }) {
       </div>
 
       <div className="boot__centre">
-        <div className="boot__art" ref={art} aria-hidden="true"
-          onPointerMove={pushPixels} onPointerLeave={clearBrush}>
-          {pixelArt.map((point) => (
-            <span
-              className={point.className}
-              key={point.key}
-              style={{ '--pixel-color': point.color, '--pixel-x': point.left, '--pixel-y': point.top, '--pixel-delay': point.delay, '--pixel-dx': point.dx, '--pixel-dy': point.dy }}
-            />
-          ))}
+        <div className="boot__art" ref={art} aria-hidden="true">
+          <BootPixels exiting={Boolean(exit)} />
         </div>
         <BootProgress exit={exit} onComplete={finish} />
       </div>

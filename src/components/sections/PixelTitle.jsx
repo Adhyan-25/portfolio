@@ -1,45 +1,21 @@
-import { useEffect, useRef } from 'react';
-import { pixelFont } from './pixelFont.js';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { pixelFont, wordPixels } from './pixelFont.js';
+import { PixelTiles } from './PixelTiles.jsx';
 
-const pixelInset = 0.1;
-
-export function PixelWord({ word, wordClass = 'hero__pixel-word', tileClass = 'hero__name-pixel', showLabel = true }) {
-  const letters = [...word.toUpperCase()];
-  if (letters.some((letter) => letter !== ' ' && !pixelFont[letter])) return word;
-
-  let left = 0;
-  const shapes = letters.map((letter) => {
-    const x = left;
-    if (letter === ' ') {
-      left += 3;
-      return null;
-    }
-    const rows = pixelFont[letter].split('/');
-    left += rows[0].length + 1;
-    return (
-      <g key={x} transform={'translate(' + x + ' 0)'}>
-        {rows.map((row, y) => [...row].map((pixel, column) => {
-          if (pixel !== '1') return null;
-
-          return (
-            <rect key={y + '-' + column} className={tileClass} x={column + pixelInset} y={y + pixelInset}
-              width="0.8" height="0.8" data-pixel-x={x + column + 0.5} data-pixel-y={y + 0.5} />
-          );
-        }))}
-      </g>
-    );
-  });
+export const PixelWord = memo(function PixelWord({ word, wordClass = 'hero__pixel-word', tileClass = 'hero__name-pixel', showLabel = true, interactive }) {
+  const bitmap = wordPixels(word);
+  if (!bitmap) return word;
 
   return (
     <>
       {showLabel && <span className="sr-only">{word}</span>}
-      <svg className={wordClass} data-pixel-word="" viewBox={'0 0 ' + (left - 1) + ' 7'} width={left - 1} height="7"
+      <svg className={wordClass} data-pixel-word="" viewBox={'0 0 ' + bitmap.width + ' 7'} width={bitmap.width} height="7"
         preserveAspectRatio="xMinYMid meet" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-        {shapes}
+        <PixelTiles points={bitmap.points} className={tileClass} interactive={interactive} />
       </svg>
     </>
   );
-}
+});
 
 const brushRadius = 4.5;
 
@@ -72,8 +48,9 @@ function moveNearbyPixels(heading, { x, y }, pointer) {
     tiles.forEach(([tile, tileX, tileY]) => {
       const dx = tileX - point.x;
       const dy = tileY - point.y;
-      const distance = Math.hypot(dx, dy);
-      if (distance >= brushRadius) return;
+      const squared = dx * dx + dy * dy;
+      if (squared >= brushRadius * brushRadius) return;
+      const distance = Math.sqrt(squared);
       const strength = 2.7 * (1 - distance / brushRadius);
       const offset = distance < 0.05 ? '2.1px 0' : (dx / distance * strength).toFixed(2) + 'px ' + (dy / distance * strength).toFixed(2) + 'px';
       next.set(tile, offset);
@@ -86,16 +63,38 @@ function moveNearbyPixels(heading, { x, y }, pointer) {
 }
 
 export function usePixelMotion(contentKey) {
+  const [interactive, setInteractive] = useState(false);
   const reduced = useRef(false);
   const heading = useRef(null);
   const pointerMotion = useRef({ frame: 0, releaseTimer: 0, point: null, contact: null, words: null, tiles: new Map() });
+
+  function settle() {
+    const pointer = pointerMotion.current;
+    clearPixelPointer(pointer);
+    // Keep the rectangles for the 150 ms return transition, then restore the path.
+    pointer.releaseTimer = window.setTimeout(() => {
+      pointer.words = null;
+      setInteractive(false);
+    }, 180);
+  }
+
+  useLayoutEffect(() => {
+    const pointer = pointerMotion.current;
+    if (interactive && pointer.point && heading.current) {
+      moveNearbyPixels(heading.current, pointer.point, pointer);
+    }
+  }, [interactive]);
 
   useEffect(() => {
     const pointer = pointerMotion.current;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const stopOnReduce = () => {
       reduced.current = motion.matches;
-      if (reduced.current) clearPixelPointer(pointer);
+      if (reduced.current) {
+        clearPixelPointer(pointer);
+        pointer.words = null;
+        setInteractive(false);
+      }
     };
     stopOnReduce();
     motion.addEventListener('change', stopOnReduce);
@@ -111,6 +110,10 @@ export function usePixelMotion(contentKey) {
     window.clearTimeout(pointer.releaseTimer);
     pointer.releaseTimer = 0;
     pointer.point = { x: event.clientX, y: event.clientY };
+    if (!interactive) {
+      setInteractive(true);
+      return;
+    }
     if (!pointer.frame) {
       pointer.frame = requestAnimationFrame(() => {
         pointer.frame = 0;
@@ -135,18 +138,19 @@ export function usePixelMotion(contentKey) {
     const quickTap = performance.now() - pointer.contact.start < 130;
     pointer.contact = null;
     // A fast tap still gets a visible response before its tiles settle.
-    if (quickTap) pointer.releaseTimer = window.setTimeout(() => clearPixelPointer(pointer), 105);
-    else clearPixelPointer(pointer);
+    if (quickTap) pointer.releaseTimer = window.setTimeout(settle, 105);
+    else settle();
   }
 
   function leavePixelPointer(event) {
     const pointer = pointerMotion.current;
-    if (event.pointerType === 'mouse' || pointer.contact?.id === event.pointerId) clearPixelPointer(pointer);
+    if (event.pointerType === 'mouse' || pointer.contact?.id === event.pointerId) settle();
   }
 
   return {
     heading,
-    clear: () => clearPixelPointer(pointerMotion.current),
+    interactive,
+    clear: settle,
     pointerEvents: {
       onPointerEnter: movePixelPointer,
       onPointerMove: movePixelPointer,
@@ -158,8 +162,8 @@ export function usePixelMotion(contentKey) {
   };
 }
 
-export function PixelHeadingText({ text, className = '' }) {
-  const { heading, pointerEvents } = usePixelMotion(text);
+export const PixelHeadingText = memo(function PixelHeadingText({ text, className = '' }) {
+  const { heading, pointerEvents, interactive } = usePixelMotion(text);
   const words = text.trim().split(/\s+/);
   if (!text.trim() || words.some((word) => [...word.toUpperCase()].some((letter) => !pixelFont[letter]))) {
     return <span className={className}>{text}</span>;
@@ -169,7 +173,7 @@ export function PixelHeadingText({ text, className = '' }) {
     <span ref={heading} className={('pixel-heading-text ' + className).trim()} {...pointerEvents}>
       <span className="sr-only">{text}</span>
       {words.map((word, index) => <PixelWord key={index + '-' + word} word={word} showLabel={false}
-        wordClass="pixel-heading-word" tileClass="pixel-heading-tile" />)}
+        wordClass="pixel-heading-word" tileClass="pixel-heading-tile" interactive={interactive} />)}
     </span>
   );
-}
+});

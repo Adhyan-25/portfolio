@@ -35,15 +35,17 @@ export function useSkillsCircuit() {
     let previous = firstPair;
     const painter = createCircuitPainter(section, cards);
     let layout;
+    let sectionTop;
 
     function measure() {
       layout = measureCircuit({ section, list, cards, header, touch: touch.matches });
+      sectionTop = section.getBoundingClientRect().top + window.scrollY;
     }
 
     function update() {
       frame = 0;
       if (!active) return;
-      const state = circuitFrame(layout, section.getBoundingClientRect().top);
+      const state = circuitFrame(layout, sectionTop - window.scrollY);
       painter.paint(layout, state);
       const { from, to, progress } = state;
 

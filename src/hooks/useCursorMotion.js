@@ -14,26 +14,28 @@ export function useCursorMotion() {
     light.setAttribute('aria-hidden', 'true');
     const editor = 'textarea, input:not([type]), input:is([type="text"], [type="email"], [type="search"], [type="password"], [type="tel"], [type="url"], [type="number"]), [contenteditable]:not([contenteditable="false"])';
 
-    function moveSpot(previous, next, kind) {
-      if (previous !== next) previous?.removeAttribute(kind);
+    function moveSpot(previous, next, kind, rect) {
+      if (previous !== next) {
+        previous?.removeAttribute(kind);
+        next?.setAttribute(kind, '');
+      }
       if (!next) return;
-      const rect = next.getBoundingClientRect();
-      next.setAttribute(kind, '');
       next.style.setProperty('--spot-x', `${pointer.clientX - rect.left}px`);
       next.style.setProperty('--spot-y', `${pointer.clientY - rect.top}px`);
     }
 
     function update() {
       frame = 0;
-      light.hidden = Boolean(pointer.target.closest(editor) || pointer.target.closest('iframe'));
-      light.style.transform = `translate3d(${pointer.clientX}px, ${pointer.clientY}px, 0)`;
       const nextCard = pointer.target.closest(cards);
       const nextHeading = pointer.target.closest(headings);
+      const cardRect = nextCard?.getBoundingClientRect();
       const rect = nextHeading?.getBoundingClientRect();
       const insideHeading = rect && pointer.clientX >= rect.left && pointer.clientX <= rect.right
         && pointer.clientY >= rect.top && pointer.clientY <= rect.bottom;
-      moveSpot(card, nextCard, 'data-cursor-card');
-      moveSpot(heading, insideHeading ? nextHeading : null, 'data-cursor-heading');
+      light.hidden = Boolean(pointer.target.closest(editor) || pointer.target.closest('iframe'));
+      light.style.transform = `translate3d(${pointer.clientX}px, ${pointer.clientY}px, 0)`;
+      moveSpot(card, nextCard, 'data-cursor-card', cardRect);
+      moveSpot(heading, insideHeading ? nextHeading : null, 'data-cursor-heading', rect);
       card = nextCard;
       heading = insideHeading ? nextHeading : null;
     }
@@ -45,6 +47,8 @@ export function useCursorMotion() {
     }
 
     function reset() {
+      if (!pointer) return;
+      pointer = null;
       cancelAnimationFrame(frame);
       frame = 0;
       card?.removeAttribute('data-cursor-card');

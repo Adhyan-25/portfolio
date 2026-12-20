@@ -4,11 +4,10 @@ export default function ScrollProgress() {
   const bar = useRef(null);
 
   useEffect(() => {
+    if (window.CSS?.supports('animation-timeline: scroll(root)')) return undefined;
     const indicator = bar.current;
-    const preview = document.querySelector('.hero-projects');
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
     let frame = 0;
-    let previousOffset;
     let scrollable = 0;
 
     const update = () => {
@@ -16,12 +15,6 @@ export default function ScrollProgress() {
       const scroll = Math.max(0, window.scrollY);
       const progress = scrollable ? Math.min(scroll / scrollable, 1) : 0;
       indicator.style.transform = `scaleX(${progress})`;
-
-      const offset = Math.min(Math.round(scroll * 0.14), 72);
-      if (preview && offset !== previousOffset) {
-        preview.style.setProperty('--hero-scroll-offset', `${offset}px`);
-        previousOffset = offset;
-      }
     };
     const schedule = () => {
       if (motion.matches && !frame) frame = requestAnimationFrame(update);

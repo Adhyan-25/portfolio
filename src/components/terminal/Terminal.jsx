@@ -5,6 +5,7 @@ import { PRIMARY_COMMANDS, complete, normalizeInput, runCommand } from '../../ut
 import { plainText } from '../../utils/typewriter.js';
 import Entry from './Entry.jsx';
 import Prompt from './Prompt.jsx';
+import '../../styles/terminal.css';
 
 const INTRO_LINES = [
   { kind: 'text', text: profile.name, tone: 'heading' },
@@ -30,6 +31,15 @@ export default function Terminal({ theme, active = true, onAction }) {
   const introAdded = useRef(false);
   const inputRef = useRef(null);
   const logRef = useRef(null);
+
+  // The first open can finish loading after the dialog's initial focus pass.
+  useEffect(() => {
+    const input = inputRef.current;
+    const dialog = input?.closest('dialog[open]');
+    if (dialog && dialog.contains(document.activeElement) && !window.matchMedia('(hover: none), (pointer: coarse)').matches) {
+      input.focus({ preventScroll: true });
+    }
+  }, []);
 
   const onTerminalPointerMove = (event) => {
     if (event.pointerType === 'touch') return;

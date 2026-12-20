@@ -54,6 +54,20 @@ Run `npm run build` to check project data, local covers and tests. Run `npm run 
 - [BootScreen.jsx](src/components/ui/BootScreen.jsx) handles intro timing and skipping. Its [boot folder](src/components/ui/boot) contains the progress bar and pixel artwork.
 - [Tests](tests) use Node’s built-in test runner. Run a single file with `node --test tests/projects.test.js`.
 
+### Check scrolling after a change
+
+Run `npm run build`, start `npm run preview`, then use Playwright CLI in a second terminal. Substitute the preview address if Vite picked a different port.
+
+```bash
+playwright-cli open http://127.0.0.1:4173/ --browser chrome
+playwright-cli run-code --filename scripts/measure-scroll.js
+playwright-cli close
+```
+
+The script skips the intro and scrolls through 185 positions in Chrome. It compares a 390 px touch viewport at 4× CPU slowdown with a 1440 px desktop viewport at normal speed. Run several passes on the same machine with similar background load. Lower frame intervals and fewer frames over 50 ms indicate smoother scrolling. Treat these as local comparisons. For real touch latency, test on a phone.
+
+The pixel headings use a single SVG path per word until pointer interaction needs separate tiles. The intro uses a canvas for the computer sprite. The notebook and skills hooks update moving elements directly during a scroll. Keep layout reads in their measurement functions.
+
 ### Add skills or interests
 
 In `src/data/skills.js`, add an item to a skill group or add a new group. Interests in `src/data/interests.js` with details become expandable chips; other interests remain plain labels.

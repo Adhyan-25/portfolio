@@ -155,7 +155,7 @@ export default function HeroProjects({ introReady }) {
                 <BrowserPreview project={item} className="hero-projects__image">
                   <ProjectCover
                     project={item}
-                    loading="eager"
+                    loading={index === initialProject || index === previewIndex ? 'eager' : 'lazy'}
                     sizes="(max-width: 53rem) 80vw, 42vw"
                     onLoad={({ currentTarget }) => {
                       const markReady = () => setCoverStatus((status) => ({ ...status, [index]: 'ready' }));
