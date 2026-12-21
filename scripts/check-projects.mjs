@@ -1,7 +1,8 @@
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { projects } from '../src/data/projects.js';
+import { inspectGif } from './gif-preview.mjs';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const errors = [];
@@ -63,18 +64,19 @@ for (const [index, project] of projects.entries()) {
   }
 
   if (project.preview !== undefined) {
-    const { kind, src, title } = project.preview ?? {};
-    if (!['recording', 'embed', 'link'].includes(kind)) error('preview.kind must be recording, embed, or link');
-    if (kind === 'recording') {
-      const recordingPath = checkAsset(src, error);
-      for (const field of ["width", "height"]) {
-        const value = project.preview[field];
-        if (value !== undefined && (!Number.isInteger(value) || value <= 0)) error("preview." + field + " must be a positive integer");
-      }
-      if (recordingPath && statSync(recordingPath).size > 120 * 1024) error("recording exceeds the 120 KiB preview budget");
-      if (src === project.coverSrc) error('recordings need a separate still cover');
-    } else if (!project.links?.demo) error('embed and link previews need links.demo');
-    if (title !== undefined && !hasText(title)) error('preview.title must be text');
+    const { kind, src } = project.preview ?? {};
+    if (kind !== 'recording') error('preview.kind must be recording');
+    const recordingPath = checkAsset(src, error);
+    if (src === project.coverSrc) error('recordings need a separate still cover');
+    if (recordingPath) {
+      if (statSync(recordingPath).size > 120 * 1024) error('recording exceeds 120 KiB');
+      try {
+        const { frames, looping, durationMs, timedFrames } = inspectGif(readFileSync(recordingPath));
+        if (looping || frames<2 || frames!==timedFrames || durationMs<100 || durationMs>4700) {
+          error('inline recordings must be one timed pass of at most 4.7 seconds');
+        }
+      } catch { error('recording is not a supported GIF'); }
+    }
   }
 
   if (project.links !== undefined) {

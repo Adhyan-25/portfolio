@@ -35,3 +35,6 @@
 }
 .browser-preview__surface { position: relative; min-inline-size: 0; }
 .browser-preview__surface > img { display: block; inline-size: 100%; block-size: auto; object-fit: contain; }
+
+.inline-recording { position: absolute; inset: 0; pointer-events: none; }
+.inline-recording img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--surface); }

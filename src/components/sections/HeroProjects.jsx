@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { featuredPreviewProjects as previews, initialPreviewProject } from '../../data/projects.js';
 import BrowserPreview from '../projects/BrowserPreview.jsx';
 import ProjectCover from '../projects/ProjectCover.jsx';
+import InlineRecording from '../projects/InlineRecording.jsx';
 import { projectUrl } from '../../utils/urls.js';
 
 const intervalMs = 1500;
@@ -15,6 +16,8 @@ export default function HeroProjects({ introReady, mounted }) {
   const [loadGallery, setLoadGallery] = useState(false);
   const carousel = useRef(null);
   const hoverTimer = useRef(0);
+  const playedRecordings = useRef(null);
+  playedRecordings.current ??= new Set();
   const [inView, setInView] = useState(() => !import.meta.env.SSR && !('IntersectionObserver' in window));
   const [motionOK, setMotionOK] = useState(() => !import.meta.env.SSR && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [pinned, setPinned] = useState(false);
@@ -177,6 +180,10 @@ export default function HeroProjects({ introReady, mounted }) {
                     onError={() => setCoverStatus((status) => ({ ...status, [index]: 'unavailable' }))}
                   />}
                   {coverStatus[index] === 'unavailable' && <span>Preview unavailable</span>}
+                  {item.preview?.kind === 'recording' && pinned && introReady && visible && inView
+                    && index === selected && index === requested && index === previewIndex && (
+                      <InlineRecording recording={item.preview} played={playedRecordings.current} />
+                  )}
                 </BrowserPreview>
               </div>
             ))}

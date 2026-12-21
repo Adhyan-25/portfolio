@@ -13,7 +13,7 @@ export default {
   disclaimer:
     'The hosted Vercel demo can run without model or GitHub tokens, but imports may be interrupted by serverless time limits. Add Postgres for persistent saved guides; model-written answers and higher GitHub limits need their optional keys.',
   technologies: ['Next.js', 'TypeScript', 'Postgres', 'GitHub API', 'Anthropic API'],
-  preview: { kind: 'recording', src: '/images/projects/guidehub-walkthrough.gif', width: 568, height: 375, alt: 'GuideHub follows a sample answer to seven highlighted lines of source code' },
+  preview: { kind: 'recording', src: '/images/projects/guidehub-inline.gif', width: 568, height: 375, alt: 'GuideHub follows a sample answer to seven highlighted lines of source code' },
   links: {
     repo: 'https://github.com/Adhyan-25/guidehub',
     demo: 'https://guidehub-app.vercel.app',
