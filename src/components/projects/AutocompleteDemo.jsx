@@ -74,7 +74,7 @@ export default function AutocompleteDemo() {
       : 'No matches.';
 
   return (
-    <div className="demo">
+    <div id="local-autocomplete" className="demo">
       <div className="demo__head">
         <h4 className="demo__title">Try prefix search</h4>
         <span className="badge">Local demo: runs in your browser, not a live service</span>

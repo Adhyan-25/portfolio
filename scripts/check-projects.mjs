@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { projects } from '../src/data/projects.js';
@@ -18,8 +18,10 @@ function checkAsset(asset, error) {
   const filename = resolve(publicDir, '.' + asset);
   const fromPublic = relative(publicDir, filename);
   if (!fromPublic || fromPublic === '..' || fromPublic.startsWith('..' + sep) || isAbsolute(fromPublic) || !existsSync(filename)) {
-    error('missing public cover: ' + asset);
+    error('missing public asset: ' + asset);
+    return;
   }
+  return filename;
 }
 
 for (const [index, project] of projects.entries()) {
@@ -58,6 +60,21 @@ for (const [index, project] of projects.entries()) {
     else if (slugs.has(slug)) {
       for (const suffix of ['-480', '-800', '']) checkAsset('/images/projects/' + slug + suffix + '.webp', error);
     }
+  }
+
+  if (project.preview !== undefined) {
+    const { kind, src, title } = project.preview ?? {};
+    if (!['recording', 'embed', 'link'].includes(kind)) error('preview.kind must be recording, embed, or link');
+    if (kind === 'recording') {
+      const recordingPath = checkAsset(src, error);
+      for (const field of ["width", "height"]) {
+        const value = project.preview[field];
+        if (value !== undefined && (!Number.isInteger(value) || value <= 0)) error("preview." + field + " must be a positive integer");
+      }
+      if (recordingPath && statSync(recordingPath).size > 120 * 1024) error("recording exceeds the 120 KiB preview budget");
+      if (src === project.coverSrc) error('recordings need a separate still cover');
+    } else if (!project.links?.demo) error('embed and link previews need links.demo');
+    if (title !== undefined && !hasText(title)) error('preview.title must be text');
   }
 
   if (project.links !== undefined) {

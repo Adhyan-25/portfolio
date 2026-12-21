@@ -11,6 +11,9 @@ export const skillGroups = [
       { name: 'TypeScript' },
       { name: 'Python' },
       { name: 'Lua', note: 'Redis scripts' },
+      { name: 'C++20' },
+      { name: 'Rust' },
+      { name: 'C#', note: 'Windows desktop / WPF' },
     ],
   },
   {
@@ -48,6 +51,10 @@ export const skillGroups = [
       { name: 'LLM integration and model routing' },
       { name: 'Ollama', note: 'local models' },
       { name: 'Cited output and validation workflows' },
+      { name: 'CPU LLM inference', note: 'transformer forward pass, tokenization and KV cache' },
+      { name: 'Retrieval and source citations' },
+      { name: 'Model Context Protocol (MCP)' },
+      { name: 'Whisper speech recognition' },
     ],
   },
   {
@@ -65,6 +72,8 @@ export const skillGroups = [
       { name: 'Vercel' },
       { name: 'Git' },
       { name: 'GitHub' },
+      { name: 'CMake' },
+      { name: 'GitHub Actions' },
     ],
   },
   {

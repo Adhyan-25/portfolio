@@ -13,6 +13,7 @@ export default {
   highlight:
     'The hosted dashboard includes a replayable showcase, dependency graph, audit report, and benchmark panel.',
   technologies: ['Python', 'FastAPI', 'React', 'TypeScript', 'Vite', 'Tailwind CSS', 'GitHub Actions'],
+  preview: { kind: 'link' },
   links: {
     repo: 'https://github.com/Soul-Ninja/APIGuard',
     demo: 'https://apiguard-adhyan-25.vercel.app/?theme=light',

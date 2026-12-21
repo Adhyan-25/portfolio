@@ -12,6 +12,7 @@ export default {
   disclaimer:
     'The Vercel link currently serves the interface only. Analysis and case workflows need the Express API, MongoDB and Python detection service, which are not connected yet. The project is a prototype for synthetic data, not a real-world fraud enforcement system.',
   technologies: ['React', 'Vite', 'Node.js', 'Express', 'MongoDB', 'Python', 'Flask', 'scikit-learn'],
+  preview: { kind: 'embed', title: 'Frontend preview' },
   links: {
     repo: 'https://github.com/Adhyan-25/upi-fraud-mern',
     demo: 'https://upi-fraud-mern.vercel.app',

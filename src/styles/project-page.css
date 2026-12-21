@@ -76,6 +76,10 @@
   line-height: 1.15;
 }
 
+.project-page__preview-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+.project-page__recording { width: min(100%, 47rem); margin: 1rem auto 0; }
+.project-page__recording img { display: block; width: 100%; height: auto; }
+
 .project-page__frame-wrap {
   height: min(78vh, 54rem);
   min-height: min(28rem, 60vh);

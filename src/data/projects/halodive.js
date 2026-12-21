@@ -1,6 +1,7 @@
 export default {
   slug: 'halodive',
-  coverSrc: '/images/projects/halodive.gif',
+  coverSrc: '/images/projects/halodive-poster.webp',
+  preview: { kind: 'recording', src: '/images/projects/halodive.gif' },
   coverWidth: 928,
   coverHeight: 672,
   coverAlt: 'Halodive answering a spoken question about which team had the largest gain on screen',

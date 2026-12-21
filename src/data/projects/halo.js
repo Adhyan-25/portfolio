@@ -12,6 +12,7 @@ export default {
   highlight:
     'Try the hosted workbench in demo mode, compare routing policies, and inspect the citations, validation checks, and routing decisions behind each run.',
   technologies: ['Python', 'JavaScript', 'Vercel', 'SQLite', 'Ollama', 'LLM routing'],
+  preview: { kind: 'recording', src: '/images/projects/halo-walkthrough.gif', width: 352, height: 220, alt: 'A gold particle ring animates above the HALO landing page' },
   links: {
     repo: 'https://github.com/Adhyan-25/HALO',
     demo: 'https://halo-adhyan-25.vercel.app',

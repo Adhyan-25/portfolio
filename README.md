@@ -39,6 +39,8 @@ For an existing project, edit its file in [src/data/projects](src/data/projects)
 3. **Add real links.** Use `links.repo` for the GitHub repository and `links.demo` for the actual live or preview URL. Leave absent links out, rather than using placeholders. A demo link adds the case page’s opt-in embed button; if the host blocks embedding, the direct link still works. A GitHub repo link adds the README panel, which currently looks for `main/README.md`. Use `disclaimer` to explain a preview that does not have a connected backend.
 4. **Add the cover.** Write `coverAlt` to describe what the screenshot visibly shows. For responsive WebP covers, add `<slug>-480.webp`, `<slug>-800.webp`, and `<slug>.webp` under `public/images/projects/`, at actual widths 480, 800, and 1280 pixels with the same aspect ratio. The default dimensions are 1280×800; set `coverHeight` if the largest asset differs. For a single WebP, PNG, or SVG, use `coverSrc: '/images/projects/your-file.ext'` and set `coverWidth`/`coverHeight` if its intrinsic proportions differ. Omit cover fields for projects with no image.
 
+**Previews:** `links.demo` provides the direct site and a click-to-load embed by default. Set `preview: { kind: "link" }` to skip an expensive or redundant embed, or `preview: { kind: "recording", src: "/images/projects/your-demo.gif" }` to play a local recording only on request. Keep `coverSrc` static for recordings. Supply the recording’s `width`, `height`, and `alt` if they differ from the cover. Recordings must be under 120 KiB and never load until played; live embeds and recordings can coexist, but only one is loaded at a time. Set `embed: false` on a recording entry if it should be the only in-page preview.
+
 **Optional case study sections:** `highlight`, `disclaimer`, and `notes` add supporting prose. `features` takes objects with `name` and `plain`; add `how` or `why` for an expandable feature, and optionally `status: 'implemented'` or `'planned'`. An array of `steps` adds a short walkthrough. Only add `architecture` or `terminalGuide` when the project needs those specialized sections; use the existing data entries as shape references. The built-in `demo: 'autocomplete'` is the bespoke local search component, separate from `links.demo`.
 
 **Design exceptions:** The available notebook motifs, project-specific preview tints, and social share image are existing artwork, not automatically regenerated from project data. Change these only when the design needs to change; normal additions still use the shared layout.
@@ -72,7 +74,7 @@ The pixel headings use a single SVG path per word. [pixelBrush.js](src/component
 
 ### Add skills or interests
 
-In `src/data/skills.js`, add an item to a skill group or add a new group. Interests in `src/data/interests.js` with details become expandable chips; other interests remain plain labels.
+In `src/data/skills.js`, add or remove an item in a group. The Skills section and terminal share this list. To update the GitHub profile summary, run `node scripts/render-profile-skills.mjs` and replace the marked skills block in the profile README. Interests in `src/data/interests.js` with details become expandable chips; other interests remain plain labels.
 
 ## Design and navigation
 

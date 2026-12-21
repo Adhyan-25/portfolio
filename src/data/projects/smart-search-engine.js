@@ -25,6 +25,7 @@ export default {
     'Docker',
     'Docker Compose',
   ],
+  preview: { kind: 'link' },
   links: {
     repo: 'https://github.com/Adhyan-25/smart-search-engine',
     demo: 'https://smart-search-engine-adhyan-25.vercel.app',
