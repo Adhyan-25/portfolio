@@ -2,6 +2,10 @@
 
 The portfolio of Adhyan Negi, Software Developer, built with Preact, Vite, CSS, and Lucide. Selected Work links to case studies, source code, demos, and documentation.
 
+<p align="center">
+  <img src="docs/media/demo.gif" width="880" alt="Switching project previews and themes, then listing projects in the portfolio terminal.">
+</p>
+
 ## Install and run
 
 Use Node.js 20 or newer with npm.
