@@ -1,5 +1,6 @@
 export default {
   slug: 'divagram',
+  hue: '#c3dba5',
   coverHeight: 720,
   coverAlt: 'Divagram finance overview with monthly income, expenses, and savings goals',
   coverSrc: '/images/projects/divagram.webp',

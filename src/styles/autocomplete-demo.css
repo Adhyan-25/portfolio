@@ -2,7 +2,7 @@
 .demo {
   margin-top: 2rem;
   padding: 1.1rem;
-  border: 1px solid var(--border);
+  border: 2px solid var(--rule);
 }
 
 .demo__head {
@@ -34,7 +34,7 @@
   min-height: 2.75rem;
   padding: 0.4rem 0.7rem;
   background: var(--bg);
-  border: 1px solid var(--border);
+  border: 2px solid var(--rule);
   color: var(--text);
   font: inherit;
   font-size: 1rem;
@@ -48,7 +48,7 @@
   right: 0;
   margin-top: 2px;
   background: var(--surface-2);
-  border: 1px solid var(--green);
+  border: 2px solid var(--green);
   max-height: 16rem;
   overflow-y: auto;
 }
@@ -72,7 +72,7 @@
 .demo__empty {
   margin-top: 0.5rem;
   padding: 0.5rem 0.7rem;
-  border: 1px dashed var(--warn);
+  border: 2px dashed var(--warn);
   color: var(--text);
 }
 

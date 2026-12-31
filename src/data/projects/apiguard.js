@@ -1,12 +1,12 @@
 export default {
   slug: 'apiguard',
+  hue: '#cfd88b',
   coverHeight: 589,
   coverAlt: 'Current APIGuard dashboard after a demo audit, with the pixel-art banner, dependency graph, and populated event stream',
   title: 'APIGuard',
   subtitle: 'API authorization scanner and security dashboard',
   status: 'Live demo',
   featured: true,
-  notebookMotif: 'knight',
   categories: ['Security', 'Backend', 'Developer tools'],
   description:
     'An API security scanner that checks authorization boundaries with two identities, maps resource relationships, and reports findings for local audits or pull requests.',

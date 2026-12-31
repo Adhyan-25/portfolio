@@ -1,5 +1,6 @@
 export default {
   slug: 'upi-fraud-mern',
+  hue: '#f4c3a8',
   coverAlt: 'Illustrated UPI Watch workspace for reviewing synthetic transaction patterns',
   coverSrc: '/images/projects/upi-fraud-mern.svg',
   title: 'UPI Fraud Pattern Detector',

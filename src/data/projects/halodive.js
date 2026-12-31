@@ -1,5 +1,6 @@
 export default {
   slug: 'halodive',
+  hue: '#cdbfea',
   coverSrc: '/images/projects/halodive-poster.webp',
   preview: { kind: 'recording', src: '/images/projects/halodive-inline.gif' },
   coverWidth: 928,

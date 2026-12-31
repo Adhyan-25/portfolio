@@ -1,5 +1,6 @@
 export default {
   slug: 'smart-search-engine',
+  hue: '#a9d6d2',
   coverHeight: 720,
   coverAlt: 'Smart Search Engine interface with query field, category filters, and result list',
   coverSrc: '/images/projects/smart-search-engine.webp',

@@ -7,7 +7,6 @@ import { inspectGif } from './gif-preview.mjs';
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const errors = [];
 const slugs = new Set();
-const motifs = new Set(['halo', 'knight', 'market', 'guide']);
 let initialPreviews = 0;
 const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
 
@@ -41,9 +40,7 @@ for (const [index, project] of projects.entries()) {
     error('technologies must be a non-empty array of labels');
   }
 
-  if (project.notebookMotif !== undefined && !motifs.has(project.notebookMotif)) {
-    error('notebookMotif must be halo, knight, market, or guide, or be omitted');
-  }
+  if (project.hue !== undefined && !/^#[0-9a-f]{6}$/i.test(project.hue)) error('hue must be a six-digit hex colour, or be omitted');
   if (project.initialPreview !== undefined && typeof project.initialPreview !== 'boolean') error('initialPreview must be a boolean');
   if (project.initialPreview === true) {
     initialPreviews += 1;

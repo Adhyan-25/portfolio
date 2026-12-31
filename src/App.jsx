@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts.js';
 import { useCursorMotion } from './hooks/useCursorMotion.js';
 import { useTheme } from './hooks/useTheme.js';
-import { useEditorialRevealFallback } from './hooks/useEditorialRevealFallback.js';
+import { useReveal } from './hooks/useReveal.js';
 import { useSiteActions } from './hooks/useSiteActions.js';
 import { cleanSectionHash, clearPendingSection, portfolioSection, readInitialSection, scrollToPortfolioSection, visitHomeSection } from './utils/sectionNavigation.js';
 import { projects } from './data/projects.js';
@@ -14,6 +14,14 @@ import ScrollProgress from './components/ui/ScrollProgress.jsx';
 import BootScreen, { shouldSkipBoot } from './components/ui/BootScreen.jsx';
 
 const Terminal = lazy(() => import('./components/terminal/Terminal.jsx'));
+
+// Let the clicked project's screenshot travel into its case study.
+function carryCover(link) {
+  const cover = link.closest('[data-project]')?.querySelector('.browser-preview');
+  if (!cover) return;
+  document.querySelectorAll('.browser-preview').forEach((item) => { item.style.viewTransitionName = ''; });
+  cover.style.viewTransitionName = 'project-cover';
+}
 
 function isTerminalBackdrop(event) {
   if (event.target !== event.currentTarget) return false;
@@ -51,7 +59,7 @@ export default function App({ Page, projectSlug, prerendered }) {
   const performAction = useSiteActions(closeTerminal);
   useGlobalShortcuts(openTerminal);
   useCursorMotion();
-  useEditorialRevealFallback(mounted ? (projectSlug ?? 'home') : null);
+  useReveal(mounted ? (projectSlug ?? 'home') : null);
 
   useLayoutEffect(() => {
     document.documentElement.dataset.intro = intro;
@@ -74,6 +82,7 @@ export default function App({ Page, projectSlug, prerendered }) {
       const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
       if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
       const url = new URL(link.href);
+      if (url.origin === window.location.origin && url.pathname.startsWith('/projects/')) carryCover(link);
       const id = portfolioSection(url.hash);
       if (!id || url.origin !== window.location.origin) return;
       const here = url.pathname === window.location.pathname && url.search === window.location.search;
@@ -91,7 +100,12 @@ export default function App({ Page, projectSlug, prerendered }) {
     document.addEventListener('click', followLink);
     document.addEventListener('touchmove', resume, { passive: true });
     window.addEventListener('hashchange', followHash);
+    const resetCover = (event) => {
+      if (event.persisted) document.querySelectorAll('.browser-preview').forEach((item) => { item.style.viewTransitionName = ''; });
+    };
+    window.addEventListener('pageshow', resetCover);
     return () => {
+      window.removeEventListener('pageshow', resetCover);
       document.removeEventListener('click', followLink);
       document.removeEventListener('touchmove', resume);
       window.removeEventListener('hashchange', followHash);

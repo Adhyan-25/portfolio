@@ -1,21 +1,33 @@
 import { ArrowUpRight } from 'lucide-react';
 import { profile } from '../../data/profile.js';
-import Section from './Section.jsx';
+import { projects } from '../../data/projects.js';
+import { Building, Sky } from '../city/City.jsx';
+import CopyButton from '../ui/CopyButton.jsx';
+import { PixelHeadingText } from './PixelTitle.jsx';
 
 export default function Contact() {
   const { email, ...socials } = profile.contact;
   return (
-    <Section id="contact" title="Get in touch">
-      <div className="contact__primary">
-        <a className="contact__email" href={email.href}>{email.value} <ArrowUpRight size={21} aria-hidden="true" /></a>
+    <section id="contact" className="contact" aria-labelledby="contact-title" tabIndex={-1}>
+      <Sky night />
+      <div className="container contact__copy">
+        <h2 id="contact-title" data-reveal="left"><PixelHeadingText text="Get in touch" className="section-title-text" /></h2>
+        <div className="contact__primary">
+          <a className="contact__email" href={email.href}>{email.value}</a>
+          <CopyButton value={email.value} what="Email address" />
+        </div>
+        <ul className="contact__social">
+          {Object.values(socials).map((item) => (
+            <li key={item.label}>
+              <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label} <ArrowUpRight size={16} aria-hidden="true" /></a>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul className="contact__social">
-        {Object.values(socials).map((item) => (
-          <li key={item.label}>
-            <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label} <ArrowUpRight size={15} aria-hidden="true" /></a>
-          </li>
-        ))}
-      </ul>
-    </Section>
+      <div className="street street--night" aria-hidden="true">
+        <div className="street__row">{projects.map(({ slug }) => <span key={slug} data-lit><Building slug={slug} /></span>)}</div>
+      </div>
+      <div className="pavement" aria-hidden="true" />
+    </section>
   );
 }

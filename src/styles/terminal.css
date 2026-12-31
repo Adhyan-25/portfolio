@@ -3,7 +3,7 @@
   isolation: isolate;
   overflow: hidden;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 2px solid var(--rule);
   font: 0.9rem/1.6 var(--mono);
 }
 
@@ -71,7 +71,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.5rem 0.9rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--rule);
   color: var(--dim);
   font-size: 0.8rem;
 }
@@ -161,7 +161,7 @@
 
 .terminal__input {
   padding: 0.5rem 0.9rem 0.9rem;
-  border-top: 1px solid var(--border);
+  border-top: 2px solid var(--rule);
 }
 
 .t-inputrow {
@@ -182,7 +182,7 @@
   padding: 0.25rem 0.1rem;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--rule);
   color: var(--text);
   font: inherit;
   font-size: 1rem; /* 16px: stops iOS zooming into the field */

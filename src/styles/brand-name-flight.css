@@ -10,9 +10,9 @@
   pointer-events: none;
   opacity: 0;
   fill: var(--text);
+  stroke: var(--text);
+  stroke-width: .2;
 }
-
-.brand-name-flight__accent { fill: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   .brand-name-flight { display: none; }

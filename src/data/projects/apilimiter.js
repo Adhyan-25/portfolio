@@ -1,5 +1,6 @@
 export default {
   slug: 'apilimiter',
+  hue: '#efc4c4',
   coverWidth: 1600,
   coverHeight: 540,
   coverAlt: 'APILimiter CLI output reviewing authorization and rate-limit findings',

@@ -1,32 +1,9 @@
-.project__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1rem;
-  margin-bottom: 0.9rem;
-}
-
-.project__title {
-  font-family: var(--serif);
-  font-size: 1.6rem;
-  line-height: 1.25;
-}
-
-.project__subtitle {
-  display: block;
-  margin-top: 0.2rem;
-  font-family: var(--mono);
-  font-size: 0.9rem;
-  font-weight: 400;
-  color: var(--dim);
-}
-
 .project__disclaimer {
   margin-top: 0.9rem;
   padding: 0.6rem 0.9rem;
   max-width: 68ch;
-  border-left: 2px solid var(--warn);
-  background: var(--bg);
+  border-left: 6px solid var(--warn);
+  background: var(--surface);
   color: var(--text);
 }
 
@@ -38,24 +15,24 @@
 }
 
 .features {
-  border-top: 1px solid var(--border);
+  border-top: 2px solid var(--rule);
 }
 
 .feature {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--rule);
 }
 
 .feature summary {
   padding: 0.8rem 0;
   cursor: pointer;
-  font-weight: 600;
+  font: 500 1.25rem/1.3 var(--pixel);
 }
 
 .feature__body {
   display: grid;
   gap: 0.9rem;
   padding: 0 0 1.1rem 0.9rem;
-  border-left: 1px solid var(--green);
+  border-left: 2px solid var(--green);
   max-width: 70ch;
 }
 
@@ -68,8 +45,9 @@
   margin-top: 0.9rem;
   padding: 0.6rem 0.9rem;
   max-width: 68ch;
-  border-left: 2px solid var(--green);
-  background: var(--bg);
+  border-left: 6px solid var(--gold);
+  background: var(--surface);
+  font-weight: 600;
 }
 
 .project__notes {
@@ -88,13 +66,12 @@
   margin-top: 0.35rem;
 }
 
-.feature--simple {
-  padding: 0.75rem 0;
+.features:has(> .feature--simple) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: 0 clamp(1.5rem, 4vw, 3.5rem);
+  border-top: 0;
 }
+.feature--simple { padding: 1rem 0; border-top: var(--edge) solid var(--text); border-bottom: 0; }
+.feature--simple strong { display: block; margin-bottom: .3rem; font: 600 1.35rem/1.2 var(--pixel); }
 
-@media (max-width: 48rem) {
-  .project__head { align-items: flex-start; }
-  .project__title { font-size: clamp(1.35rem, 6vw, 1.6rem); }
-  .project__subtitle { font-size: 0.84rem; }
-  .feature summary { padding: 0.95rem 0; }
-}

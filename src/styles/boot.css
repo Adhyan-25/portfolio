@@ -9,17 +9,19 @@ html:is([data-intro='boot'], [data-intro='reveal']) body {
 html[data-intro='boot'] #root > :not(.boot) { visibility: hidden; }
 
 .boot {
-  --boot-pixel-ink: #24241d;
-  --boot-pixel-gold: #86651f;
-  --boot-pixel-bright: #c9a24a;
-  --boot-pixel-mid: #d6c8a6;
-  --boot-pixel-screen: #f7f1e2;
-  --boot-pixel-deep: #6f5218;
+  --boot-pixel-ink: #fbeecb;
+  --boot-pixel-gold: #f6bf45;
+  --boot-pixel-bright: #ffe071;
+  --boot-pixel-mid: #8d79ad;
+  --boot-pixel-screen: #2a1e44;
+  --boot-pixel-deep: #8ccabd;
   position: fixed;
   inset: 0;
   z-index: 200;
   touch-action: none;
   overflow: hidden;
+  /* The loader is the night before; the page behind it is morning. */
+  --bg: #1d1431; --surface: #2a1e44; --surface-2: #3a2b5a; --text: #fbeecb; --accent: #f6bf45; --focus: #f6bf45;
   color: var(--text);
 }
 .boot::before {
@@ -27,17 +29,8 @@ html[data-intro='boot'] #root > :not(.boot) { visibility: hidden; }
   position: absolute;
   inset: 0;
   background: var(--bg);
-  background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 5%, var(--bg)) 0, color-mix(in srgb, var(--accent) 5%, var(--bg)) 1px, transparent 1px, transparent 4px);
 }
 
-:root[data-theme='dark'] .boot {
-  --boot-pixel-ink: var(--text);
-  --boot-pixel-gold: var(--accent);
-  --boot-pixel-bright: var(--focus);
-  --boot-pixel-mid: var(--border);
-  --boot-pixel-screen: var(--surface);
-  --boot-pixel-deep: var(--focus);
-}
 
 .boot__cells {
   position: absolute;
@@ -114,9 +107,9 @@ html[data-intro='boot'] #root > :not(.boot) { visibility: hidden; }
 .boot__block { width: 14px; height: 20px; background: var(--surface-2); }
 .boot__block[data-filled] { background: var(--accent); }
 .boot__statusline { display: flex; align-items: center; gap: 28px; min-height: 1.2rem; }
-.boot__type { overflow: hidden; width: 0; padding-right: 4px; border-right: 3px solid var(--text); color: var(--text); font: 700 12px/1.4 var(--mono); white-space: nowrap; animation: boot-typing 2s steps(22, end) 300ms both, boot-caret 600ms steps(1) infinite; }
-.boot__count { min-width: 4ch; color: var(--accent); font: 700 12px/1.4 var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
-.boot__skip { position: absolute; z-index: 30; right: clamp(1rem, 3vw, 2rem); bottom: 1rem; min-height: 2.75rem; padding: 0.4rem 0.8rem; border: 2px solid var(--text); background: var(--surface); color: var(--text); font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+.boot__type { overflow: hidden; width: 0; padding-right: 4px; border-right: 3px solid var(--text); color: var(--text); font: 500 16px/1.4 var(--pixel); white-space: nowrap; animation: boot-typing 2s steps(22, end) 300ms both, boot-caret 600ms steps(1) infinite; }
+.boot__count { min-width: 4ch; color: var(--accent); font: 500 16px/1.4 var(--pixel); font-variant-numeric: tabular-nums; text-align: right; }
+.boot__skip { position: absolute; z-index: 30; right: clamp(1rem, 3vw, 2rem); bottom: 1rem; min-height: 2.75rem; padding: 0.4rem 0.8rem; border: 2px solid var(--text); background: var(--surface); color: var(--text); font: 500 1.05rem/1.2 var(--pixel); cursor: pointer; }
 .boot__skip:hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--accent); }
 .boot__skip:active { transform: translate(1px, 1px); box-shadow: none; }
 .boot--exiting::before, .boot--exiting .boot__cells {
@@ -138,7 +131,7 @@ html[data-intro='boot'] #root > :not(.boot) { visibility: hidden; }
   76% { transform: translate(var(--boot-dx), var(--boot-dy)) scale(var(--boot-scale)); opacity: 1; animation-timing-function: linear; }
   98%, 100% { transform: translate(var(--boot-dx), var(--boot-dy)) scale(var(--boot-scale)); opacity: 0; }
 }
-@keyframes boot-typing { to { width: 22ch; } }
+@keyframes boot-typing { to { width: 100%; } }
 @keyframes boot-caret { 0%,49% { border-right-color: var(--text); } 50%,100% { border-right-color: transparent; } }
 
 
@@ -147,7 +140,7 @@ html[data-intro='boot'] #root > :not(.boot) { visibility: hidden; }
   .boot__bar { gap: 3px; padding: 5px; border-width: 3px; }
   .boot__block { width: 9px; height: 16px; }
   .boot__statusline { gap: clamp(0.6rem, 4vw, 1.5rem); }
-  .boot__type, .boot__count { font-size: 10px; }
+  .boot__type, .boot__count { font-size: 14px; }
   .boot__type { border-right-width: 2px; }
   .boot__skip { bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 }

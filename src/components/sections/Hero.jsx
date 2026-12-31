@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { profile } from '../../data/profile.js';
-import HeroProjects from './HeroProjects.jsx';
+import { projects } from '../../data/projects.js';
+import { projectUrl } from '../../utils/urls.js';
+import { building } from '../city/buildings.js';
+import { Building, Sky } from '../city/City.jsx';
+import HeroPreview from './HeroPreview.jsx';
+import { useHeroStreet } from './useHeroStreet.js';
 import { PixelWord } from './PixelTitle.jsx';
 import { usePixelMotion } from './usePixelMotion.js';
 
@@ -33,6 +38,7 @@ function playNameReveal(name) {
 }
 
 export default function Hero({ introReady, mounted }) {
+  const street = useHeroStreet(introReady);
   const [firstName, ...restOfName] = profile.name.split(' ');
   const { heading, clear, pointerEvents } = usePixelMotion(profile.name);
   const hero = useRef(null);
@@ -87,7 +93,8 @@ export default function Hero({ introReady, mounted }) {
 
   return (
     <section ref={hero} id="top" className="hero" aria-labelledby="hero-title" data-enter>
-      <div className="container wrap hero__layout">
+      <Sky />
+      <div className="container hero__layout">
         <div className="hero__copy">
           <div ref={nameMotion} className="hero__name-motion" {...pointerEvents}
             onTouchStart={() => { lastNameTouch.current = performance.now(); }}
@@ -111,10 +118,29 @@ export default function Hero({ introReady, mounted }) {
             }} />
           </div>
           <p className="hero__role">{profile.role}</p>
+          {profile.about.map((line) => <p className="hero__intro" key={line}>{line}</p>)}
+          <div className="hero__actions">
+            <a className="btn btn--primary" href="#projects">See my work</a>
+            <a className="btn" href={profile.contact.email.href}>Email me</a>
+          </div>
         </div>
-
-        <HeroProjects introReady={introReady} mounted={mounted} />
+        <HeroPreview street={street} mounted={mounted} />
       </div>
+
+      <nav className="street" aria-label="Projects">
+        <ul className="street__row" ref={street.row} onPointerDown={street.pause}>
+          {projects.map((project, index) => (
+            <li key={project.slug} style={{ '--i': index, '--t': building(project.slug).height }}>
+              <a className="street__link" href={projectUrl(project.slug)} data-lit={street.shown === project.slug || undefined}
+                {...street.address(project.slug)}>
+                <span className="street__sign">{project.title}</span>
+                <Building slug={project.slug} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="pavement" aria-hidden="true" />
     </section>
   );
 }

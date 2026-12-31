@@ -13,7 +13,7 @@ body {
   margin: 0;
   color: var(--text);
   background: var(--bg);
-  background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 2.2%, transparent) 0 1px, transparent 1px 4px);
+  font-variant-ligatures: no-common-ligatures;
   font: 1rem/1.65 var(--sans);
 }
 
@@ -21,15 +21,17 @@ h1, h2, h3, h4, h5, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 
 a { color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
-a:hover { color: var(--text); }
+a:hover { color: var(--text); text-decoration-thickness: .16em; }
 button, input { font: inherit; color: inherit; }
 button, summary { cursor: pointer; }
 button, a, summary { touch-action: manipulation; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
-::selection { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; }
+::selection { background: var(--gold); color: var(--gold-ink); }
+/* Blocks waiting to slide in must not widen the page. */
+#main { overflow-x: clip; }
 #main:focus-visible { outline-offset: -2px; }
 
 .container {
@@ -67,3 +69,9 @@ img { max-width: 100%; }
   color: var(--accent-ink);
   transform: translateY(0);
 }
+
+/* Bitmap headings: one solid SVG path per word. The pointer pushes its squares. */
+.pixel-heading-text { display: inline-flex; flex-wrap: wrap; gap: .3em .42em; max-width: 100%; touch-action: pan-y pinch-zoom; }
+.pixel-heading-word { display: block; width: auto; max-width: 100%; height: 1em; overflow: visible; }
+.pixel-heading-word, .hero__pixel-word { fill: currentColor; stroke: currentColor; stroke-width: .22; }
+.section-title-text { font-size: clamp(2.7rem, 7vw, 5.6rem); line-height: 1; }

@@ -1,0 +1,96 @@
+/* Buildings scale by whole art pixels through --px. */
+.building { display: block; width: calc(var(--w) * var(--px)); height: calc(64 * var(--px)); overflow: visible; }
+.building path { transition: fill 240ms steps(4, end); }
+.b-wall { fill: color-mix(in oklab, var(--wall), var(--dusk-tint) var(--dusk)); }
+.b-shade { fill: color-mix(in oklab, var(--shade), var(--dusk-tint) var(--dusk)); }
+.b-roof { fill: color-mix(in oklab, var(--roof), var(--dusk-tint) var(--dusk)); }
+.b-trim { fill: color-mix(in oklab, #fff6dc, var(--dusk-tint) var(--dusk)); }
+.b-gold { fill: color-mix(in oklab, #eda52a, var(--dusk-tint) calc(var(--dusk) * .6)); }
+.b-ink { fill: color-mix(in oklab, #2a1a2e, var(--dusk-tint) var(--dusk)); }
+.b-win { fill: var(--pane); }
+[data-lit] > .building { --pane: var(--pane-lit); --dusk: 0%; }
+
+.building { --wall: #d8b98a; --shade: #b8966b; --roof: #6e4a52; }
+.building[data-building='divagram'] { --wall: #7fb487; --shade: #5c9270; --roof: #235750; }
+.building[data-building='upi-fraud-mern'] { --wall: #e58d6d; --shade: #bf6a58; --roof: #70323f; }
+.building[data-building='smart-search-engine'] { --wall: #79b8bd; --shade: #54929d; --roof: #23536a; }
+.building[data-building='halodive'] { --wall: #a78fd2; --shade: #8069b1; --roof: #45317a; }
+.building[data-building='halo'] { --wall: #f6e3b2; --shade: #dcb96f; --roof: #a8701f; }
+.building[data-building='apiguard'] { --wall: #97a68c; --shade: #74846f; --roof: #b4453a; }
+.building[data-building='magicmarket'] { --wall: #f3dcb4; --shade: #d2b184; --roof: #d4513f; }
+.building[data-building='guidehub'] { --wall: #f0e4cb; --shade: #ccb997; --roof: #3f66ad; }
+.building[data-building='apilimiter'] { --wall: #d98b96; --shade: #b56676; --roof: #8b2f3b; }
+
+/* ---- sky ---- */
+.sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; display: grid; grid-template-rows: 1.2fr 1fr 1fr 1fr 1.7fr; background: var(--sky-5); }
+.sky__band { position: relative; background: var(--band); }
+.sky__band:nth-child(1) { --band: var(--sky-1); --next: var(--sky-2); }
+.sky__band:nth-child(2) { --band: var(--sky-2); --next: var(--sky-3); }
+.sky__band:nth-child(3) { --band: var(--sky-3); --next: var(--sky-4); }
+.sky__band:nth-child(4) { --band: var(--sky-4); --next: var(--sky-5); }
+.sky__band:nth-child(5) { --band: var(--sky-5); --next: var(--sky-5); }
+/* Checkerboard dither where two bands meet, as an old palette would do it. */
+.sky__band::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 36px;
+  background:
+    conic-gradient(var(--next) 25%, #0000 0 50%, var(--next) 0 75%, #0000 0) 0 100% / 12px 12px repeat-x,
+    conic-gradient(#0000 75%, var(--next) 0) 0 calc(100% - 12px) / 12px 12px repeat-x,
+    conic-gradient(#0000 75%, var(--next) 0) 0 0 / 24px 12px repeat-x;
+}
+.sky__stars { display: none; }
+:root[data-theme='dark'] .sky__stars, .sky--night .sky__stars {
+  display: block;
+  position: absolute;
+  inset: 0 0 40%;
+  background-image:
+    linear-gradient(var(--night-ink), var(--night-ink)), linear-gradient(var(--night-ink), var(--night-ink)),
+    linear-gradient(var(--gold), var(--gold)), linear-gradient(var(--night-ink), var(--night-ink));
+  background-size: 4px 4px, 3px 3px, 4px 4px, 3px 3px;
+  background-position: 9% 22%, 38% 12%, 61% 34%, 88% 18%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+}
+.sky__stars::before, .sky__stars::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .75;
+  background:
+    linear-gradient(var(--night-ink), var(--night-ink)) 3rem 2rem / 23rem 17rem,
+    linear-gradient(var(--night-ink), var(--night-ink)) 0 0 / 23rem 17rem;
+  background: radial-gradient(circle at 2px 2px, var(--night-ink) 1.5px, #0000 2px) 3rem 2rem / 19rem 11rem;
+}
+.sky__stars::after { background-position: 11rem 6rem; background-size: 13rem 15rem; opacity: .5; }
+
+.sky__sun { position: absolute; left: 46%; bottom: 27%; width: clamp(13rem, 24vw, 26rem); translate: -50% 0; }
+.sky__disc { fill: var(--sun); }
+.sky__ring { fill: var(--halo); }
+.sky__cloud { position: absolute; fill: var(--cloud); opacity: .92; }
+.sky__cloud--1 { width: 11rem; top: 9%; left: 41%; }
+.sky__cloud--2 { width: 7rem; top: 30%; left: 3%; opacity: .6; }
+.sky__cloud--3 { width: 8.5rem; top: 5%; right: 2%; opacity: .7; }
+.sky__line { position: absolute; left: 0; bottom: 0; width: 100%; }
+.sky__line--far { height: clamp(11rem, 24vw, 25rem); fill: var(--line-far); }
+.sky__line--near { height: clamp(8rem, 16vw, 17rem); fill: var(--line-near); }
+
+.sky--night {
+  --sky-1: #120b20; --sky-2: #1a1130; --sky-3: #281a47; --sky-4: #3b2459; --sky-5: #573066;
+  --line-far: #301d4b; --line-near: #20143a; --sun: #f7e6b8; --halo: #f6bf45; --cloud: #2f2150;
+}
+
+/* ---- street ---- */
+.street { --px: min(calc((100vw - 2rem) / 372), 5.4px); position: relative; }
+.street__row { display: flex; align-items: flex-end; justify-content: space-evenly; padding-inline: 1rem; }
+.pavement { height: 1.75rem; background: var(--pavement); border-top: 8px solid var(--kerb);
+  background-image: repeating-linear-gradient(90deg, #0000 0 52px, color-mix(in srgb, var(--kerb) 60%, #0000) 52px 56px); }
+
+/* ---- knight ---- */
+.knight { display: block; width: calc(14 * var(--px, 4px)); height: auto; }
+.knight__body, .knight__sword { fill: var(--text); }
+.knight__cape { fill: #c8483a; }
+.knight__shine { fill: var(--gold); }
+
+.pixel-glyph { display: block; width: calc(var(--w) * var(--px, 3px)); height: calc(var(--h) * var(--px, 3px)); fill: currentColor; }

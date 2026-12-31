@@ -5,63 +5,106 @@
   font-weight: 200 800;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Jersey 15';
+  size-adjust: 114%;
+  src: url('/fonts/jersey-15.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
 
 :root {
   color-scheme: light;
-  --bg: #f0e8d6;
-  --surface: #f7f1e2;
-  --surface-2: #d6c8a6;
-  --border: #c9bea3;
-  --text: #24241d;
-  --dim: #5d5545;
-  --accent: #86651f;
-  --accent-ink: #fffaf0;
-  --focus: #86651f;
-  --deep-surface: #33291d;
-  --deep-surface-ink: #f7f1e2;
-  --deep-surface-line: rgb(201 162 74 / 38%);
-  --preview-base: #241c13;
-  --preview-floor: #514332;
-  --preview-shadow: rgb(20 15 8 / 42%);
+  --bg: #fbf0d3;
+  --surface: #fff8e4;
+  --surface-2: #f2dfac;
+  --border: #2a1a2e;
+  --rule: #d9c490;
+  --text: #2a1a2e;
+  --dim: #5d4a5c;
+  --accent: #17615b;
+  --accent-ink: #fff8e4;
+  --focus: #17615b;
+  --gold: #f6bf45;
+  --gold-ink: #2a1a2e;
+  --warn: #a13d2d;
   --green: var(--accent);
   --green-bright: var(--accent);
   --accent-2: var(--accent);
-  --warn: #86651f;
+
+  /* One day on the street: morning overhead, gold at the rooftops. */
+  --sky-1: #8ccabd;
+  --sky-2: #b9d9b4;
+  --sky-3: #ecdf9f;
+  --sky-4: #fbcb6a;
+  --sky-5: #f7a968;
+  --sun: #fff3c4;
+  --halo: #d98f1d;
+  --cloud: #fff8e4;
+  --line-far: #e8a86f;
+  --line-near: #c97f68;
+  --pavement: #4a3350;
+  --kerb: #7a5a78;
+  --pine: #17514d;
+  --pine-ink: #fdf1d2;
+  --evening: #f0a79a;
+  --night: #1d1431;
+  --night-ink: #fbeecb;
+
+  /* How far buildings and project colours fall into the dark. */
+  --dusk: 0%;
+  --dusk-tint: #1d1431;
+  --pane: #43506b;
+  --pane-lit: #ffe071;
+
   --sans: Manrope, system-ui, sans-serif;
   --serif: var(--sans);
+  --pixel: 'Jersey 15', Manrope, system-ui, sans-serif;
   --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
   --header-h: 4.5rem;
   --page-gutter: clamp(1.25rem, 5vw, 5.5rem);
-  --radius: 0.35rem;
+  --radius: 0;
+  --edge: 4px;
   --grid-gap: 1.5rem;
-  --section-space: clamp(4rem, 8vw, 8rem);
+  --section-space: clamp(4.5rem, 9vw, 8.5rem);
+  /* A square-cornered outline with one pixel missing at each corner. */
+  --notch: 0 calc(-1 * var(--edge)) 0 var(--border), 0 var(--edge) 0 var(--border),
+    calc(-1 * var(--edge)) 0 0 var(--border), var(--edge) 0 0 var(--border);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #211923;
-  --surface: #2d2231;
-  --surface-2: #3d3043;
-  --border: #8b7991;
-  --text: #f6eee1;
-  --dim: #cec1d2;
-  --accent: #e8c477;
-  --accent-ink: #241a0c;
-  --focus: #f4d18b;
-  --warn: #f3c47d;
-  --deep-surface: #18121b;
-  --deep-surface-ink: #f6eee1;
-  --deep-surface-line: rgb(232 196 119 / 37%);
-  --preview-base: #19131c;
-  --preview-floor: #392d3f;
-  --preview-shadow: rgb(0 0 0 / 49%);
-  --dark-notebook-paper: #2c292e;
-  --dark-notebook-rule: rgb(222 194 141 / 20%);
-  --dark-notebook-cover: #51382f;
-  --dark-notebook-edge: #a17b5e;
-  --dark-notebook-stitch: #f5dfb5;
+  --bg: #1d1431;
+  --surface: #2a1e44;
+  --surface-2: #3a2b5a;
+  --border: #0e0819;
+  --rule: #4b3b6c;
+  --text: #fbeecb;
+  --dim: #cbbbd6;
+  --accent: #f6c75a;
+  --accent-ink: #2a1a2e;
+  --focus: #f6c75a;
+  --warn: #ffa98a;
+  --sky-1: #161029;
+  --sky-2: #221842;
+  --sky-3: #35245c;
+  --sky-4: #55336f;
+  --sky-5: #7c4774;
+  --sun: #f7e6b8;
+  --halo: #f6bf45;
+  --cloud: #3d2c63;
+  --line-far: #4a2f69;
+  --line-near: #35224f;
+  --pavement: #120b20;
+  --kerb: #3a2b5a;
+  --pine: #123b3d;
+  --evening: #4b2c55;
+  --night: #120b20;
+  --dusk: 42%;
+  --pane: #120b20;
 }
 
 @media (max-width: 48rem) {
-  :root { --header-h: 4rem; }
+  :root { --header-h: 4rem; --edge: 3px; }
 }

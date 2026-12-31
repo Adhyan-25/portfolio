@@ -6,6 +6,9 @@ import ProjectDetail from './ProjectDetail.jsx';
 import ProjectReadme from './ProjectReadme.jsx';
 import ProjectPreview from './ProjectPreview.jsx';
 import { PixelHeadingText } from '../sections/PixelTitle.jsx';
+import { Building } from '../city/City.jsx';
+import { projects } from '../../data/projects.js';
+import { projectUrl } from '../../utils/urls.js';
 import '../../styles/projects.css';
 import '../../styles/architecture-diagram.css';
 import '../../styles/autocomplete-demo.css';
@@ -23,8 +26,11 @@ export default function ProjectPage({ project }) {
     );
   }
 
+  const place = projects.indexOf(project);
+  const neighbours = [projects.at(place - 1), projects[(place + 1) % projects.length]];
+
   return (
-    <article className="project-page">
+    <article className="project-page" style={{ '--hue': project.hue }}>
       <header className="project-page__intro">
         <div className={`container project-page__lead${project.coverAlt ? ' project-page__lead--visual' : ''}`}>
           <div>
@@ -47,6 +53,7 @@ export default function ProjectPage({ project }) {
           </div>
           {project.coverAlt && <figure className="project-page__cover"><BrowserPreview project={project}><ProjectCover project={project} loading="eager" sizes="(max-width: 53rem) 90vw, 41vw" /></BrowserPreview></figure>}
         </div>
+        <div className="project-page__building" aria-hidden="true"><Building slug={project.slug} /></div>
       </header>
 
       <div className="container project-page__main">
@@ -77,6 +84,15 @@ export default function ProjectPage({ project }) {
         )}
 
         {project.links?.repo && <ProjectReadme project={project} />}
+
+        <nav className="project-page__next" aria-label="Neighbouring projects">
+          {neighbours.map((next, index) => (
+            <a key={next.slug} className="next-door" href={projectUrl(next.slug)} style={{ '--hue': next.hue }} data-project={next.slug}>
+              <Building slug={next.slug} />
+              <span>{index ? 'Next project' : 'Previous project'}<strong>{next.title}</strong></span>
+            </a>
+          ))}
+        </nav>
       </div>
     </article>
   );

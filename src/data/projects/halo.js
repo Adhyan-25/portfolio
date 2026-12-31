@@ -1,11 +1,11 @@
 export default {
   slug: 'halo',
+  hue: '#f7cd6b',
   coverAlt: 'Halo landing page with a link to its AI workbench',
   title: 'Halo',
   subtitle: 'Local-first adaptive AI model routing workbench',
   status: 'Live demo',
   featured: true,
-  notebookMotif: 'halo',
   categories: ['AI', 'Developer tools', 'Full-stack'],
   description:
     'A local-first workbench that routes each workflow step between models, validates cited results, and retries when an output fails its checks. Compare adaptive, local-only, and cloud-only policies on the same task.',

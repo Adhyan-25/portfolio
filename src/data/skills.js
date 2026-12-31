@@ -1,6 +1,8 @@
 // Skill groups shown in the Skills section and the `skills` terminal command.
 // No proficiency scores: this is a list of what I work with and study.
 // Add an item: { name: 'Name', note: 'optional short note' }
+// The Skills section lights up projects whose `technologies` include the name.
+// When a project uses another spelling, list it in `tech`.
 
 export const skillGroups = [
   {
@@ -37,8 +39,8 @@ export const skillGroups = [
     label: 'Backend',
     items: [
       { name: 'Node.js' },
-      { name: 'Express.js' },
-      { name: 'FastAPI and Flask' },
+      { name: 'Express.js', tech: ['Express', 'Express.js'] },
+      { name: 'FastAPI and Flask', tech: ['FastAPI', 'Flask'] },
       { name: 'REST APIs' },
       { name: 'API security and authorization' },
       { name: 'BullMQ', note: 'job queues' },
@@ -48,19 +50,19 @@ export const skillGroups = [
     id: 'ai',
     label: 'AI and model workflows',
     items: [
-      { name: 'LLM integration and model routing' },
+      { name: 'LLM integration and model routing', tech: ['LLM routing'] },
       { name: 'Ollama', note: 'local models' },
       { name: 'Cited output and validation workflows' },
       { name: 'CPU LLM inference', note: 'transformer forward pass, tokenization and KV cache' },
       { name: 'Retrieval and source citations' },
-      { name: 'Model Context Protocol (MCP)' },
-      { name: 'Whisper speech recognition' },
+      { name: 'Model Context Protocol (MCP)', tech: ['MCP'] },
+      { name: 'Whisper speech recognition', tech: ['Whisper'] },
     ],
   },
   {
     id: 'data',
     label: 'Databases and caching',
-    items: [{ name: 'PostgreSQL' }, { name: 'MongoDB' }, { name: 'Mongoose' }, { name: 'Redis' }, { name: 'pgvector' }],
+    items: [{ name: 'PostgreSQL', tech: ['Postgres'] }, { name: 'MongoDB' }, { name: 'Mongoose' }, { name: 'Redis' }, { name: 'pgvector' }],
   },
   {
     id: 'infra',
@@ -89,3 +91,8 @@ export const skillGroups = [
     ],
   },
 ];
+
+// Which projects list this skill in their technologies. Facts only: no match, no link.
+export function projectsUsing({ name, tech = [name] }, projects) {
+  return projects.filter(({ technologies }) => technologies.some((item) => tech.includes(item)));
+}

@@ -1,11 +1,11 @@
 export default {
   slug: 'guidehub',
+  hue: '#a9c6f0',
   coverAlt: 'GuideHub repository import and guided navigation',
   title: 'GuideHub',
   subtitle: 'Source-cited onboarding guides for GitHub repositories',
   status: 'Live preview',
   featured: true,
-  notebookMotif: 'guide',
   initialPreview: true,
   categories: ['Developer tools', 'AI', 'Open source'],
   description:

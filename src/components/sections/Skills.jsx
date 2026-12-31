@@ -1,41 +1,67 @@
-import { Braces, Container, Database, Layers, Network, Server, Workflow } from 'lucide-react';
-import { skillGroups } from '../../data/skills.js';
-import Section from './Section.jsx';
-import '../../styles/skills-circuit.css';
+import { useState } from 'react';
+import { projects } from '../../data/projects.js';
+import { projectsUsing, skillGroups } from '../../data/skills.js';
+import { projectUrl } from '../../utils/urls.js';
+import { Building, PixelGlyph } from '../city/City.jsx';
+import { skillGlyphs } from './glyphs.js';
+import { PixelHeadingText } from './PixelTitle.jsx';
 
-const icons = {
-  languages: Braces,
-  frontend: Layers,
-  backend: Server,
-  ai: Workflow,
-  data: Database,
-  infra: Container,
-  cs: Network,
-};
+const groups = skillGroups.map((group) => ({
+  ...group,
+  items: group.items.map((item) => ({ ...item, used: projectsUsing(item, projects) })),
+}));
+const everyItem = groups.flatMap(({ items }) => items);
+const opening = everyItem.find(({ name }) => name === 'TypeScript' ) ?? everyItem.find(({ used }) => used.length);
 
 export default function Skills() {
+  const [picked, setPicked] = useState(opening?.name);
+  const [pointed, setPointed] = useState(null);
+  const current = everyItem.find(({ name }) => name === (pointed ?? picked)) ?? opening;
+  const lit = new Set(current?.used.map(({ slug }) => slug));
+
   return (
-    <Section id="skills" title="Skills" story storySymbol="skills" tabIndex={-1}>
-      <ul className="story-stack skills-circuit" aria-label="Skill groups">
-        {skillGroups.map(({ id, label, items }) => {
-          const Icon = icons[id];
-          return (
-            <li key={id} className="story-card" data-skill-group={id}>
-              <div className="story-card__heading">
-                {Icon && <Icon size={20} strokeWidth={1.65} aria-hidden="true" />}
-                <h3>{label}</h3>
-              </div>
-              <ul className="story-card__skills" aria-label={label}>
-                {items.map(({ name, note }) => (
+    <section id="skills" className="skills" aria-labelledby="skills-title" tabIndex={-1}>
+      <div className="container skills__layout">
+        <div className="skills__board">
+          <h2 id="skills-title" data-reveal="left"><PixelHeadingText text="Skills" className="section-title-text" /></h2>
+          <p className="skills__hint">Pick an underlined skill to light up the projects that use it.</p>
+          <div className="skills__panel">
+            <div className="skills__street" aria-hidden="true">
+              {projects.map(({ slug }) => <span key={slug} data-lit={lit.has(slug) || undefined}><Building slug={slug} /></span>)}
+            </div>
+            {current && (
+              <p className="skills__answer" role="status">
+                <strong>{current.name}</strong>
+                <span>{current.used.map(({ slug, title }, index) => (
+                  <span key={slug}>{index > 0 && ', '}<a href={projectUrl(slug)}>{title}</a></span>
+                ))}</span>
+              </p>
+            )}
+          </div>
+        </div>
+
+        <ul className="skills__groups">
+          {groups.map(({ id, label, items }) => (
+            <li key={id} className="skill-row" data-reveal="right">
+              {skillGlyphs[id] && <PixelGlyph rows={skillGlyphs[id]} />}
+              <h3>{label}</h3>
+              <ul aria-label={label}>
+                {items.map(({ name, note, used }) => (
                   <li key={name}>
-                    {name}{note && <span className="dim"> ({note})</span>}
+                    {used.length ? (
+                      <button type="button" className="skill" aria-pressed={picked === name}
+                        onClick={() => setPicked(name)}
+                        onPointerEnter={(event) => { if (event.pointerType === 'mouse') setPointed(name); }}
+                        onPointerLeave={() => setPointed(null)}>{name}</button>
+                    ) : <span className="skill skill--plain">{name}</span>}
+                    {note && <span className="skill__note"> ({note})</span>}
                   </li>
                 ))}
               </ul>
             </li>
-          );
-        })}
-      </ul>
-    </Section>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

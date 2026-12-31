@@ -1,12 +1,12 @@
 export default {
   slug: 'magicmarket',
+  hue: '#f5ae98',
   coverHeight: 978,
   coverAlt: 'MagicMarket search page with natural-language query and API filters',
   title: 'MagicMarket',
   subtitle: 'Semantic API discovery and MCP server',
   status: 'Live preview',
   featured: true,
-  notebookMotif: 'market',
   categories: ['AI', 'Search', 'Developer tools'],
   description:
     'Find APIs on API.market by describing a task in plain English. MagicMarket ranks results by relevance, usage, and health, and exposes the same search through an MCP server for AI agents.',

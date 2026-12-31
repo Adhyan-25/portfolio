@@ -2,7 +2,7 @@
 .arch {
   margin-top: 2rem;
   padding: 1.1rem;
-  border: 1px solid var(--border);
+  border: 2px solid var(--rule);
   background: var(--bg);
 }
 
@@ -37,7 +37,7 @@
   min-width: 0;
   max-width: 20rem;
   padding: 0.6rem 0.8rem;
-  border: 1px solid var(--green);
+  border: 2px solid var(--green);
   background: var(--bg);
   overflow-wrap: anywhere;
 }
