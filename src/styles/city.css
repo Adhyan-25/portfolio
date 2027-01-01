@@ -95,3 +95,21 @@
 .knight__shine { fill: var(--gold); }
 
 .pixel-glyph { display: block; width: calc(var(--w) * var(--px, 3px)); height: calc(var(--h) * var(--px, 3px)); fill: currentColor; }
+
+/* ---- a 3D building: one strip, twelve views ---- */
+.turning { display: block; width: var(--turn-w, clamp(9.5rem, 13vw, 14rem)); aspect-ratio: 300 / 340; overflow: clip; }
+.turning img { display: block; width: 1200%; max-width: none; height: 100%; translate: -66.6667% 0; }
+:root[data-theme='dark'] .turning img { filter: brightness(.74) saturate(.9); }
+
+/* After dark every plot is the same night, and the project's own colour lights its name. */
+:root[data-theme='dark'] .plot { --panel: #2a1d4a; }
+:root[data-theme='dark'] .plot-slot:nth-child(even) .plot { --panel: #352559; }
+:root[data-theme='dark'] .project-page__intro { --panel: #2a1d4a; }
+:root[data-theme='dark'] .lot__ground { background: linear-gradient(0deg, var(--pavement) 14px, #0000 14px), #3d2b64; }
+:root[data-theme='dark'] :is(.plot h3, .project-page__intro h1) { color: var(--hue, var(--text)); }
+
+/* At night the street's windows come on one after another. */
+:root[data-theme='dark'] .hero .street .building { --pane: var(--pane-lit); }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme='dark'] .hero .street .b-win { transition-delay: calc(560ms + var(--i, 0) * 90ms); }
+}

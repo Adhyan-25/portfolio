@@ -7,6 +7,7 @@ import ProjectReadme from './ProjectReadme.jsx';
 import ProjectPreview from './ProjectPreview.jsx';
 import { PixelHeadingText } from '../sections/PixelTitle.jsx';
 import { Building } from '../city/City.jsx';
+import TurningBuilding from '../city/TurningBuilding.jsx';
 import { projects } from '../../data/projects.js';
 import { projectUrl } from '../../utils/urls.js';
 import '../../styles/projects.css';
@@ -53,7 +54,7 @@ export default function ProjectPage({ project }) {
           </div>
           {project.coverAlt && <figure className="project-page__cover"><BrowserPreview project={project}><ProjectCover project={project} loading="eager" sizes="(max-width: 53rem) 90vw, 41vw" /></BrowserPreview></figure>}
         </div>
-        <div className="project-page__building" aria-hidden="true"><Building slug={project.slug} /></div>
+        <div className="project-page__building" aria-hidden="true"><TurningBuilding project={project} /></div>
       </header>
 
       <div className="container project-page__main">

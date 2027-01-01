@@ -2,25 +2,16 @@ import { useLayoutEffect, useRef } from 'react';
 import { pixelArt } from './pixelArt.js';
 import { timingCurve } from '../../../utils/timingCurve.js';
 
-const assemble = timingCurve(.2, .8, .2, 1);
-const easeOut = timingCurve(0, 0, .58, 1);
+const land = timingCurve(.2, .8, .2, 1);
+const settle = timingCurve(.5, 0, .62, 1);
+const depth = 4; // how many art pixels thick the computer is
 
-function updateBrush(tile, pointer, step, now) {
-  const dx = tile.x - pointer.x;
-  const dy = tile.y - pointer.y;
-  const distance = Math.hypot(dx, dy);
-  const force = step * 3.2 * Math.max(0, 1 - distance / 5.5);
-  const x = distance < .05 ? force : dx / distance * force;
-  const y = distance < .05 ? 0 : dy / distance * force;
-  if (tile.targetX === x && tile.targetY === y) return;
-  tile.startX = tile.brushX;
-  tile.startY = tile.brushY;
-  tile.targetX = x;
-  tile.targetY = y;
-  tile.changed = now;
-}
+const shade = (hex, amount) => '#' + [1, 3, 5].map((i) =>
+  Math.round(parseInt(hex.slice(i, i + 2), 16) * amount).toString(16).padStart(2, '0')).join('');
 
-export default function BootPixels({ exiting }) {
+// The pixel computer as real blocks. It builds while turning, and ends square to
+// the viewer, where it is exactly the flat mark that flies into the header.
+export default function BootPixels({ turnMs, exiting }) {
   const canvas = useRef(null);
   const finish = useRef(null);
 
@@ -32,95 +23,81 @@ export default function BootPixels({ exiting }) {
       sprite.style.background = 'url(/images/pixel-computer.svg) center / contain no-repeat';
       return undefined;
     }
-    const tiles = pixelArt.map(point => ({
-      ...point, brushX: 0, brushY: 0, targetX: 0, targetY: 0, changed: null,
-    }));
-    let frame;
-    let bounds;
-    let ratio;
-    let pointer;
-    let resize = true;
+    const styles = getComputedStyle(sprite);
+    // Only the right and top sides ever face the viewer, so one order is always back to front.
+    const blocks = [...pixelArt].sort((a, b) => b.y - a.y || a.x - b.x).map((tile) => {
+      const front = styles.getPropertyValue(tile.color).trim();
+      return { ...tile, front, side: shade(front, .62), top: shade(front, .86) };
+    });
+    let frame = 0;
+    let scale = 1;
     const start = performance.now();
 
-    // The canvas covers the flight area, but the parent keeps the exact logo bounds
-    // for the existing animation into the header.
     function measure() {
-      bounds = sprite.getBoundingClientRect();
-      ratio = window.devicePixelRatio || 1;
-      const width = document.documentElement.clientWidth;
-      const height = window.innerHeight;
-      const pixelWidth = Math.round(width * ratio);
-      const pixelHeight = Math.round(height * ratio);
-      if (surface.width !== pixelWidth) surface.width = pixelWidth;
-      if (surface.height !== pixelHeight) surface.height = pixelHeight;
-      Object.assign(surface.style, {
-        left: -bounds.left + 'px', top: -bounds.top + 'px', width: width + 'px', height: height + 'px',
-      });
-      const styles = getComputedStyle(sprite);
-      const colors = new Map();
-      for (const tile of tiles) {
-        if (!colors.has(tile.color)) colors.set(tile.color, styles.getPropertyValue(tile.color).trim());
-        tile.ink = colors.get(tile.color);
-      }
-      resize = false;
+      const { width, height } = sprite.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      // The canvas is twice the sprite each way, so blocks can fly in from outside it.
+      surface.width = Math.round(width * 2 * ratio);
+      surface.height = Math.round(height * 2 * ratio);
+      scale = width * ratio / 31;
     }
 
-    function paint(now, settled = false) {
-      if (resize) measure();
+    function paint(now, flat = false) {
       const elapsed = now - start;
-      const step = bounds.width / 31;
+      const left = flat ? 0 : 1 - settle(elapsed / turnMs);
+      const yaw = -1.25 * left;
+      const pitch = .5 * left;
+      const [ca, sa, cb, sb] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
+      const centerX = surface.width / 2;
+      const centerY = surface.height / 2;
+      const spot = (x, y, z) => {
+        const away = -x * sa + z * ca;
+        return [centerX + (x * ca + z * sa) * scale, centerY + (y * cb + away * sb) * scale];
+      };
+      const face = (color, ...corners) => {
+        context.fillStyle = color;
+        context.beginPath();
+        corners.forEach(([x, y], index) => (index ? context.lineTo(x, y) : context.moveTo(x, y)));
+        context.fill();
+      };
       context.clearRect(0, 0, surface.width, surface.height);
-      for (const tile of tiles) {
-        const age = elapsed - tile.delay;
-        if (!settled && age < 0) continue;
-        if (pointer) updateBrush(tile, pointer, step, now);
-        if (tile.changed !== null) {
-          const fraction = easeOut((now - tile.changed) / 150);
-          tile.brushX = tile.startX + (tile.targetX - tile.startX) * fraction;
-          tile.brushY = tile.startY + (tile.targetY - tile.startY) * fraction;
-          if (fraction === 1) tile.changed = null;
+      for (const block of blocks) {
+        const progress = flat ? 1 : land((elapsed - block.delay * turnMs) / (turnMs * .32));
+        if (progress <= 0) continue;
+        const away = 1 - progress;
+        // A hair of overlap hides the seams between neighbours.
+        const half = .5 * progress + .02;
+        const x = block.x - 15.5 + block.dx * away;
+        const y = block.y - 10 + block.dy * away;
+        const near = depth / 2 + block.dz * away;
+        const far = near - depth * progress;
+        const a = spot(x - half, y - half, near);
+        const b = spot(x + half, y - half, near);
+        const c = spot(x + half, y + half, near);
+        const d = spot(x - half, y + half, near);
+        if (left > .002) {
+          face(block.top, a, b, spot(x + half, y - half, far), spot(x - half, y - half, far));
+          face(block.side, b, c, spot(x + half, y + half, far), spot(x + half, y - half, far));
         }
-        const progress = settled ? 1 : assemble(age / 750);
-        const steam = !settled && tile.steam && elapsed >= 2600
-          ? Math.floor(((elapsed - 2600) % 1600) / 400) / 4 : 0;
-        if (!settled && tile.blink && elapsed >= 2600 && (elapsed - 2600) % 1000 >= 500) continue;
-        const x = bounds.left + tile.x * step + tile.dx * (1 - progress) + (settled ? 0 : tile.brushX);
-        const y = bounds.top + tile.y * step + tile.dy * (1 - progress) + (settled ? 0 : tile.brushY) - steam * 24;
-        const half = step * (.3 + .7 * progress) / 2;
-        const left = Math.round((x - half) * ratio);
-        const top = Math.round((y - half) * ratio);
-        if (left >= surface.width || top >= surface.height || left + step * ratio < 0 || top + step * ratio < 0) continue;
-        context.fillStyle = tile.ink;
-        context.globalAlpha = progress * (1 - steam);
-        context.fillRect(left, top, Math.round((x + half) * ratio) - left, Math.round((y + half) * ratio) - top);
+        face(block.front, a, b, c, d);
       }
-      pointer = null;
-      if (!settled) frame = requestAnimationFrame(paint);
+      if (!flat && elapsed < turnMs) frame = requestAnimationFrame(paint);
     }
 
-    const move = event => {
-      if (!bounds || event.pointerType !== 'mouse') return;
-      const step = bounds.width / 31;
-      pointer = { x: (event.clientX - bounds.left) / step, y: (event.clientY - bounds.top) / step };
-    };
-    const leave = () => { pointer = { x: -100, y: -100 }; };
-    const observer = new ResizeObserver(() => { resize = true; });
+    measure();
+    const observer = new ResizeObserver(() => { measure(); paint(performance.now()); });
     observer.observe(sprite);
-    observer.observe(sprite.parentElement);
-    sprite.addEventListener('pointermove', move);
-    sprite.addEventListener('pointerleave', leave);
     frame = requestAnimationFrame(paint);
     finish.current = () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
       paint(performance.now(), true);
     };
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
-      sprite.removeEventListener('pointermove', move);
-      sprite.removeEventListener('pointerleave', leave);
     };
-  }, []);
+  }, [turnMs]);
 
   useLayoutEffect(() => {
     if (exiting) finish.current?.();

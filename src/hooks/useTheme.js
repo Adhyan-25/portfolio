@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { STORAGE_KEYS } from '../config.js';
 import { DEFAULT_THEME, themes } from '../data/themes.js';
 import { readStorage, writeStorage } from '../utils/storage.js';
-import { playThemePixelWave } from './themePixelWave.js';
+import { playDaylight } from './themeDaylight.js';
 
 const isValid = (id) => themes.some((t) => t.id === id);
 
@@ -29,7 +29,7 @@ export function useTheme() {
     const root = document.documentElement;
     if (root.dataset.theme === id || pending.current === id) return true;
     pending.current = id;
-    playThemePixelWave(() => {
+    playDaylight(id === 'dark', () => {
       root.dataset.theme = id;
       setThemeState(id);
       writeStorage(STORAGE_KEYS.theme, id);

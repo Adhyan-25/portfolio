@@ -8,8 +8,8 @@ export const config = {
     maxOutputTicks: 160, // cap React updates while keeping short output character-by-character
   },
 
-  // Show the pixel loader, then send the assembled sprite into the navigation mark.
-  boot: { showMs: 3000, exitMs: 580, skipMs: 340 },
+  // The computer builds while the street lights up, then it flies into the navigation mark.
+  boot: { showMs: 1600, exitMs: 620, skipMs: 340 },
 
   // Category filter buttons appear only once there are at least this many projects.
   projects: { filterMinCount: 5 },
@@ -21,4 +21,5 @@ export const config = {
 // script in index.html, so keep the two in sync.
 export const STORAGE_KEYS = {
   theme: 'portfolio-theme',
+  introSeen: 'portfolio-intro-seen', // sessionStorage
 };

@@ -41,6 +41,9 @@ for (const [index, project] of projects.entries()) {
   }
 
   if (project.hue !== undefined && !/^#[0-9a-f]{6}$/i.test(project.hue)) error('hue must be a six-digit hex colour, or be omitted');
+  if (project.featured === true) {
+    for (const suffix of ['', '-small']) checkAsset('/images/buildings/' + slug + suffix + '.webp', error);
+  }
   if (project.initialPreview !== undefined && typeof project.initialPreview !== 'boolean') error('initialPreview must be a boolean');
   if (project.initialPreview === true) {
     initialPreviews += 1;

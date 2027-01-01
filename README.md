@@ -92,7 +92,7 @@ In `src/data/skills.js`, add or remove an item in a group. The Skills section an
 
 ## Social share card
 
-The live share card is the 1200×630 pixel-street PNG at `public/social-preview-street-v14.png`. Open Graph and X use the same asset. Use a new filename when updating the design so old image caches cannot reuse the replacement URL. The retired pixel-card generator outputs to a temporary file by default.
+The live share card is the 1200×630 pixel-street PNG at `public/social-preview-street-v15.png`. Open Graph and X use the same asset. Use a new filename when updating the design so old image caches cannot reuse the replacement URL. The retired pixel-card generator outputs to a temporary file by default.
 
 ## Terminal commands
 

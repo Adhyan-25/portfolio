@@ -37,7 +37,7 @@ All tokens live in [tokens.css](src/styles/tokens.css).
 - **Pine** is the link and focus colour on paper. On pine, evening and night grounds, links and focus turn gold.
 - **Sky** is five flat bands joined by a checkerboard dither, never a smooth gradient.
 - Each project has a `hue` in its data file. It fills that project's panel, card and case-study header.
-- Dark mode is the same street at night. `--dusk` mixes buildings into the night; `--panel-dusk` does the same to project panels.
+- Dark mode is the same street at night. `--dusk` mixes buildings into the night. Project panels turn night purple and the project's `hue` moves to its title.
 
 ## Type
 
@@ -66,7 +66,10 @@ Use sentence case. The bitmap alphabet is the only place for capitals.
 
 ## Motion
 
-- The loader is the night before: a pixel computer assembles, then flies into the header.
+- The loader is the night before: the pixel computer builds in 3D on a canvas while one building lights per 10%, then it flies into the header and night opens in a stepped circle. It plays once per session, and on reload.
+- Changing theme is a sunset or sunrise: daylight is a stepped circle that closes onto the sun or opens from it, then the street's windows come on in turn.
+- Featured buildings are 12-view Blender strips (`scripts/blender`). They turn with the scroll, and with the pointer on desktop.
+- Ribbons, tilts, the running knight and other small effects live in `effects.css`. Phones skip the per-skill timelines.
 - On arrival the name types on, copy comes from the left, the preview from the right, the sun rises and the buildings go up one by one.
 - Lower blocks marked `data-reveal="left | right | drop"` slide in once, the first time they are reached. Nothing already on screen is hidden.
 - Sprites and hovers use `steps()`. Large blocks use one short ease-out.
@@ -77,7 +80,7 @@ Use sentence case. The bitmap alphabet is the only place for capitals.
 ## Do
 
 - Show screenshots whole.
-- Give a new featured project a building in [buildings.js](src/components/city/buildings.js) and a light `hue` that ink text can sit on.
+- Give a new featured project a building in [buildings.js](src/components/city/buildings.js), its two rendered strips, and a light `hue` that ink text can sit on.
 - Keep every visible focus outline: 3px, offset from the control.
 
 ## Don't

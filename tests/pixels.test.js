@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { pixelFont, wordPixels } from '../src/components/sections/pixelFont.js';
 import { pixelArt } from '../src/components/ui/boot/pixelArt.js';
+import { irisHole, pixelCircle } from '../src/utils/pixelIris.js';
 import { aimBrush, brushOffsets, paintBrush, registerBitmap } from '../src/components/sections/pixelBrush.js';
 
 test('the grouped path preserves letter spacing and ink', () => {
@@ -45,8 +46,16 @@ test('the boot sprite fits the header logo and assembles before handoff', () => 
   assert.equal(pixelArt.length, 386);
   for (const pixel of pixelArt) {
     assert.ok(pixel.x > 0 && pixel.x < 31 && pixel.y > 0 && pixel.y < 20);
-    assert.ok(pixel.delay >= 0 && pixel.delay + 750 <= 3000);
+    assert.ok(pixel.delay >= 0 && pixel.delay + .32 <= 1);
     assert.match(pixel.color, /^--/);
     assert.ok(Number.isFinite(pixel.dx) && Number.isFinite(pixel.dy));
   }
+});
+
+test('the scene iris stays on its grid and its hole is a closed path', () => {
+  const points = pixelCircle(100, 50, 40, 10);
+  assert.ok(points.every(([x, y]) => (x - 100) % 10 === 0 && (y - 50) % 10 === 0));
+  assert.equal(Math.max(...points.map(([x]) => x)), 140);
+  assert.deepEqual(pixelCircle(5, 5, 0, 10), [[5, 5], [5, 5], [5, 5]]);
+  assert.match(irisHole(200, 100, 100, 50, 40, 10), /^polygon\(evenodd,0px 0px,/);
 });

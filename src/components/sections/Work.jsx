@@ -2,6 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { archiveProjects as archive, featuredPreviewProjects as featured } from '../../data/projects.js';
 import { projectUrl } from '../../utils/urls.js';
 import { Building } from '../city/City.jsx';
+import TurningBuilding from '../city/TurningBuilding.jsx';
 import BrowserPreview from '../projects/BrowserPreview.jsx';
 import InlineRecording from '../projects/InlineRecording.jsx';
 import ProjectCover from '../projects/ProjectCover.jsx';
@@ -59,7 +60,7 @@ export default function Work() {
                   {project.preview?.kind === 'recording' && <InlineRecording recording={project.preview} />}
                 </BrowserPreview>
               </div>
-              <div className="plot__building" aria-hidden="true"><Building slug={project.slug} /></div>
+              <div className="plot__building" aria-hidden="true"><TurningBuilding project={project} /></div>
             </article>
           </li>
         ))}

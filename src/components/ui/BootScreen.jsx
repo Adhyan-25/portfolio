@@ -1,28 +1,28 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { config } from '../../config.js';
-import BootProgress from './boot/BootProgress.jsx';
+import { config, STORAGE_KEYS } from '../../config.js';
+import { projects } from '../../data/projects.js';
+import { irisHole, reach } from '../../utils/pixelIris.js';
+import { Building } from '../city/City.jsx';
 import BootPixels from './boot/BootPixels.jsx';
-import { randomAt } from './boot/pixelArt.js';
 
 const { showMs, exitMs, skipMs } = config.boot;
 
-function getGrid() {
-  const columns = Math.max(4, Math.round(window.innerWidth / 90));
-  const rows = Math.max(4, Math.round(window.innerHeight / (window.innerWidth / columns)));
-  return { columns, rows };
+function seenThisSession() {
+  try { return sessionStorage.getItem(STORAGE_KEYS.introSeen) === '1'; } catch { return false; }
 }
 
 export function shouldSkipBoot() {
   const navigation = performance.getEntriesByType('navigation')[0]?.type;
   // A history traversal should return to the reading position, not replay the intro.
   return navigation === 'back_forward'
-    || (navigation !== 'reload' && (window.location.pathname !== '/' || Boolean(window.location.hash)))
+    || (navigation !== 'reload' && (window.location.pathname !== '/' || Boolean(window.location.hash) || seenThisSession()))
     || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 export default function BootScreen({ onReveal, onDone }) {
   const [exit, setExit] = useState(null);
-  const [grid, setGrid] = useState(getGrid);
+  const [lit, setLit] = useState(0);
+  const night = useRef(null);
   const overlay = useRef(null);
   const art = useRef(null);
   const doneRef = useRef(false);
@@ -30,6 +30,7 @@ export default function BootScreen({ onReveal, onDone }) {
   const finish = useCallback((skip = false) => {
     if (doneRef.current) return;
     doneRef.current = true;
+    try { sessionStorage.setItem(STORAGE_KEYS.introSeen, '1'); } catch { /* Private mode: it simply plays again. */ }
     const mark = document.querySelector('.brand__mark');
     const from = art.current?.getBoundingClientRect();
     const target = mark?.querySelector('.boot-computer-mark') ?? mark;
@@ -56,6 +57,17 @@ export default function BootScreen({ onReveal, onDone }) {
 
   useLayoutEffect(() => {
     if (!exit) return undefined;
+    // Night opens around the computer in square steps.
+    const { clientWidth: width, clientHeight: height } = night.current;
+    const from = art.current.getBoundingClientRect();
+    const x = from.left + from.width / 2;
+    const y = from.top + from.height / 2;
+    const cell = Math.max(14, Math.round(Math.max(width, height) / 64));
+    const steps = 14;
+    const iris = exit.duration > 0 ? night.current.animate?.(Array.from({ length: steps + 1 }, (_, step) => ({
+      clipPath: irisHole(width, height, x, y, reach(width, height, x, y) * 1.06 * (step / steps) ** 1.5, cell),
+      easing: 'steps(1, end)',
+    })), { duration: exit.duration * .82, fill: 'both' }) : null;
     // Keep the real mark hidden until the assembled sprite reaches its center.
     const handoff = exit.mark?.animate([
       { opacity: 0, offset: 0 },
@@ -68,13 +80,12 @@ export default function BootScreen({ onReveal, onDone }) {
     handoff?.finished.then(onDone, () => {});
     return () => {
       handoff?.cancel();
+      iris?.cancel();
       window.clearTimeout(timer);
     };
   }, [exit, onDone]);
 
   useEffect(() => {
-    const updateGrid = () => setGrid(getGrid());
-    window.addEventListener('resize', updateGrid, { passive: true });
     const surface = overlay.current;
     const stopTouchScroll = (event) => {
       if (event.cancelable) event.preventDefault();
@@ -99,31 +110,44 @@ export default function BootScreen({ onReveal, onDone }) {
     window.addEventListener('keydown', keydown);
     return () => {
       surface?.removeEventListener('touchmove', stopTouchScroll);
-      window.removeEventListener('resize', updateGrid);
       window.removeEventListener('keydown', keydown);
     };
   }, [finish]);
 
-  const cells = Array.from({ length: grid.columns * grid.rows }, (_, index) => {
-    const delay = ((0.77 + randomAt(index, 5) * 0.18) * showMs / 1000).toFixed(2);
-    return <span className="boot__cell" key={index} style={{ animationDelay: `${delay}s` }} />;
-  });
+  // One building lights per step. Each deadline comes from the original start,
+  // so late callbacks never stretch the intro.
+  useEffect(() => {
+    if (exit) return undefined;
+    const start = performance.now();
+    const interval = showMs / (projects.length + 1);
+    let timer;
+    const tick = () => {
+      const elapsed = performance.now() - start;
+      if (elapsed >= showMs) { finish(); return; }
+      const count = Math.floor(elapsed / interval);
+      setLit(count);
+      timer = setTimeout(tick, Math.ceil((count + 1) * interval - elapsed));
+    };
+    timer = setTimeout(tick, interval);
+    return () => clearTimeout(timer);
+  }, [exit, finish]);
 
+  const count = exit?.complete ? projects.length : lit;
   return (
     <div ref={overlay} className={`boot${exit ? ' boot--exiting' : ''}${exit?.mark ? ' boot--morphing' : ''}`} style={exit?.style} role="status" aria-label="Loading portfolio">
-      <div
-        className="boot__cells"
-        aria-hidden="true"
-        style={{ gridTemplateColumns: `repeat(${grid.columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))` }}
-      >
-        {cells}
+      <div className="boot__night" ref={night} aria-hidden="true">
+        <i className="boot__stars" />
+        <p className="boot__count">{Math.round(count * 100 / projects.length)}%</p>
+        <div className="street street--night boot__street">
+          <div className="street__row">
+            {projects.map(({ slug }, index) => <span key={slug} data-lit={index < count || undefined}><Building slug={slug} /></span>)}
+          </div>
+        </div>
+        <div className="pavement" />
       </div>
 
-      <div className="boot__centre">
-        <div className="boot__art" ref={art} aria-hidden="true">
-          <BootPixels exiting={Boolean(exit)} />
-        </div>
-        <BootProgress exit={exit} onComplete={finish} />
+      <div className="boot__art" ref={art} aria-hidden="true">
+        <BootPixels turnMs={showMs * .88} exiting={Boolean(exit)} />
       </div>
 
       <button className="boot__skip" type="button" disabled={Boolean(exit)} onClick={() => finish(true)}>Skip intro</button>

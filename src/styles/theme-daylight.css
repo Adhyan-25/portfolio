@@ -1,0 +1,12 @@
+.daylight-sun { position: fixed; z-index: 90; top: 0; left: 50%; width: clamp(9rem, 20vw, 17rem); margin: -6rem 0 0; transform: translateX(-50%); pointer-events: none; visibility: hidden; }
+.daylight-sun svg { display: block; width: 100%; }
+.daylight-sun .sky__disc { fill: #fff3c4; }
+.daylight-sun .sky__ring { fill: #f0a52a; }
+html[data-daylight] .daylight-sun { visibility: visible; view-transition-name: daylight-sun; }
+/* Only the two page snapshots and the sun take part. */
+html[data-daylight] .browser-preview { view-transition-name: none !important; }
+html[data-daylight]::view-transition-old(root),
+html[data-daylight]::view-transition-new(root),
+html[data-daylight]::view-transition-new(daylight-sun) { animation: none; mix-blend-mode: normal; }
+html[data-daylight]::view-transition-old(daylight-sun) { display: none; }
+html[data-daylight='setting']::view-transition-old(root) { z-index: 1; }

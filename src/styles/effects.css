@@ -18,6 +18,8 @@
     .lot[data-cursor-card] { transform: perspective(60rem) rotateX(calc(var(--tilt-y, 0) * -7deg)) rotateY(calc(var(--tilt-x, 0) * 9deg)); }
     .plot__visual .browser-preview { transition: translate 140ms steps(3, end), transform 180ms ease-out; }
     .plot[data-cursor-card] .browser-preview { transform: perspective(75rem) rotateX(calc(var(--tilt-y, 0) * -6deg)) rotateY(calc(var(--tilt-x, 0) * 8deg)); }
+    /* The 3D building turns to follow the pointer. */
+    .plot[data-cursor-card] .turning img { animation: none; translate: calc(round(down, (var(--tilt-x, 0) + .5) * 11.99, 1) * -8.3333%) 0; }
     .hero-preview__link { transition: translate 160ms steps(4, end), rotate 160ms steps(4, end); }
     .hero-preview__link:hover { translate: 0 -8px; rotate: -1deg; }
 
@@ -46,12 +48,17 @@
     /* Each project arrives: screenshot grows into place, building climbs out of the pavement. */
     .plot__visual { animation: zoom-in linear both; animation-timeline: view(); animation-range: entry 0% entry 85%; }
     .plot__building { animation: climb steps(12, end) both; animation-timeline: view(); animation-range: entry 20% entry 100%; }
+    .turning img { animation: turn 1s steps(12, jump-none) both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
     .lot__ground .building { animation: climb steps(10, end) both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
-    .skill-row li { animation: pop steps(5, end) both; animation-timeline: view(); animation-range: entry 0% cover 9%; }
     .shelf__object .pixel-glyph { animation: spin-in steps(8, end) both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
     .trail__flag { animation: raise steps(8, end) both; animation-timeline: view(); animation-range: entry 20% cover 32%; }
     .street--night .building { animation: climb steps(12, end) both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
     .hero__layout { animation: lift-away linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+
+    /* Many small timelines are for larger screens; phones keep one per block. */
+    @media (min-width: 48.01rem) {
+      .skill-row li { animation: pop steps(5, end) both; animation-timeline: view(); animation-range: entry 0% cover 9%; }
+    }
 
     /* The knight runs along under the header as you read. */
     .runner { --px: 2px; display: block; position: fixed; z-index: 61; pointer-events: none; top: var(--header-h); left: 0; animation: run linear both, appear linear both; animation-timeline: scroll(root), scroll(root); animation-range: normal, 0 30vh; }
@@ -59,6 +66,7 @@
 }
 @media (max-width: 48rem) { .runner { --px: 1.5px; } }
 
+@keyframes turn { from { translate: 0 0; } to { translate: -91.6667% 0; } }
 @keyframes slide { to { translate: -30% 0; } }
 @keyframes wipe { from { clip-path: inset(-30% 100% -30% -5%); } to { clip-path: inset(-30% -30% -30% -5%); } }
 @keyframes zoom-in { from { scale: .84; opacity: .35; } }

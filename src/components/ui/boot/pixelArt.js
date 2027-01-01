@@ -37,17 +37,15 @@ function createPixelArt() {
     for (let x = 0; x < width; x++) {
       const color = grid[y][x];
       if (color === '.') continue;
-      const angle = randomAt(index, 1) * Math.PI * 2;
-      const distance = 520 + randomAt(index, 2) * 420;
       art.push({
         x: x + 0.5,
         y: y + 0.5,
         color: palette[color],
-        steam: color === 'T',
-        blink: color === 'B',
-        delay: Math.round(20 + randomAt(index, 3) * 190) * 10,
-        dx: Math.round(Math.cos(angle) * distance),
-        dy: Math.round(Math.sin(angle) * distance),
+        // Built from the desk up; delay is a fraction of the build time.
+        delay: (1 - y / height) * .32 + randomAt(index, 3) * .1,
+        dx: (randomAt(index, 1) - .5) * 26,
+        dy: -8 - randomAt(index, 2) * 16,
+        dz: (randomAt(index, 4) - .5) * 20,
       });
       index++;
     }
