@@ -172,3 +172,21 @@
 }
 @keyframes case-left { from { opacity: 0; translate: -4rem 0; } }
 @keyframes case-build { from { translate: 0 110%; } }
+
+/* Phones: the same centred column as the homepage. The README stays left-aligned for reading. */
+@media (max-width: 48rem) {
+  .project-page__lead, .project-page__overview, .project-page__section-heading { text-align: center; }
+  .project-page__intro .pixel-heading-text { justify-content: center; }
+  .project-page__section-heading { justify-content: center; }
+  .project-page__subtitle { margin-top: .9rem; text-wrap: balance; }
+  .project-page__description { margin-inline: auto; max-width: 38ch; text-wrap: pretty; }
+  .project-page__intro { padding: 1.75rem 0 11.5rem; }
+  .project-page__intro .project__links { justify-content: center; margin: 1.2rem 0 0; gap: .25rem; }
+  .project-page__building { right: 50%; translate: 50% 0; animation: none; }
+  .project-page__overview .tags { justify-content: center; }
+  .project-page__overview :is(.project__highlight, .project__disclaimer, .project__notes) { margin-inline: auto; text-wrap: pretty; }
+  .project-page__overview .subhead { margin-top: 1.6rem; }
+  .project-page__main { padding-top: 2.5rem; }
+  /* Anything longer than a couple of lines reads better from a straight edge. */
+  .project-page__overview :is(.steps, details, .arch, .demo, [class^='architecture'], [class^='autocomplete'], table, pre) { text-align: left; }
+}

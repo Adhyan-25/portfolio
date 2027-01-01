@@ -62,6 +62,7 @@ Use sentence case. The bitmap alphabet is the only place for capitals.
 - **Outside work:** five objects on one shelf.
 - **My journey:** school to B.Tech, left to right, with the knight walking as the page scrolls.
 - **Contact:** the street at night, all windows lit.
+- **Phones (up to 48rem):** one centred column in [phone.css](src/styles/phone.css). Nothing is pinned over the text, tags are plain text, smaller projects drop their description, and a picked skill opens its projects inside its own group. Only the README and the journey path stay left-aligned.
 - **Case study:** project colour and building in the header, then overview, README and the two neighbouring projects.
 
 ## Motion

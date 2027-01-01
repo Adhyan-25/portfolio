@@ -24,7 +24,7 @@ export default function Skills() {
       <div className="container skills__layout">
         <div className="skills__board">
           <h2 id="skills-title" data-reveal="left"><PixelHeadingText text="Skills" className="section-title-text" /></h2>
-          <p className="skills__hint">Pick an underlined skill to light up the projects that use it.</p>
+          <p className="skills__hint">Pick an underlined skill to see the projects that use it.</p>
           <div className="skills__panel">
             <div className="skills__street" aria-hidden="true">
               {projects.map(({ slug }) => <span key={slug} data-lit={lit.has(slug) || undefined}><Building slug={slug} /></span>)}
@@ -58,6 +58,13 @@ export default function Skills() {
                   </li>
                 ))}
               </ul>
+              {/* Phones only: phone.css hides the side panel and shows this instead. */}
+              {items.includes(current) && (
+                <p className="skill-row__answer" role="status">
+                  <span className="sr-only">{current.name} is used in </span>
+                  {current.used.map(({ slug, title }) => <a key={slug} href={projectUrl(slug)}><Building slug={slug} />{title}</a>)}
+                </p>
+              )}
             </li>
           ))}
         </ul>

@@ -64,7 +64,11 @@
     .runner { --px: 2px; display: block; position: fixed; z-index: 61; pointer-events: none; top: var(--header-h); left: 0; animation: run linear both, appear linear both; animation-timeline: scroll(root), scroll(root); animation-range: normal, 0 30vh; }
   }
 }
-@media (max-width: 48rem) { .runner { --px: 1.5px; } }
+/* Phones keep the motion that helps and drop what crosses the text. */
+@media (max-width: 48rem) {
+  .runner, .ribbon--reverse { display: none !important; }
+  .section-title-text, .work__head h2, .plot__visual { animation: none !important; }
+}
 
 @keyframes turn { from { translate: 0 0; } to { translate: -91.6667% 0; } }
 @keyframes slide { to { translate: -30% 0; } }

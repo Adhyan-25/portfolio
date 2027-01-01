@@ -40,9 +40,9 @@
   }
 }
 
+/* On a phone a sideways slide leaves things half off screen, so blocks rise in place. */
 @media (max-width: 48rem) and (prefers-reduced-motion: no-preference) {
-  [data-waiting='']:not([data-arrived])[data-reveal='left'] { translate: -2.5rem 0; }
-  [data-waiting='']:not([data-arrived])[data-reveal='right'] { translate: 2.5rem 0; }
+  [data-waiting='']:not([data-arrived])[data-reveal]:is([data-reveal='left'], [data-reveal='right'], [data-reveal='drop']) { translate: 0 1.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

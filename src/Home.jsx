@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import './styles/home.css';
+import './styles/phone.css';
 import About from './components/sections/About.jsx';
 import Contact from './components/sections/Contact.jsx';
 import Education from './components/sections/Education.jsx';
