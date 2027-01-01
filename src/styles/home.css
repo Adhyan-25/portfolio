@@ -70,9 +70,8 @@
   pointer-events: none;
 }
 .street__sign::after { content: ''; position: absolute; left: calc(50% - 4px); top: 100%; width: 8px; height: 8px; background: var(--border); }
-.street__link:is([data-lit], :hover, :focus-visible) .street__sign { opacity: 1; }
+.street__link:is(:hover, :focus-visible) .street__sign { opacity: 1; }
 .street__link:is(:hover, :focus-visible) { z-index: 2; }
-.street__row:has(.street__link:is(:hover, :focus-visible)) .street__link:not(:hover, :focus-visible) .street__sign { opacity: 0; }
 .street__link .building { transform-origin: 50% 100%; }
 .street__row > :first-child .street__sign { left: 0; translate: 0 0; }
 .street__row > :last-child .street__sign { left: auto; right: 0; translate: 0 0; }
