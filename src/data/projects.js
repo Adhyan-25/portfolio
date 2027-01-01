@@ -1,3 +1,4 @@
+import levelUp from './projects/level-up.js';
 import divagram from './projects/divagram.js';
 import upiFraudMern from './projects/upi-fraud-mern.js';
 import smartSearchEngine from './projects/smart-search-engine.js';
@@ -10,6 +11,7 @@ import apilimiter from './projects/apilimiter.js';
 
 // Edit individual entries in projects/<slug>.js. This order is preserved within each group.
 export const projects = [
+  levelUp,
   divagram,
   upiFraudMern,
   smartSearchEngine,

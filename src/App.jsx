@@ -9,6 +9,7 @@ import { cleanSectionHash, clearPendingSection, portfolioSection, readInitialSec
 import { projects } from './data/projects.js';
 import { profile } from './data/profile.js';
 
+import { Knight } from './components/city/City.jsx';
 import Navigation from './components/layout/Navigation.jsx';
 import ScrollProgress from './components/ui/ScrollProgress.jsx';
 import BootScreen, { shouldSkipBoot } from './components/ui/BootScreen.jsx';
@@ -165,6 +166,7 @@ export default function App({ Page, projectSlug, prerendered }) {
   return (
     <>
       <ScrollProgress />
+      <span className="runner" aria-hidden="true"><Knight /></span>
       <a className="skip-link" href="#main">Skip to content</a>
       <Navigation
         projectPage={Boolean(projectSlug)}

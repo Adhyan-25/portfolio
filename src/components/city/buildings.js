@@ -17,6 +17,15 @@ const windows = (x, y, columns, rows, dx, dy, w = 2, h = 3) => Array.from({ leng
   [x + (i % columns) * dx, y + Math.floor(i / columns) * dy, w, h]);
 
 const designs = {
+  // Stairs going up, with a flag and an arrow at the top: level up.
+  'level-up': { width: 38, blocks: [
+    ['wall', [[1, 0, 9, 14], [10, 0, 9, 24], [19, 0, 9, 34], [28, 0, 9, 44]]],
+    ['shade', [[8, 0, 2, 14], [17, 0, 2, 24], [26, 0, 2, 34], [35, 0, 2, 44]]],
+    ['roof', [[0, 14, 11, 2], [9, 24, 11, 2], [18, 34, 11, 2], [27, 44, 11, 2]]],
+    ['ink', [[32, 46, 1, 14], [13, 0, 4, 7]]],
+    ['gold', [[33, 54, 5, 6], [4, 24, 3, 7], [2, 27, 7, 2], [3, 29, 5, 2], [4, 31, 3, 1]]],
+    ['win', [[3, 5, 4, 5], ...windows(12, 11, 2, 2, 3, 6), ...windows(21, 7, 2, 4, 3, 6), ...windows(30, 6, 2, 6, 3, 6)]],
+  ] },
   // Rising bars: a budget chart you can live in.
   divagram: { width: 32, blocks: [
     ['wall', [[1, 0, 9, 22], [11, 0, 9, 35], [21, 0, 10, 49]]],

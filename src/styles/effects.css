@@ -1,0 +1,72 @@
+/* Extra scroll and hover effects. Movement sits behind the reduced-motion query. */
+.plot__tech { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; }
+.plot__tech li { padding: .1rem .55rem .2rem; border: 2px solid color-mix(in srgb, var(--text) 45%, transparent); }
+
+.ribbon { overflow: clip; border-block: var(--edge) solid var(--border); background: var(--gold); color: var(--gold-ink); }
+.ribbon p { display: flex; width: max-content; margin: 0; padding-block: .55rem; font: 500 1.35rem/1.2 var(--pixel); white-space: nowrap; }
+.ribbon span::after { content: ''; display: inline-block; width: 8px; height: 8px; margin: 0 1.5rem .15rem; background: currentColor; }
+.ribbon--reverse { background: var(--pine); color: var(--pine-ink); }
+
+.runner { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .plot__tech li, .skill-row li, .contact__social a, .trail__stop, .shelf__label h3 { transition: translate 120ms steps(3, end), background-color 120ms steps(2, end), color 120ms steps(2, end); }
+
+  @media (hover: hover) and (pointer: fine) {
+    /* Cards and screenshots lean toward the pointer. */
+    .lot, .next-door { transition: translate 100ms steps(2, end), transform 180ms ease-out; }
+    .lot[data-cursor-card] { transform: perspective(60rem) rotateX(calc(var(--tilt-y, 0) * -7deg)) rotateY(calc(var(--tilt-x, 0) * 9deg)); }
+    .plot__visual .browser-preview { transition: translate 140ms steps(3, end), transform 180ms ease-out; }
+    .plot[data-cursor-card] .browser-preview { transform: perspective(75rem) rotateX(calc(var(--tilt-y, 0) * -6deg)) rotateY(calc(var(--tilt-x, 0) * 8deg)); }
+    .hero-preview__link { transition: translate 160ms steps(4, end), rotate 160ms steps(4, end); }
+    .hero-preview__link:hover { translate: 0 -8px; rotate: -1deg; }
+
+    .plot__tech li:hover { translate: 0 -5px; background: var(--border); color: var(--surface); }
+    .skill-row li:hover { translate: 0 -3px; }
+    .skill-row .pixel-glyph { transition: rotate 200ms steps(4, end), scale 200ms steps(4, end); }
+    .skill-row:hover .pixel-glyph { rotate: -8deg; scale: 1.18; }
+    .contact__social a:hover { translate: 0 -5px; }
+    .trail__stop:hover { translate: 0 -8px; }
+    .trail__flag { transition: scale 160ms steps(4, end); transform-origin: bottom left; }
+    .trail__stop:hover .trail__flag { scale: 1 1.25; }
+    .shelf__item:hover .shelf__label h3 { color: var(--gold); translate: 6px 0; }
+    .plot h3, .lot h4 { transition: text-shadow 140ms steps(3, end), translate 140ms steps(3, end); }
+    .plot h3:hover, .lot:hover h4 { translate: 4px -2px; }
+    .lot:hover h4 { text-shadow: -3px 3px 0 var(--hue); }
+    .street__row > * { transition: translate 140ms steps(3, end); }
+    .street__row > *:hover { translate: 0 -8px; }
+    .plot:hover .plot__building .b-win { animation: flicker 900ms steps(2, end) infinite; }
+  }
+
+  @supports (animation-timeline: view()) {
+    .ribbon p { animation: slide linear both; animation-timeline: view(); }
+    .ribbon--reverse p { animation-direction: reverse; }
+    /* Titles wipe on in blocks. */
+    .section-title-text, .work__head h2 { animation: wipe steps(12, end) both; animation-timeline: view(); animation-range: entry 10% cover 28%; }
+    /* Each project arrives: screenshot grows into place, building climbs out of the pavement. */
+    .plot__visual { animation: zoom-in linear both; animation-timeline: view(); animation-range: entry 0% entry 85%; }
+    .plot__building { animation: climb steps(12, end) both; animation-timeline: view(); animation-range: entry 20% entry 100%; }
+    .lot__ground .building { animation: climb steps(10, end) both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    .skill-row li { animation: pop steps(5, end) both; animation-timeline: view(); animation-range: entry 0% cover 9%; }
+    .shelf__object .pixel-glyph { animation: spin-in steps(8, end) both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    .trail__flag { animation: raise steps(8, end) both; animation-timeline: view(); animation-range: entry 20% cover 32%; }
+    .street--night .building { animation: climb steps(12, end) both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    .hero__layout { animation: lift-away linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+
+    /* The knight runs along under the header as you read. */
+    .runner { --px: 2px; display: block; position: fixed; z-index: 61; pointer-events: none; top: var(--header-h); left: 0; animation: run linear both, appear linear both; animation-timeline: scroll(root), scroll(root); animation-range: normal, 0 30vh; }
+  }
+}
+@media (max-width: 48rem) { .runner { --px: 1.5px; } }
+
+@keyframes slide { to { translate: -30% 0; } }
+@keyframes wipe { from { clip-path: inset(-30% 100% -30% -5%); } to { clip-path: inset(-30% -30% -30% -5%); } }
+@keyframes zoom-in { from { scale: .84; opacity: .35; } }
+@keyframes climb { from { clip-path: inset(100% -20% 0); translate: 0 20%; } to { clip-path: inset(-20% -20% 0); } }
+@keyframes pop { from { opacity: 0; scale: .5; } }
+@keyframes spin-in { from { rotate: -180deg; scale: .2; } }
+@keyframes raise { from { clip-path: inset(100% -40px 0 0); } to { clip-path: inset(0 -40px 0 0); } }
+@keyframes lift-away { to { translate: 0 -3rem; opacity: .25; } }
+@keyframes run { to { left: calc(100% - 2.5rem); } }
+@keyframes appear { from { opacity: 0; } 30%, to { opacity: 1; } }
+@keyframes flicker { 50% { opacity: .55; } }

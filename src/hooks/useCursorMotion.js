@@ -22,6 +22,9 @@ export function useCursorMotion() {
       if (!next) return;
       next.style.setProperty('--spot-x', `${pointer.clientX - rect.left}px`);
       next.style.setProperty('--spot-y', `${pointer.clientY - rect.top}px`);
+      // -0.5 to 0.5 from the centre, for the tilt in effects.css.
+      next.style.setProperty('--tilt-x', ((pointer.clientX - rect.left) / rect.width - 0.5).toFixed(3));
+      next.style.setProperty('--tilt-y', ((pointer.clientY - rect.top) / rect.height - 0.5).toFixed(3));
     }
 
     function update() {

@@ -257,7 +257,7 @@ button.skill:is(:hover, [aria-pressed='true']) { background: var(--gold); color:
   .skills__hint { margin-top: 0; }
   /* The street follows the list, so a tap always shows its answer. */
   .skills__panel { position: sticky; z-index: 2; top: calc(var(--header-h) + .5rem); }
-  .skills__street { --px: min(calc((100vw - 5rem) / 345), 2px); flex-wrap: nowrap; margin-top: 0; }
+  .skills__street { --px: min(calc((100vw - 5rem) / 385), 2px); flex-wrap: nowrap; margin-top: 0; }
   .skills__street > span { padding: .5rem 0 0; border-bottom-width: 6px; }
   .skills__answer { min-height: 5.4rem; padding: .45rem .8rem .5rem; font-size: .95rem; }
   .skills__answer strong { font-size: 1.2rem; }

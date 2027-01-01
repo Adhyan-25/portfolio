@@ -11,6 +11,7 @@
 [data-lit] > .building { --pane: var(--pane-lit); --dusk: 0%; }
 
 .building { --wall: #d8b98a; --shade: #b8966b; --roof: #6e4a52; }
+.building[data-building='level-up'] { --wall: #b9d96a; --shade: #8fb24b; --roof: #3f5a24; }
 .building[data-building='divagram'] { --wall: #7fb487; --shade: #5c9270; --roof: #235750; }
 .building[data-building='upi-fraud-mern'] { --wall: #e58d6d; --shade: #bf6a58; --roof: #70323f; }
 .building[data-building='smart-search-engine'] { --wall: #79b8bd; --shade: #54929d; --roof: #23536a; }
@@ -82,7 +83,7 @@
 }
 
 /* ---- street ---- */
-.street { --px: min(calc((100vw - 2rem) / 372), 5.4px); position: relative; }
+.street { --px: min(calc((100vw - 2rem) / 414), 5.4px); position: relative; }
 .street__row { display: flex; align-items: flex-end; justify-content: space-evenly; padding-inline: 1rem; }
 .pavement { height: 1.75rem; background: var(--pavement); border-top: 8px solid var(--kerb);
   background-image: repeating-linear-gradient(90deg, #0000 0 52px, color-mix(in srgb, var(--kerb) 60%, #0000) 52px 56px); }

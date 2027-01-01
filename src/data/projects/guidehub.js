@@ -6,7 +6,6 @@ export default {
   subtitle: 'Source-cited onboarding guides for GitHub repositories',
   status: 'Live preview',
   featured: true,
-  initialPreview: true,
   categories: ['Developer tools', 'AI', 'Open source'],
   description:
     'Turn a public GitHub repository into a newcomer guide with an overview, reading path, architecture map, searchable files, and codebase Q&A backed by citations to exact source lines.',

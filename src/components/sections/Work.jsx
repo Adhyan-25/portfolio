@@ -48,7 +48,9 @@ export default function Work() {
                 <h3><PixelHeadingText text={project.title} /></h3>
                 <p className="plot__subtitle">{project.subtitle}</p>
                 <p className="plot__description">{project.description}</p>
-                <p className="plot__tech"><span className="sr-only">Built with </span>{project.technologies.join(', ')}</p>
+                <ul className="plot__tech" aria-label={`${project.title} is built with`}>
+                  {project.technologies.map((name, i) => <li key={name} style={{ '--i': i }}>{name}</li>)}
+                </ul>
                 <ProjectLinks project={project} />
               </div>
               <div className="plot__visual" data-reveal="right">
