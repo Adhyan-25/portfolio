@@ -54,7 +54,10 @@ function markdownComponents(repository) {
     h3: ({ children }) => <h4>{children}</h4>,
     h4: ({ children }) => <h5>{children}</h5>,
     h5: ({ children }) => <h6>{children}</h6>,
-    pre: ({ children }) => <pre tabIndex={0} aria-label="Code sample">{children}</pre>,
+    // Diagrams are drawn by GitHub; here they would only show as source.
+    pre: ({ children }) => (/\blanguage-mermaid\b/.test(children?.props?.className || '')
+      ? <p><a href={`${repository}#readme`} target="_blank" rel="noopener noreferrer">View this diagram on GitHub</a></p>
+      : <pre tabIndex={0} aria-label="Code sample">{children}</pre>),
     a: ({ children, href }) => (
       <a href={githubUrl(href)} target="_blank" rel="noopener noreferrer">
         {children}

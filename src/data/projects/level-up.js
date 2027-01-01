@@ -2,6 +2,7 @@ export default {
   slug: 'level-up',
   hue: '#c9ee6a',
   coverAlt: 'Level Up homepage comparing two builds of a camera store from the same prompt',
+  preview: { kind: 'recording', src: '/images/projects/level-up-inline.gif', width: 480, height: 300, alt: 'Level Up switches between skills and shows how each build scored' },
   title: 'Level Up',
   subtitle: 'AI coding skills, compared on the same task',
   status: 'Live site',

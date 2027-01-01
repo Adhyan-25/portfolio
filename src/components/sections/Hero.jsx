@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { profile } from '../../data/profile.js';
-import { projects } from '../../data/projects.js';
+import { featuredPreviewProjects } from '../../data/projects.js';
 import { projectUrl } from '../../utils/urls.js';
 import { building } from '../city/buildings.js';
 import { Building, Sky } from '../city/City.jsx';
@@ -129,7 +129,7 @@ export default function Hero({ introReady, mounted }) {
 
       <nav className="street" aria-label="Projects">
         <ul className="street__row" ref={street.row} onPointerDown={street.pause}>
-          {projects.map((project, index) => (
+          {featuredPreviewProjects.map((project, index) => (
             <li key={project.slug} style={{ '--i': index, '--t': building(project.slug).height }}>
               <a className="street__link" href={projectUrl(project.slug)} data-lit={street.shown === project.slug || undefined}
                 {...street.address(project.slug)}>

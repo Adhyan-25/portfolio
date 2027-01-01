@@ -3,6 +3,7 @@ export default {
   hue: '#f5ae98',
   coverHeight: 978,
   coverAlt: 'MagicMarket search page with natural-language query and API filters',
+  preview: { kind: 'recording', src: '/images/projects/magicmarket-inline.gif', width: 520, height: 325, alt: 'MagicMarket opens an API listing from its marketplace' },
   title: 'MagicMarket',
   subtitle: 'Semantic API discovery and MCP server',
   status: 'Live preview',

@@ -24,7 +24,7 @@ typography:
 
 ## The idea
 
-The homepage is one street over one day. It opens in the morning light, with golden rooftops, and ends at night on the contact section. Each project has its own building, drawn from what the project does: APIGuard is a keep with a knight on watch, Halo is a hall under a ring of light, Halodive is a studio with an antenna, GuideHub is a library, MagicMarket is a market stall. The street is the project navigation as well as the picture.
+The homepage is one street over one day. It opens in the morning light, with golden rooftops, and ends at night on the contact section. Each project has its own building, drawn from what the project does: APIGuard is a keep with a knight on watch, Halo is a hall under a ring of light, Halodive is a studio with an antenna, GuideHub is a library, MagicMarket is a market stall. The hero street is the navigation for the featured projects as well as the picture; the others are listed under More projects, as a short list without buildings on phones.
 
 Spend decoration on the street. Keep text blocks, lists and case studies plain.
 

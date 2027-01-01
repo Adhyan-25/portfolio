@@ -3,6 +3,7 @@ export default {
   hue: '#cfd88b',
   coverHeight: 589,
   coverAlt: 'Current APIGuard dashboard after a demo audit, with the pixel-art banner, dependency graph, and populated event stream',
+  preview: { kind: 'recording', src: '/images/projects/apiguard-inline.gif', width: 520, height: 325, alt: 'APIGuard runs an audit and reports a critical access control leak' },
   title: 'APIGuard',
   subtitle: 'API authorization scanner and security dashboard',
   status: 'Live demo',

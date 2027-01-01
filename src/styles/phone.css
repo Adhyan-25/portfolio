@@ -29,15 +29,14 @@
   .plot__links .btn { width: calc(100% - 2 * var(--edge)); padding-inline: .5rem; }
   .plot__building { justify-self: center; margin: -.5rem 0 1.25rem; }
 
-  /* The full description is one tap away, on the project's page. */
-  .more-work > h3 { text-align: center; }
-  .more-work > ul { gap: 1.5rem; margin-inline: var(--edge); }
-  .lot { grid-template-columns: minmax(0, 1fr); }
-  .lot__ground { --px: 1.6px; width: auto; justify-items: center; padding: .6rem 1rem 14px; border-right: 0; border-bottom: var(--edge) solid var(--border); }
-  .lot__copy { padding: 1rem 1rem .5rem; }
-  .lot__copy > p:not(.lot__subtitle, .lot__links) { display: none; }
-  .lot__subtitle { margin-bottom: 0; text-wrap: balance; }
-  .lot__links { justify-content: center; }
+  /* The other projects shrink to a short list; each page has the full story. */
+  .more-work > h3 { text-align: center; font-size: 1.5rem; }
+  .more-work > ul { gap: .75rem; margin: 1.1rem var(--edge) 0; }
+  .lot { display: block; }
+  .lot__ground, .lot__copy > p:not(.lot__links) { display: none; }
+  .lot__copy { padding: .8rem .75rem .15rem; }
+  .lot h4 { font-size: 1.15rem; text-wrap: balance; }
+  .lot__links { justify-content: center; margin-top: 0; }
 
   /* skills: the answer opens inside its own group instead of a pinned panel */
   .skills__layout { gap: 1rem; }

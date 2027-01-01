@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { config, STORAGE_KEYS } from '../../config.js';
-import { projects } from '../../data/projects.js';
+import { featuredPreviewProjects as projects } from '../../data/projects.js';
 import { irisHole, reach } from '../../utils/pixelIris.js';
 import { Building } from '../city/City.jsx';
 import BootPixels from './boot/BootPixels.jsx';
